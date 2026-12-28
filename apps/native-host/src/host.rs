@@ -14,7 +14,8 @@ use hirzla_core::client::ClientError;
 use hirzla_core::origin::origin_host;
 use hirzla_core::passkey::proto::{PasskeyCode, PasskeyReply, PasskeyRequest};
 use hirzla_core::proto::{
-    classes, ApiValue, ListEntry, Reply, Request, SaveTarget, VaultState, GENERATE_LENGTH,
+    classes, ApiValue, ErrorCode, ListEntry, Reply, Request, SaveTarget, VaultState,
+    GENERATE_LENGTH,
 };
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{Field, SecretType};
@@ -101,6 +102,9 @@ pub enum HostRequest {
         locker: Id16,
         /// Secret.
         id: Id16,
+        /// The login wanted among those of the secret (`api-locale.md` § 31); the main one
+        /// when absent.
+        login: Option<Zeroizing<String>>,
     },
     /// Save a new login for an origin.
     Save {
@@ -248,7 +252,7 @@ pub fn parse_message(input: &[u8]) -> Result<(Option<Id16>, HostRequest), HostEr
     let keys: &[&str] = match kind.as_str() {
         "status" | "lock" | "show" | "targets" => &["type", "vault"],
         "match" => &["type", "vault", "origin"],
-        "fill" => &["type", "vault", "origin", "locker", "id"],
+        "fill" => &["type", "vault", "origin", "locker", "id", "login"],
         "save" => &[
             "type", "vault", "origin", "title", "username", "password", "locker", "folder",
         ],
@@ -273,6 +277,11 @@ pub fn parse_message(input: &[u8]) -> Result<(Option<Id16>, HostRequest), HostEr
             origin: origin(&o)?,
             locker: id16(&o, "locker")?,
             id: id16(&o, "id")?,
+            login: match text(&o, "login")? {
+                // An empty name is no secret's login: refused, never read as "the main one".
+                Some(l) if l.is_empty() => return Err(HostError::InvalidInput),
+                l => bounded(l, MAX_USERNAME)?,
+            },
         },
         "save" => {
             let password = text(&o, "password")?.ok_or(HostError::BadRequest)?;
@@ -357,6 +366,23 @@ fn entries_json(entries: &[(Option<&VaultTag>, ListEntry)]) -> Zeroizing<String>
         capacity += need;
         kept += 1;
     }
+    // The other logins take the room left: they never push an entry out of the answer.
+    let mut with_logins = Vec::with_capacity(kept);
+    for (_, e) in entries.iter().take(kept) {
+        let need = 16
+            + e.logins
+                .iter()
+                .map(|l| {
+                    32 + encoded_len(l.value.len())
+                        + l.label.as_ref().map_or(0, |x| encoded_len(x.len()))
+                })
+                .sum::<usize>();
+        let fits = !e.logins.is_empty() && capacity + need <= MAX_REPLY;
+        if fits {
+            capacity += need;
+        }
+        with_logins.push(fits);
+    }
     let mut w = Writer::with_capacity(capacity);
     w.raw("{\"ok\":true,\"entries\":[");
     for (i, (tag, e)) in entries.iter().take(kept).enumerate() {
@@ -371,6 +397,18 @@ fn entries_json(entries: &[(Option<&VaultTag>, ListEntry)]) -> Zeroizing<String>
             .string(&e.title);
         if let Some(u) = &e.username {
             w.raw(",\"username\":").string(u);
+        }
+        if with_logins.get(i).copied().unwrap_or(false) {
+            w.raw(",\"logins\":[");
+            for (j, l) in e.logins.iter().enumerate() {
+                w.raw(if j > 0 { ",{\"value\":" } else { "{\"value\":" })
+                    .string(&l.value);
+                if let Some(label) = &l.label {
+                    w.raw(",\"label\":").string(label);
+                }
+                w.raw("}");
+            }
+            w.raw("]");
         }
         tag_json(&mut w, *tag);
         w.raw("}");
@@ -655,10 +693,7 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
             let mut found: Vec<(usize, ListEntry)> = Vec::new();
             let mut error = None;
             for i in asked {
-                let request = Request::Match {
-                    origin: origin.clone(),
-                };
-                match vaults[i].link.call(&request) {
+                match match_origin(&mut vaults[i].link, &origin) {
                     Ok(Reply::Matches(entries)) => {
                         found.extend(entries.into_iter().map(|e| (i, e)))
                     }
@@ -701,8 +736,18 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
             Ok(_) => error_json("core_error"),
             Err(e) => client_error(&e),
         },
-        HostRequest::Fill { origin, locker, id } => {
-            match core.call(&Request::Fill { locker, id, origin }) {
+        HostRequest::Fill {
+            origin,
+            locker,
+            id,
+            login,
+        } => {
+            match core.call(&Request::Fill {
+                locker,
+                id,
+                origin,
+                login,
+            }) {
                 Ok(Reply::Filled { username, password }) => {
                     let mut w = Writer::with_capacity(
                         64 + encoded_len(password.len())
@@ -753,6 +798,7 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
                     fields,
                     urls,
                     tags: vec![],
+                    logins: Vec::new(),
                 },
                 None => Request::Create {
                     locker: None,
@@ -784,6 +830,21 @@ pub fn respond_vaults<L: CoreLink>(vaults: &mut [VaultCore<L>], input: &[u8]) ->
                 Err(e) => client_error(&e),
             }
         }
+    }
+}
+
+/// `Match` with the other logins of each secret (version 24); a core of before, still
+/// running, is asked again without them.
+fn match_origin<L: CoreLink>(core: &mut L, origin: &str) -> Result<Reply, ClientError> {
+    let request = |logins| Request::Match {
+        origin: origin.to_owned(),
+        logins,
+    };
+    match core.call(&request(true)) {
+        Err(ClientError::Refused(r)) if r.code == ErrorCode::UnsupportedVersion => {
+            core.call(&request(false))
+        }
+        other => other,
     }
 }
 

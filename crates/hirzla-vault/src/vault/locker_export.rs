@@ -107,6 +107,7 @@ impl Vault {
                 fields: Vec::new(),
                 links: Vec::new(),
                 sets: Vec::new(),
+                logins: body.logins(),
                 custom: Vec::new(),
                 attachments: Vec::new(),
                 folder: tree
@@ -159,6 +160,7 @@ impl Vault {
                     }
                     continue;
                 }
+                // Application links are not exported (§ 16.3); logins have their own list.
                 let mut items: Vec<Zeroizing<String>> = Vec::new();
                 for v in set.visible() {
                     if let SetValue::Text(t) = v {

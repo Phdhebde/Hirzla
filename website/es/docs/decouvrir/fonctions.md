@@ -67,7 +67,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Área de notificación | Disponible (v1.0) | Estado de cada bóveda y «Bloquear todo» en la v2.1 |
 | Ventana de desbloqueo en tamaño reducido | Aún no disponible | Especificada (ADR 0071 § 3) |
 | Escritura automática en una aplicación | Disponible (v1.0) | Solo Windows y Linux X11 |
-| Escritura automática en macOS | Aún no disponible | Especificado (ADR 0072) |
+| Escritura automática en macOS | Próxima versión | Con su consentimiento, que solicita macOS |
 | Escritura automática de un código TOTP | Aún no disponible | Especificado (ADR 0072 § 3) |
 | Núcleo aislado y reforzado (rastreo y volcados de memoria prohibidos) | Disponible (v1.0) | Memoria bloqueada solo en Linux, si el límite `memlock` lo permite |
 
@@ -79,6 +79,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Guardar las credenciales introducidas en una página | Disponible (v1.0) | Nunca sustituye unas credenciales existentes |
 | Generador de la extensión | Disponible (v1.0) | Solo longitud y símbolos |
 | Llaves de acceso (passkeys) | Disponible (v1.2) | Desactivadas por defecto; ES256 o Ed25519 |
+| Señal «Usar Hirzla» en las páginas de inicio de sesión | Próxima versión | Desactivada de forma predeterminada; un clic abre la ventana de la extensión, sin rellenar nada |
 | Credenciales y llaves de acceso de cada bóveda desbloqueada | Disponible (v2.1, notas 2.0) | |
 | Credenciales de los casilleros compartidos propuestas para el autorrelleno | Disponible (v2.2) | |
 | Elección del casillero y de la carpeta al guardar (credenciales y llave de acceso) | Disponible (v2.3) | |

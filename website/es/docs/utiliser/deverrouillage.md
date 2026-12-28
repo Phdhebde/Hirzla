@@ -189,6 +189,13 @@ desbloqueada.
 escritorio sin área de notificación (GNOME sin extensión, por ejemplo), cerrar la ventana bloquea
 la bóveda y cierra Hirzla siempre.
 
+!!! info "Próxima versión"
+
+    Con la [búsqueda rápida](raccourcis.md#depuis-une-autre-application), ocultar la ventana
+    pequeña conserva la contraseña copiada hasta que termine su plazo, para que pueda pegarla.
+    Cerrar la ventana grande la sigue borrando al instante. En macOS, una vez activado este atajo,
+    Hirzla sale del Dock al cerrar su ventana: su icono permanece en la barra de menús.
+
 ## Ventana de desbloqueo { #fenetre-de-deverrouillage }
 
 La bóveda se desbloquea en la ventana principal de Hirzla, en la pantalla «Abrir la bóveda». Con

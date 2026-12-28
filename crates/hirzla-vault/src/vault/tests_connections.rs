@@ -368,7 +368,7 @@ fn inconsistent_or_unknown_versions_are_refused() {
     v.close();
     Connection::open(&path)
         .unwrap()
-        .pragma_update(None, "user_version", 7)
+        .pragma_update(None, "user_version", 8)
         .unwrap();
     assert_eq!(
         Vault::open(&path, PASSWORD).err(),
@@ -381,7 +381,8 @@ fn inconsistent_or_unknown_versions_are_refused() {
     assert!(crate::reads_format_version(4));
     assert!(crate::reads_format_version(5));
     assert!(crate::reads_format_version(6));
-    assert!(!crate::reads_format_version(7));
+    assert!(crate::reads_format_version(7));
+    assert!(!crate::reads_format_version(8));
 }
 
 #[test]

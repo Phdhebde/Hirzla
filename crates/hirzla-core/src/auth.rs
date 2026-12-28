@@ -111,13 +111,19 @@ impl ClientProfile {
                 // Version 19 (§ 28): where to put it, in a locker this device writes.
                 Request::SaveTargets => true,
                 Request::CreateIn {
-                    secret_type, urls, ..
-                } => *secret_type == SecretType::Password && !urls.is_empty(),
+                    secret_type,
+                    urls,
+                    logins,
+                    ..
+                } => {
+                    *secret_type == SecretType::Password && !urls.is_empty() && logins.is_empty()
+                }
                 Request::Init { .. }
                 | Request::Unlock { .. }
                 | Request::List { .. }
                 | Request::Read { .. }
                 | Request::ReadSets { .. }
+                | Request::ReadLogins { .. }
                 | Request::Update { .. }
                 | Request::Delete { .. }
                 // Only the desktop application takes the call for its window.
@@ -399,6 +405,7 @@ mod tests {
             fields: vec![(Field::Title, ApiValue::Text(z("t")))],
             urls,
             tags: vec![],
+            logins: Vec::new(),
         };
         let allowed = [
             Request::Status,
@@ -414,11 +421,13 @@ mod tests {
             Request::VaultInfo,
             Request::Match {
                 origin: "https://a.example".into(),
+                logins: false,
             },
             Request::Fill {
                 locker: [1; 16],
                 id: [2; 16],
                 origin: "https://a.example".into(),
+                login: None,
             },
             create(None, SecretType::Password, vec![z("https://a.example")]),
             Request::SaveTargets,
@@ -438,6 +447,7 @@ mod tests {
             Request::List {
                 query: None,
                 include_trash: false,
+                logins: false,
             },
             Request::Read {
                 selector: sel(),
@@ -456,13 +466,18 @@ mod tests {
             },
             Request::Shutdown,
             Request::VaultErase { vault: [4; 16] },
-            Request::MatchApp { app: app() },
+            Request::MatchApp {
+                app: app(),
+                logins: false,
+            },
             Request::FillApp {
                 locker: [1; 16],
                 id: [2; 16],
                 app: app(),
+                login: None,
             },
             Request::ReadApps { selector: sel() },
+            Request::ReadLogins { selector: sel() },
             create(None, SecretType::Password, vec![]),
             create(None, SecretType::Note, vec![z("https://a.example")]),
             create(

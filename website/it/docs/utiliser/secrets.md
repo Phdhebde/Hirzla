@@ -57,8 +57,35 @@ défaut», *Predefinito*, «Lunga durata, 256 bit», *Lunga durata, 256 bit*…)
 **Altro valore** ne estrae uno nuovo, **Usa** lo inserisce nel
 campo. Vedere [Generatore](generateur.md).
 
+### Più nomi utente per lo stesso account { #plusieurs-identifiants }
+
+A volte un sito accetta un indirizzo e-mail, un telefono o un numero cliente con la stessa password.
+Sotto **Nome utente**, faccia clic su **Aggiungi un nome utente**: ciascuno può avere un'etichetta e
+la freccia **Usa come principale** lo scambia con il primo. Un segreto ne conserva otto oltre al principale.
+
+La scheda li mostra tutti con il pulsante **Copia** e la ricerca li trova.
+
+!!! warning "Aggiorni prima tutti i Suoi dispositivi"
+    Un dispositivo con una versione precedente di Hirzla non vede più le modifiche di un segreto con
+    più nomi utente, password compresa, finché non viene aggiornato. Una versione precedente non può
+    nemmeno aprire il file della cassaforte in cui l'ha creato.
+
 Un segreto creato mentre è visualizzata una cartella viene archiviato in quella cartella.
 Altrimenti, va nella radice dell'armadietto personale (o dell'armadietto scelto).
+
+### Profili { #profils }
+
+Un profilo conserva i recapiti di una persona: nome, cognome, e-mail, telefono, indirizzo e, se
+serve, titolo di cortesia, altri nomi, data di nascita, azienda e regione. **Aggiungi › Profilo** ne
+crea uno; tutto è facoltativo tranne il titolo.
+
+Nella scheda, ogni riga ha il suo pulsante **Copia**, e **Copia l'indirizzo postale** copia via, CAP
+e città in una volta. Su Android un profilo si visualizza e si copia; si crea e si modifica da un
+computer. Hirzla non compila ancora i moduli di iscrizione con un profilo.
+
+!!! warning "Aggiorni prima tutti i suoi dispositivi"
+    Una versione precedente di Hirzla non può aprire il file di una cassaforte in cui ha creato un
+    profilo.
 
 ### Indirizzi web { #adresses-web }
 

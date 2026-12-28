@@ -3,7 +3,7 @@
 
 use crate::methods::{ACCEPT_CLASSICAL_FLAG, WITHOUT_RECOVERY_FLAG};
 
-use super::{connections, entries, gen, server, session};
+use super::{connections, entries, gen, profiles, server, session};
 use super::{gen::GEN_OPTIONS, number, usage, Command};
 
 /// What follows an option on the command line.
@@ -71,6 +71,8 @@ const COMMANDS: &[(&str, &[Opt], Builder)] = &[
             value("--tag"),
             value("--retirer-url"),
             value("--retirer-tag"),
+            value("--autre-identifiant"),
+            value("--retirer-identifiant"),
             flag("--note"),
             Opt {
                 name: "--generer",
@@ -98,6 +100,30 @@ const COMMANDS: &[(&str, &[Opt], Builder)] = &[
             value("--effacer"),
         ],
         connections::connection,
+    ),
+    (
+        "profil",
+        &[
+            value("--civilite"),
+            value("--prenom"),
+            value("--autres-prenoms"),
+            value("--nom"),
+            value("--naissance"),
+            value("--societe"),
+            value("--mail"),
+            value("--telephone"),
+            value("--adresse"),
+            value("--code-postal"),
+            value("--ville"),
+            value("--region"),
+            value("--pays"),
+            value("--casier"),
+            value("--tag"),
+            value("--id"),
+            value("--titre"),
+            value("--effacer"),
+        ],
+        profiles::profile,
     ),
     (
         "dossier",

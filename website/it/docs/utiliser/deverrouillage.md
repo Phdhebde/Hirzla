@@ -189,6 +189,14 @@ sbloccata.
 stesso, togliere la spunta a **Mantieni Hirzla nell'area di notifica** in **Impostazioni › Generale › Su questo computer**. Su un desktop senza area di notifica (GNOME senza estensione, per esempio),
 chiudere la finestra blocca la cassaforte e chiude sempre Hirzla.
 
+!!! info "Prossima versione"
+
+    Con la [ricerca rapida](raccourcis.md#depuis-une-autre-application), nascondere la finestra
+    piccola conserva la password copiata fino alla sua scadenza, per poterla incollare. Chiudere
+    la finestra grande la cancella sempre subito. Su macOS, una volta attivata questa scorciatoia,
+    Hirzla lascia il Dock quando la sua finestra viene chiusa: la sua icona resta nella barra dei
+    menu.
+
 ## Finestra di sblocco { #fenetre-de-deverrouillage }
 
 La cassaforte si sblocca nella finestra principale di Hirzla, sulla schermata «Apri la cassaforte».

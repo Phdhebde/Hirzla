@@ -67,7 +67,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | System tray | Available (v1.0) | State of each vault and “Lock all” in v2.1 |
 | Reduced-size unlock window | Not yet available | Specified (ADR 0071 § 3) |
 | Auto-type in an application | Available (v1.0) | Windows and Linux X11 only |
-| Auto-type on macOS | Not yet available | Specified (ADR 0072) |
+| Auto-type on macOS | Next version | With your consent, which macOS asks for |
 | Auto-type of a TOTP code | Not yet available | Specified (ADR 0072 § 3) |
 | Isolated, hardened core (tracing and memory dumps forbidden) | Available (v1.0) | Locked memory on Linux only, if the `memlock` limit allows it |
 
@@ -79,6 +79,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Save the credentials entered in a page | Available (v1.0) | Never replaces existing credentials |
 | Extension generator | Available (v1.0) | Length and symbols only |
 | Passkeys | Available (v1.2) | Disabled by default; ES256 or Ed25519 |
+| “Use Hirzla” signal on sign-in pages | Next version | Off by default; a click opens the extension window and fills in nothing |
 | Credentials and passkeys from every unlocked vault | Available (v2.1, 2.0 notes) | |
 | Credentials from shared lockers offered for filling | Available (v2.2) | |
 | Choice of locker and folder when saving (credentials and passkey) | Available (v2.3) | |

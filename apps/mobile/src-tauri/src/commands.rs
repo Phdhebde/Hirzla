@@ -455,6 +455,7 @@ pub async fn list_secrets(
         &Request::List {
             query,
             include_trash: false,
+            logins: false,
         },
     )? {
         Reply::List { entries, lockers } => Ok(ListDto {
@@ -531,6 +532,7 @@ pub async fn create_login(
             fields,
             urls,
             tags: Vec::new(),
+            logins: Vec::new(),
         },
         // A folder is one of a locker: alone, it says nothing.
         (None, Some(_)) => return Err(MobileError::Invalid("invalid.id")),
@@ -779,11 +781,13 @@ pub async fn autofill_fill(
             locker,
             id,
             origin: origin.clone(),
+            login: None,
         }),
         (None, Some(app)) => Some(Request::FillApp {
             locker,
             id,
             app: app.clone(),
+            login: None,
         }),
         (None, None) => None,
     };

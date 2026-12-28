@@ -340,6 +340,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profili { #profils }
+
+Un profilo conserva i recapiti di una persona. Veda [Profili](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [opzioni di creazione] [--titre T] [--effacer CHAMP]…
+```
+
+Un indirizzo su più righe ripete `--adresse`. `--pays` attende un codice di due lettere. `modifier`
+accetta le opzioni di creazione tranne `--casier` e `--tag`; `--effacer` prende il nome di un'opzione
+senza i trattini, oppure `notes`. `profil voir` non mostra le note. `get --champ` consegna un dato con lo
+stesso nome.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Armadietti e cartelle { #casiers-et-dossiers }
 
 Un segreto appartiene a un armadietto (il Suo armadietto personale `Personnel`, oppure un

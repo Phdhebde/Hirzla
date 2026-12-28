@@ -67,7 +67,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Zone de notification | Disponible (v1.0) | État de chaque coffre et « Tout verrouiller » en v2.1 |
 | Fenêtre de déverrouillage en taille réduite | Pas encore disponible | Spécifiée (ADR 0071 § 3) |
 | Saisie automatique dans une application | Disponible (v1.0) | Windows et Linux X11 seulement |
-| Saisie automatique sous macOS | Pas encore disponible | Spécifiée (ADR 0072) |
+| Saisie automatique sous macOS | Prochaine version | Avec votre accord, demandé par macOS |
 | Saisie automatique d'un code TOTP | Pas encore disponible | Spécifiée (ADR 0072 § 3) |
 | Noyau isolé et durci (traçage et vidages mémoire interdits) | Disponible (v1.0) | Mémoire verrouillée sous Linux seulement, si la limite `memlock` le permet |
 
@@ -79,6 +79,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Enregistrer l'identifiant saisi dans une page | Disponible (v1.0) | Jamais de remplacement d'un identifiant existant |
 | Générateur de l'extension | Disponible (v1.0) | Longueur et symboles seulement |
 | Clés d'accès (passkeys) | Disponible (v1.2) | Désactivées par défaut ; ES256 ou Ed25519 |
+| Signal « Utiliser Hirzla » dans les pages de connexion | Prochaine version | Désactivé par défaut ; un clic ouvre la fenêtre de l'extension, sans rien remplir |
 | Identifiants et clés d'accès de chaque coffre ouvert | Disponible (v2.1, notes 2.0) | |
 | Identifiants des casiers partagés proposés au remplissage | Disponible (v2.2) | |
 | Choix du casier et du dossier à l'enregistrement (identifiant et clé d'accès) | Disponible (v2.3) | |

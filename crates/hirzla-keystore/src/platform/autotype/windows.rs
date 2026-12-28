@@ -151,7 +151,7 @@ pub(super) fn type_into(target: &TargetWindow, pieces: &[Piece<'_>]) -> Result<(
         still(target)?;
         match piece {
             Piece::Tab => tap(VK_TAB, 0, 0)?,
-            Piece::Text(text) => {
+            Piece::Text(text) | Piece::Password(text) => {
                 // UTF-16 units one at a time, never collected: a surrogate pair is two
                 // events, which Windows joins again.
                 for (i, unit) in text.encode_utf16().enumerate() {

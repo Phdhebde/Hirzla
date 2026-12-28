@@ -21,6 +21,7 @@
   "invalid.too_long": "Valeur trop longue.",
   "invalid.totp": "Cette clé n'est pas reconnue. Collez l'adresse « otpauth://totp/… » ou la clé secrète donnée par le site.",
   "invalid.totp_expired": "Ce code QR a expiré après deux minutes. Lisez-le de nouveau.",
+  "invalid.totp_export": "Cet export n'est pas un code QR de Google Authenticator que Hirzla sait lire.",
   "invalid.totp_present": "Ce secret a déjà un code TOTP. Remplacez-le depuis un poste.",
   "invalid.totp_qr": "Ce code QR n'est pas un code TOTP que Hirzla sait lire.",
   "invalid.url_too_long": "Adresse trop longue.",

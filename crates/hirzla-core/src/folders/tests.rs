@@ -314,6 +314,7 @@ fn create_in(
         ],
         urls: vec![z("https://shop.example")],
         tags: Vec::new(),
+        logins: Vec::new(),
     }) {
         Ok(Reply::Created { locker, id }) => Ok((locker, id)),
         Ok(other) => panic!("unexpected {other:?}"),

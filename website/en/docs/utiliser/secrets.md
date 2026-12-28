@@ -53,8 +53,34 @@ The fields of a **password**:
 Below the password field, **Generate** offers a value drawn according to a profile (“Default”, “Long term, 256 bits”…) with its entropy: **Another value** draws a new one, **Use** puts it in the field. See
 [Generator](generateur.md).
 
+### Several usernames for one account { #plusieurs-identifiants }
+
+A site sometimes accepts an email address, a phone number or a customer number with the same
+password. Under **Username**, click **Add a username**: each one can have a label, and the **Use as
+main** arrow swaps it with the first one. A secret keeps eight of them besides the main one.
+
+The record shows them all with their **Copy** button, and the search finds them.
+
+!!! warning "Update all your devices first"
+    A device with an older version of Hirzla no longer sees the changes to a secret with several
+    usernames, password included, until it is updated. An older version cannot open the vault file
+    in which you created it either.
+
 A secret created while a folder is displayed is stored in that folder. Otherwise, it goes to the
 root of the personal locker (or of the chosen locker).
+
+### Profiles { #profils }
+
+A profile keeps the contact details of a person: first name, last name, email, phone, address and,
+if needed, title, middle names, date of birth, company and region. **Add › Profile** creates one;
+everything is optional except the title.
+
+In the details, each row has its **Copy** button, and **Copy the postal address** copies the street,
+postal code and city at once. On Android, a profile is shown and copied; it is created and edited
+from a computer. Hirzla does not fill sign-up forms with a profile yet.
+
+!!! warning "Update all your devices first"
+    An older version of Hirzla cannot open the file of a vault in which you created a profile.
 
 ### Web addresses { #adresses-web }
 

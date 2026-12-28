@@ -1,7 +1,7 @@
 // @ts-check
 // Folders inside lockers (ADR 0076): the shown tree of each locker, as the core computes it,
-// and the dialog that names or moves a folder, or puts a secret in one. A folder arranges the
-// secrets of its locker; it carries no key and no right.
+// and the dialog that names a folder. A folder arranges the secrets of its locker; it carries no
+// key and no right.
 
 import { asApiError, byId, showError } from "./dom.js";
 import { t } from "./i18n.js";
@@ -111,26 +111,6 @@ export class Trees {
     return out;
   }
 
-  /**
-   * Every place of a locker, depth first: the root (`""`), then each folder with its path.
-   * @param {string} locker
-   * @param {Set<string>} [exclude]  Folders that may not be chosen.
-   * @returns {{ value: string, label: string }[]}
-   */
-  places(locker, exclude = new Set()) {
-    const out = [{ value: ROOT, label: t("folder.root") }];
-    /** @param {string | null} parent @param {number} depth */
-    const walk = (parent, depth) => {
-      if (depth > 32) return;
-      for (const f of this.children(locker, parent)) {
-        if (exclude.has(f.id)) continue;
-        out.push({ value: f.id, label: this.path(locker, f.id) });
-        walk(f.id, depth + 1);
-      }
-    };
-    walk(null, 0);
-    return out;
-  }
 }
 
 /**
@@ -138,20 +118,17 @@ export class Trees {
  * @property {string} title
  * @property {string} text
  * @property {string} submit  Label of the button.
- * @property {string | null} [name]  Shown and asked when not `undefined`.
- * @property {{ value: string, label: string }[]} [places]  A destination is asked when given.
- * @property {string} [place]  Destination chosen first.
- * @property {(name: string, place: string | null) => Promise<void>} run  `place` null: the root.
+ * @property {string} name  Shown first.
+ * @property {(name: string) => Promise<void>} run
  */
 
-/** The dialog of the folder actions: a name, a destination, or both. */
+/** The dialog that names a folder, new or not. */
 export class FolderDialog {
   /** @param {(e: ApiError) => boolean} handles  Refusals that change the screen. */
   constructor(handles) {
     this.handles = handles;
     this.dialog = /** @type {HTMLDialogElement} */ (byId("dialogue-dossier"));
     this.name = /** @type {HTMLInputElement} */ (byId("dossier-nom"));
-    this.place = /** @type {HTMLSelectElement} */ (byId("dossier-destination"));
     this.button = /** @type {HTMLButtonElement} */ (byId("dossier-valider"));
     /** @type {FolderAsk | null} */
     this.ask = null;
@@ -161,7 +138,6 @@ export class FolderDialog {
     });
     this.dialog.addEventListener("close", () => {
       this.name.value = "";
-      this.place.replaceChildren();
       this.ask = null;
       showError(byId("dossier-erreur"), null);
     });
@@ -173,22 +149,10 @@ export class FolderDialog {
     byId("dossier-titre").textContent = ask.title;
     byId("dossier-texte").textContent = ask.text;
     this.button.textContent = ask.submit;
-    const askName = ask.name !== undefined;
-    byId("dossier-champ-nom").hidden = !askName;
-    this.name.value = ask.name ?? "";
-    byId("dossier-champ-destination").hidden = !ask.places;
-    this.place.replaceChildren(
-      ...(ask.places ?? []).map((p) => {
-        const o = document.createElement("option");
-        o.value = p.value;
-        o.textContent = p.label;
-        return o;
-      }),
-    );
-    if (ask.place !== undefined) this.place.value = ask.place;
+    this.name.value = ask.name;
     showError(byId("dossier-erreur"), null);
     this.dialog.showModal();
-    (askName ? this.name : this.place).focus();
+    this.name.focus();
   }
 
   async submit() {
@@ -196,7 +160,7 @@ export class FolderDialog {
     if (!ask) return;
     const error = byId("dossier-erreur");
     const name = this.name.value.trim();
-    if (ask.name !== undefined && !name) {
+    if (!name) {
       showError(error, t("folder.nameRequired"));
       this.name.focus();
       return;
@@ -206,11 +170,10 @@ export class FolderDialog {
       this.name.focus();
       return;
     }
-    const place = ask.places ? this.place.value || null : null;
     const label = this.button.textContent;
     this.button.disabled = true;
     try {
-      await ask.run(name, place);
+      await ask.run(name);
       this.dialog.close();
     } catch (e) {
       const err = asApiError(e);

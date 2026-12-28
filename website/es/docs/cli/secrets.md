@@ -341,6 +341,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Perfiles { #profils }
+
+Un perfil guarda los datos de una persona. Vea [Perfiles](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [opciones de creación] [--titre T] [--effacer CHAMP]…
+```
+
+Una dirección de varias líneas repite `--adresse`. `--pays` espera un código de dos letras. `modifier`
+acepta las opciones de creación salvo `--casier` y `--tag`; `--effacer` toma el nombre de una opción sin
+sus guiones, o `notes`. `profil voir` no muestra las notas. `get --champ` entrega un dato con ese mismo
+nombre.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Casilleros y carpetas { #casiers-et-dossiers }
 
 Un secreto pertenece a un casillero (su casillero personal `Personnel`, o un casillero

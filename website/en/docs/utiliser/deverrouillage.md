@@ -179,6 +179,13 @@ the icon turns grey when no vault is unlocked.
 without a system tray (GNOME without an extension, for example), closing the window always
 locks the vault and stops Hirzla.
 
+!!! info "Next version"
+
+    With [quick search](raccourcis.md#depuis-une-autre-application), hiding the small window keeps
+    the copied password until its delay, so that you can paste it. Closing the large window still
+    clears it at once. On macOS, once this shortcut is on, Hirzla leaves the Dock when its window
+    is closed: its icon stays in the menu bar.
+
 ## Unlock window { #fenetre-de-deverrouillage }
 
 The vault is unlocked in the main Hirzla window, on the “Unlock the vault” screen. With several

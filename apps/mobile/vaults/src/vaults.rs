@@ -502,6 +502,7 @@ impl Vaults {
             platform,
             &Request::Match {
                 origin: origin.to_owned(),
+                logins: false,
             },
         )
     }
@@ -516,7 +517,13 @@ impl Vaults {
         platform: &dyn Platform,
         app: &AppLink,
     ) -> Result<Vec<VaultMatches>, MobileError> {
-        self.matching(platform, &Request::MatchApp { app: app.clone() })
+        self.matching(
+            platform,
+            &Request::MatchApp {
+                app: app.clone(),
+                logins: false,
+            },
+        )
     }
 
     /// Sends `request` (`Match` or `MatchApp`) to every core that runs and gathers the

@@ -337,6 +337,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profiles { #profils }
+
+A profile keeps the contact details of a person. See [Profiles](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [creation options] [--titre T] [--effacer CHAMP]…
+```
+
+An address of several lines repeats `--adresse`. `--pays` expects a two-letter code. `modifier` accepts
+the creation options except `--casier` and `--tag`; `--effacer` takes the name of an option without its
+dashes, or `notes`. `profil voir` does not show the notes. `get --champ` delivers a detail under that
+same name.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Lockers and folders { #casiers-et-dossiers }
 
 A secret belongs to a locker (your personal locker `Personnel`, or a shared locker in Server
