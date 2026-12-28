@@ -1,67 +1,125 @@
 ---
 title: Atajos de teclado
-description: "Todos los atajos de teclado de Hirzla: paleta Ctrl+K, búsqueda, nuevo secreto, bloqueo, generador, lista y extensión de navegador."
+description: "Todos los atajos de teclado de Hirzla: búsqueda, copia, carpetas, bóvedas, ajustes, extensión de navegador y cómo cambiarlos."
 ---
 
 # Atajos de teclado
 
-!!! info "Desde la versión 2.6.0"
+Hirzla se maneja por completo con el teclado. Esta página recoge los atajos originales de la
+aplicación de escritorio 2.6.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a
+++ctrl++ y ++option++ sustituye a ++alt++.
 
-    La aplicación de escritorio tiene una nueva presentación: una barra lateral muestra los
-    casilleros, sus carpetas, la papelera y los ajustes, y la ficha tiene un único botón principal.
-    Las capturas y parte de los textos y atajos de esta página muestran todavía la anterior.
+La lista actual, con sus propias teclas, está en **Ajustes › Atajos de teclado**
+(++ctrl+shift+k++). Todos estos atajos se pueden cambiar: consulte [Cambiar un
+atajo](#changer-un-raccourci).
 
-Hirzla se maneja con el teclado. Esta página enumera los atajos de la aplicación de escritorio
-2.3.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
+![Página Atajos de teclado de los ajustes: búsqueda, atajos personales y atajos por grupo](/assets/captures/raccourcis-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Página Atajos de teclado de los ajustes: búsqueda, atajos personales y atajos por grupo](/assets/captures/raccourcis-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Bóveda desbloqueada { #coffre-ouvert }
-
-Estos atajos funcionan cuando la bóveda está desbloqueada y no se muestra ningún cuadro de
-diálogo.
+## Lo esencial { #les-essentiels }
 
 | Atajo | Efecto |
 | --- | --- |
-| ++ctrl+k++ | Abre la paleta «Buscar un secreto o una acción» |
-| ++ctrl+f++ | Muestra la lista y coloca el cursor en «Filtrar la lista» |
-| ++ctrl+n++ | Abre «Nuevo secreto» |
+| Escribir texto | Busca en todos los secretos |
+| ++enter++ | Copia la contraseña del secreto elegido; la segunda vez, su código TOTP si lo tiene |
+| ++ctrl+k++ | Muestra todo lo que se puede hacer con el secreto o la carpeta elegidos |
+| ++escape++ | Vacía la búsqueda, cierra la ventana mostrada o sube un nivel |
 | ++ctrl+l++ | Bloquea la bóveda |
-| ++ctrl+g++ | Abre el generador |
 
-## Búsqueda { #recherche }
-
-| Atajo | Efecto |
-| --- | --- |
-| ++escape++ | Vacía la búsqueda |
-| ++arrow-down++ | Pasa de la búsqueda a la lista |
-
-Escribir en la búsqueda desde otra vista muestra la lista filtrada.
-
-## Lista de secretos { #liste-des-secrets }
+## Moverse por la lista { #se-deplacer-dans-la-liste }
 
 | Atajo | Efecto |
 | --- | --- |
-| ++arrow-up++, ++arrow-down++ | Secreto anterior, secreto siguiente |
-| ++home++ | Primer secreto |
-| ++end++ | Último secreto |
-| ++enter++ | Pasa a la ficha del secreto seleccionado |
+| ++arrow-down++ | Línea siguiente |
+| ++arrow-up++ | Línea anterior |
+| ++arrow-right++ | Entrar en la carpeta |
+| ++arrow-left++ | Subir un nivel |
+| ++ctrl+arrow-up++ | Primera línea |
+| ++ctrl+arrow-down++ | Última línea |
+| ++alt+arrow-left++ | Ubicación anterior |
+| ++alt+arrow-right++ | Ubicación siguiente |
 
-## Paleta { #palette }
+Estas teclas también funcionan desde el campo de búsqueda. ++arrow-right++ entra en una carpeta,
+++arrow-left++ sale de ella.
 
-| Atajo | Efecto |
-| --- | --- |
-| ++arrow-up++, ++arrow-down++ | Elige un resultado |
-| ++enter++ | Abre el secreto o ejecuta la acción |
-| ++ctrl+enter++ | Copia la contraseña del secreto elegido |
-| ++escape++ | Cierra la paleta |
-
-## Ficha, cuadros de diálogo y ajustes { #fiche-dialogues-et-reglages }
+## Ir a una página { #aller-a-une-page }
 
 | Atajo | Efecto |
 | --- | --- |
-| ++escape++ (menú **⋯** abierto) | Cierra el menú «Más acciones» |
-| ++escape++ (cuadro de diálogo abierto) | Cierra el cuadro de diálogo sin guardar |
-| ++arrow-left++, ++arrow-right++ (pestañas de **Ajustes**, *Ajustes*) | Pasa de una pestaña a otra: General, Seguridad, Datos |
-| ++tab++ | Pasa al campo o al botón siguiente |
+| ++ctrl+f++ | Buscar |
+| ++alt+c++ | Casilleros |
+| ++alt+f++ | Favoritos |
+| ++alt+t++ | Todos los secretos |
+| ++alt+b++ | Papelera |
+| ++ctrl+g++ | Generador |
+| ++alt+s++ | Servidor |
+| ++alt+o++ | Organización |
+| ++alt+i++ | Importar secretos |
+| ++ctrl+comma++ | Ajustes |
+| ++ctrl+shift+k++ | Atajos de teclado |
+
+## Bóvedas { #coffres }
+
+| Atajo | Efecto |
+| --- | --- |
+| De ++alt+1++ a ++alt+9++ | Muestra la primera bóveda, la segunda y así sucesivamente, cuando el equipo tiene varias |
+| ++ctrl+l++ | Bloquear la bóveda |
+
+## Actuar sobre el secreto elegido { #agir-sur-le-secret-choisi }
+
+| Atajo | Efecto |
+| --- | --- |
+| ++ctrl+c++ | Copiar la contraseña |
+| ++ctrl+i++ | Copiar el usuario |
+| ++ctrl+shift+o++ | Copiar el código TOTP |
+| ++ctrl+shift+v++ | Mostrar u ocultar |
+| ++ctrl+o++ | Abrir el sitio |
+| ++ctrl+shift+h++ | Historial de versiones |
+
+## Ordenar { #ranger }
+
+| Atajo | Efecto |
+| --- | --- |
+| ++ctrl+e++ | Modificar o cambiar nombre |
+| ++ctrl+shift+m++ | Mover… |
+| ++ctrl+d++ | Añadir o quitar de favoritos |
+| ++ctrl+shift+a++ | Seleccionar varios secretos |
+| ++ctrl+z++ | Deshacer el envío a la papelera |
+| Ninguno de forma predeterminada | Restaurar |
+| ++ctrl+backspace++, ++ctrl+delete++ | Mover a la papelera, eliminar |
+
+## Crear { #creer }
+
+| Atajo | Efecto |
+| --- | --- |
+| ++ctrl+n++ | Nuevo secreto |
+| ++ctrl+shift+n++, ++alt+d++ | Nueva carpeta |
+| Ninguno de forma predeterminada | Nuevo casillero compartido… |
+
+## Interfaz { #interface }
+
+| Atajo | Efecto |
+| --- | --- |
+| ++ctrl+k++ | Acciones sobre el secreto o la carpeta |
+| ++alt+v++ | Mostrar u ocultar la vista previa |
+| ++ctrl+shift+s++ | Sincronizar |
+| Ninguno de forma predeterminada | Tema claro u oscuro |
+
+En los ajustes, el historial y las demás páginas con secciones, ++arrow-up++ y ++arrow-down++
+cambian de sección y ++escape++ sale de la página.
+
+## Cambiar un atajo { #changer-un-raccourci }
+
+1. Abra **Ajustes › Atajos de teclado**.
+2. Haga clic en las teclas mostradas a la derecha de un comando, o en **Añadir** si no tiene
+   ninguna.
+3. Pulse las teclas deseadas. Si ya se usan, Hirzla indica para qué y ofrece **Sustituir**.
+
+**Restablecer** recupera los atajos originales.
+
+Un secreto, un casillero o una carpeta también puede tener su atajo: elíjalo en la lista, pulse
+++ctrl+k++ y elija **Asignar un atajo…**. Aparece entonces en «Sus atajos». Estas elecciones se
+guardan en este equipo.
 
 ## Extensión de navegador { #extension-de-navigateur }
 
@@ -96,6 +154,6 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
 ## Qué no tiene atajo { #ce-qui-na-pas-de-raccourci }
 
-Aparte de la búsqueda rápida, ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
-icono del área de notificación, o **Escribir en una aplicación…** en la ficha (consulte [Escritura automática](saisie-automatique.md)). Hirzla no añade
-menú contextual, salvo en los campos de texto.
+Aparte de la búsqueda rápida, ningún atajo global del sistema abre Hirzla ni escribe un secreto
+desde otra aplicación: use el icono del área de notificación, o **Escribir en una aplicación…** en
+el menú **Más** de la ficha (consulte [Escritura automática](saisie-automatique.md)).

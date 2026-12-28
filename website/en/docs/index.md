@@ -23,8 +23,8 @@ encrypted vault on your workstation, using hybrid classical and post-quantum cry
 
 </div>
 
-![Hirzla main window: the list of secrets on the left and a sealed password entry on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Hirzla main window: the list of secrets on the left and a sealed password entry on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Personal locker: sidebar, folders and secrets in the middle, details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Personal locker: sidebar, folders and secrets in the middle, details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla at a glance { #hirzla-en-bref }
 

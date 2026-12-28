@@ -23,8 +23,8 @@ que votre organisation héberge et qui ne peut rien lire.</p>
 
 </div>
 
-![Fenêtre principale de Hirzla : la liste des secrets à gauche et la fiche d'un mot de passe scellé à droite](assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Fenêtre principale de Hirzla : la liste des secrets à gauche et la fiche d'un mot de passe scellé à droite](assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Casier Personnel : barre latérale, dossiers et secrets au centre, fiche d'un mot de passe à droite](assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Casier Personnel : barre latérale, dossiers et secrets au centre, fiche d'un mot de passe à droite](assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla en bref
 

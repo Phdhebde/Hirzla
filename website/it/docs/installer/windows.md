@@ -48,8 +48,8 @@ L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**.
 scelga la Sua password principale. La cassaforte viene creata in
 `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 

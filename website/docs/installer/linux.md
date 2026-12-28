@@ -64,8 +64,8 @@ Lancez **Hirzla** depuis le menu des applications, ou `hirzla-desktop` dans un t
 L'écran **Bienvenue dans Hirzla** s'affiche : cliquez sur **Créer mon coffre** et suivez
 [Premiers pas](../utiliser/index.md).
 
-![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Écran « Un seul mot de passe à retenir » avec les boutons Créer mon coffre et J'ai déjà un coffre](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Écran « Un seul mot de passe à retenir » avec les boutons Créer mon coffre et J'ai déjà un coffre](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Le coffre est créé dans `~/.local/share/hirzla/coffre.hirzla` (ou
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` si cette variable est définie).

@@ -23,8 +23,8 @@ no puede leer nada.</p>
 
 </div>
 
-![Ventana principal de Hirzla: la lista de secretos a la izquierda y la ficha de una contraseña sellada a la derecha](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Ventana principal de Hirzla: la lista de secretos a la izquierda y la ficha de una contraseña sellada a la derecha](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Casillero personal: barra lateral, carpetas y secretos en el centro, ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Casillero personal: barra lateral, carpetas y secretos en el centro, ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla en resumen { #hirzla-en-bref }
 

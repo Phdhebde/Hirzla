@@ -1,143 +1,127 @@
 ---
 title: Primi passi con Hirzla
-description: "Creare la cassaforte per password Hirzla in quattro passaggi: password principale, kit di recupero, schermata iniziale e primo segreto."
+description: "Creare la cassaforte per password Hirzla in due passaggi, riprendere le password, creare il kit di recupero e conoscere la finestra."
 ---
 
 # Primi passi
 
-!!! info "Dalla versione 2.6.0"
-
-    L'applicazione desktop ha una nuova presentazione: una barra laterale mostra gli armadietti, le
-    loro cartelle, il cestino e le impostazioni, e la scheda ha un solo pulsante principale. Le
-    schermate e parte dei testi e delle scorciatoie di questa pagina mostrano ancora la precedente.
-
-Al primo avvio, Hirzla La guida in quattro passaggi: benvenuto, password principale, kit di
-recupero, primi segreti. Si ottiene una cassaforte locale in modalità Self, cifrata sulla Sua
-postazione, che funziona senza server e offline. Questo percorso è quello della versione 2.3.0.
+Al primo avvio, Hirzla crea la Sua cassaforte in due passaggi: scegliere la password principale,
+poi riprendere le Sue password. Si ottiene una cassaforte locale in modalità Self, cifrata sulla
+Sua postazione, che funziona senza server e offline. Questa pagina descrive l'applicazione desktop
+nella versione 2.6.0.
 
 Hirzla deve prima essere [installato](../installer/index.md). All'avvio, l'applicazione mostra
-«Connessione al nucleo…» il tempo necessario ad avviare il nucleo, l'unico
-processo che detiene le chiavi. Se il nucleo non risponde, la schermata «Il nucleo non risponde» propone **Riprova**.
+«Connessione al nucleo…» il tempo necessario ad avviare il nucleo, l'unico processo che detiene le
+chiavi. Se il nucleo non risponde, una schermata propone **Riprova**.
 
-## Passaggio 1: Benvenuto { #etape-1-bienvenue }
+## Iniziare { #commencer }
 
-La schermata «Benvenuto in Hirzla» ricorda i tre principi della
-cassaforte: cifrata su questa postazione, una sola chiave (la Sua password principale), nulla
-lascia questa postazione finché non è configurato alcun server.
+La schermata «Una sola password da ricordare» propone due pulsanti:
 
-Fare clic su **Crea la mia cassaforte**.
+- **Crea la mia cassaforte** per una nuova cassaforte;
+- **Ho già una cassaforte** se i Suoi segreti sono già in Hirzla su un altro dispositivo. Scegliere
+  da dove vengono: «È collegata a un server Hirzla» (vedere [Unirsi a un
+  server](../equipe/index.md)) o «Ho il file di esportazione di un armadietto» (vedere [Esportare
+  un armadietto](exporter-un-casier.md)). Si crea poi la cassaforte di questa postazione e vi si
+  riprendono i segreti.
 
-![Schermata «Benvenuto in Hirzla» con il pulsante Créer mon coffre](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Benvenuto in Hirzla» con il pulsante Créer mon coffre](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Passaggio 2: Scegliere la password principale { #etape-2-choisir-le-mot-de-passe-maitre }
+## Passaggio 1: Scegliere la password principale { #etape-1-choisir-le-mot-de-passe-maitre }
 
-1. Digitare la password principale in «Password principale», poi di
-   nuovo in «Conferma».
-2. I due criteri si spuntano man mano che si digita: «Almeno 12 caratteri» e «Le due voci coincidono».
-3. Fare clic su **Crea la cassaforte**. Il pulsante mostra «Creazione della cassaforte…»: la creazione calibra la cifratura su questa
-   postazione, servono alcuni secondi.
+1. Digitare la password principale in «Password principale». Hirzla indica quanti caratteri
+   mancano, poi «Abbastanza lunga» a partire da 12.
+2. Digitarla di nuovo in «Conferma»: compare «Le due voci coincidono».
+3. Fare clic su **Crea la cassaforte**. La creazione calibra la cifratura su questa postazione e
+   richiede alcuni secondi.
 
-Il link **Indietro** riporta alla schermata precedente.
-
-![Schermata «Scelga la Sua password principale» con i suoi due criteri](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Scelga la Sua password principale» con i suoi due criteri](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Passaggio 1 di 2: schermata «Scelga la Sua password principale»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Passaggio 1 di 2: schermata «Scelga la Sua password principale»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 !!! warning "La password principale non può essere recuperata"
-    Non è memorizzata da nessuna parte e nessuno può reimpostarla, nemmeno l'editore. Senza di
-    essa, solo un kit di recupero riapre la cassaforte. Una frase di più parole è più facile da
-    ricordare e più difficile da indovinare: vedere
-    [Scegliere una password principale](../guides/mot-de-passe-maitre.md).
+    Non è conservata da nessuna parte e nessuno può reimpostarla, nemmeno l'editore. Senza di essa,
+    solo un kit di recupero riapre la cassaforte. Una frase di più parole è più facile da ricordare
+    e più difficile da indovinare: vedere [Scegliere una password
+    principale](../guides/mot-de-passe-maitre.md).
 
-## Passaggio 3: Creare il kit di recupero { #etape-3-creer-le-kit-de-recouvrement }
+## Passaggio 2: Riprendere le password { #etape-2-reprendre-vos-mots-de-passe }
 
-La cassaforte è creata e sbloccata («Cassaforte creata. È sbloccata.»). La schermata «Preveda la dimenticanza della password principale» propone subito un kit di recupero.
+La cassaforte è creata e sbloccata. La schermata «Riprenda le Sue password» chiede da dove vengono
+le Sue password: Chrome, Firefox, Bitwarden, KeePass o KeePassXC, o un altro file CSV. Il file
+viene letto su questa postazione, nulla viene inviato. Vedere [Importare](importer.md).
 
-1. Fare clic su **Crea il kit di recupero…**.
-2. Scegliere la cartella in cui scrivere i frammenti.
-3. Hirzla scrive tre file `.hirzla-part` e mostra «Kit … creato: 2 frammenti su 3 riaprono la cassaforte.», con l'elenco dei file.
-4. Fare clic su **Continua**.
+Per farlo più tardi, fare clic su **Inizia con una cassaforte vuota**.
 
-In questo passaggio, il kit conta sempre 3 frammenti, di cui 2 sono sufficienti. Consegnare ogni
-frammento a una persona di fiducia diversa (chiavetta USB, cassaforte fisica…), poi cancellarli
-dalla cartella: un frammento da solo non rivela nulla.
+![Passaggio 2 di 2: schermata «Riprenda le Sue password» con l'elenco delle provenienze](/assets/captures/parcours-reprendre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Passaggio 2 di 2: schermata «Riprenda le Sue password» con l'elenco delle provenienze](/assets/captures/parcours-reprendre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Il link **Più tardi, dalle impostazioni** salta il passaggio.
-Sarà possibile creare il kit, o sceglierne il numero di frammenti, in **Impostazioni › Sicurezza › Kit di recupero**: vedere
-[Kit di recupero e password principale](recouvrement.md).
+## Creare il kit di recupero { #creer-le-kit-de-recouvrement }
 
-![Schermata «Preveda la dimenticanza della password principale» prima della creazione del kit](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Preveda la dimenticanza della password principale» prima della creazione del kit](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+Finché non è stato creato, **Kit di recupero** resta nella barra laterale. Se dimentica la password
+principale, solo questo kit riapre la Sua cassaforte.
 
-![Kit creato: 2 frammenti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit creato: 2 frammenti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+1. Aprire **Kit di recupero** e fare clic su **Crea il kit**.
+2. Scegliere la cartella in cui scrivere i frammenti. Hirzla vi scrive tre file `.hirzla-part`; due
+   bastano per riaprire la cassaforte.
+3. Consegnare ogni frammento a una persona di fiducia diversa, poi cancellare i file dalla
+   cartella. Un solo frammento non rivela nulla.
+4. Fare clic su **Fine**.
 
-## Passaggio 4: Aggiungere i primi segreti { #etape-4-ajouter-vos-premiers-secrets }
+Il link **Scegli un altro numero di frammenti** permette di crearne di più o di meno. Vedere [Kit
+di recupero e password principale](recouvrement.md).
 
-La schermata «La Sua cassaforte è pronta» propone tre scelte:
+![Pagina del kit di recupero prima della creazione](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Pagina del kit di recupero prima della creazione](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+![Kit creato: 2 frammenti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Kit creato: 2 frammenti su 3 riaprono la cassaforte, con l'elenco dei tre file](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-| Scelta | Effetto |
-| --- | --- |
-| **Importa** | Apre **Impostazioni › Dati › Importa**: Bitwarden, Chrome, Firefox, KeePass… Vedere [Importare](importer.md). |
-| **Crea un primo segreto** | Apre il modulo «Nuovo segreto». Vedere [Gestire i segreti](secrets.md). |
-| **Apri la mia cassaforte** | Mostra la schermata iniziale della cassaforte. |
+## La finestra di Hirzla { #la-fenetre-de-hirzla }
 
-![Schermata «La Sua cassaforte è pronta» con Importer, Créer un premier secret e Ouvrir mon coffre](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «La Sua cassaforte è pronta» con Importer, Créer un premier secret e Ouvrir mon coffre](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+La cassaforte si apre su **Tutti i segreti**, con il cursore nella ricerca: digitare alcune
+lettere, poi ++enter++ per copiare la password.
 
-## La schermata iniziale della cassaforte { #laccueil-du-coffre }
+![Cassaforte sbloccata: barra laterale, elenco di tutti i segreti e scheda del segreto scelto](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Cassaforte sbloccata: barra laterale, elenco di tutti i segreti e scheda del segreto scelto](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-La cassaforte si apre sulla schermata **Home**: «Buongiorno» o
-«Buonasera» dopo le 18, poi il numero di segreti, di armadietti e di preferiti.
+La finestra è composta da quattro parti:
 
-Il blocco **Per iniziare** conta i Suoi progressi («2 sur 4», *2 su 4*) su
-quattro schede al massimo:
+- **a sinistra**, la barra laterale: **Tutti i segreti**, **Preferiti**, gli armadietti e le loro
+  cartelle, poi **Generatore**, **Cestino** e **Impostazioni**. In basso, il nome e lo stato della
+  cassaforte, e **Blocca**;
+- **in alto**: la ricerca «Cerca in tutti i segreti» e il pulsante **Aggiungi**;
+- **al centro**: l'elenco del luogo scelto;
+- **a destra**: la scheda del segreto scelto, con un solo pulsante principale.
 
-| Scheda | Azione | Quando compare |
+### Elenco dei primi passi { #bien-demarrer }
+
+**Per iniziare**, nella barra laterale, elenca ciò che resta da fare:
+
+| Passaggio | Azione | Quando compare |
 | --- | --- | --- |
-| Kit di recupero | **Crea il kit** | Sempre |
-| Apertura rapida | **Configura** | Se Windows Hello, Touch ID o una chiave FIDO2 è possibile su questa postazione |
-| I Suoi primi segreti | **Importa** | Sempre |
-| La Sua organizzazione | **Unisciti** | Sempre |
+| Apertura rapida | **Configura** | Se su questa postazione è possibile usare Windows Hello, Touch ID o una chiave FIDO2 |
+| I Suoi primi segreti | **Importa** | Se la cassaforte è vuota |
+| La Sua organizzazione | **Unisciti** | Se la cassaforte non è collegata ad alcun server |
 
-Una scheda completata mostra «Fatto». Il link **Nascondi** rimuove il
-blocco; questa scelta viene conservata su questa postazione. Seguono i blocchi **Favoris**
-(*Preferiti*, link **Tout voir**, *Vedi tutto*) e **Armadietti**. Se la cassaforte è
-vuota, la schermata iniziale mostra «La Sua cassaforte è vuota»,
-con **Nuovo segreto** e **Importer…**.
-
-![Schermata iniziale della cassaforte sbloccata: Bonjour, blocco Bien démarrer e preferiti](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata iniziale della cassaforte sbloccata: Bonjour, blocco Bien démarrer e preferiti](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
-
-La finestra si compone di tre parti:
-
-- **in alto**: la ricerca «Filtra l'elenco» (tasto **Ctrl K** per la
-  palette), il pulsante **Nuovo segreto**, lo stato della cassaforte e **Verrouiller**
-  (*Blocca*);
-- **a sinistra**: «Coffre» (*Cassaforte*: **Home**, **Tutti i segreti**, *Tutti i segreti*,
-  **Favoris**, **Corbeille**, *Cestino*), «Armadietti» con le relative cartelle, e «Outils»
-  (*Strumenti*: **Generatore**, *Generatore*, **Serveur**, *Server*, **Impostazioni**,
-  *Impostazioni*);
-- **al centro**: la vista scelta, per esempio l'elenco dei segreti e la scheda del segreto
-  selezionato.
+Un passaggio completato scompare dall'elenco. **Nascondi «Per iniziare»** rimuove la voce; questa
+scelta è conservata su questa postazione.
 
 ## Il primo segreto { #votre-premiere-entree }
 
-1. Fare clic su **Nuovo segreto** (o ++ctrl+n++).
-2. Mantenere il tipo **Password**, indicare un **Titolo**,
-   l'**Nome utente** e il **Password** (o fare clic su **Genera**, *Genera*).
-3. In «Indirizzi web (uno per riga)», indicare l'indirizzo del
-   sito: l'estensione del browser proporrà questo nome utente solo su quel sito esatto.
+1. Fare clic su **Aggiungi › Password** (o premere ++ctrl+n++).
+2. Indicare un **Titolo** e il **Nome utente**. Hirzla ha già generato una password; digitare la
+   propria se l'account esiste.
+3. In «Indirizzi web (uno per riga)», indicare l'indirizzo del sito: l'estensione del browser
+   proporrà questo nome utente solo su quel sito esatto.
 4. Fare clic su **Salva**.
 
-Il segreto compare in **Tutti i segreti**. La sua scheda propone **Copia la password** e **Copia il nome utente**; per impostazione
-predefinita gli appunti vengono svuotati dopo 30 secondi. Dettagli in
-[Gestire i segreti](secrets.md).
+Il pulsante **Copia la password** della scheda la copia; gli appunti vengono svuotati dopo 30
+secondi per impostazione predefinita. Dettagli in [Gestire i segreti](secrets.md).
 
 ## Impostare il blocco { #regler-le-verrouillage }
 
 La cassaforte si blocca da sola dopo 5 minuti di inattività, quando la postazione va in
-sospensione e quando si blocca la sessione. Il pulsante **Verrouiller** (o ++ctrl+l++) la blocca
+sospensione e quando si blocca la sessione. Il pulsante **Blocca** (o ++ctrl+l++) la blocca
 in qualsiasi momento. Per modificare questi valori, o per sbloccare la cassaforte con Windows
 Hello, Touch ID o una chiave FIDO2: vedere [Bloccare e sbloccare](deverrouillage.md).
 

@@ -1,67 +1,125 @@
 ---
 title: Scorciatoie da tastiera
-description: "Tutte le scorciatoie da tastiera di Hirzla: palette Ctrl+K, ricerca, nuovo segreto, blocco, generatore, elenco ed estensione del browser."
+description: "Tutte le scorciatoie da tastiera di Hirzla: ricerca, copia, cartelle, casseforti, impostazioni, estensione del browser e come cambiarle."
 ---
 
 # Scorciatoie da tastiera
 
-!!! info "Dalla versione 2.6.0"
+Hirzla si può usare interamente da tastiera. Questa pagina riporta le scorciatoie originali
+dell'applicazione desktop 2.6.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce
+++ctrl++ e ++option++ sostituisce ++alt++.
 
-    L'applicazione desktop ha una nuova presentazione: una barra laterale mostra gli armadietti, le
-    loro cartelle, il cestino e le impostazioni, e la scheda ha un solo pulsante principale. Le
-    schermate e parte dei testi e delle scorciatoie di questa pagina mostrano ancora la precedente.
+L'elenco aggiornato, con i tasti scelti da Lei, è in **Impostazioni › Scorciatoie da tastiera**
+(++ctrl+shift+k++). Tutte queste scorciatoie si possono cambiare: vedere [Cambiare una
+scorciatoia](#changer-un-raccourci).
 
-Hirzla si può usare da tastiera. Questa pagina elenca le scorciatoie dell'applicazione desktop
-2.3.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
+![Pagina Scorciatoie da tastiera delle impostazioni: ricerca, scorciatoie personali e scorciatoie per gruppo](/assets/captures/raccourcis-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Pagina Scorciatoie da tastiera delle impostazioni: ricerca, scorciatoie personali e scorciatoie per gruppo](/assets/captures/raccourcis-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Cassaforte sbloccata { #coffre-ouvert }
-
-Queste scorciatoie valgono quando la cassaforte è sbloccata e non è visualizzata alcuna finestra
-di dialogo.
+## L'essenziale { #les-essentiels }
 
 | Scorciatoia | Effetto |
 | --- | --- |
-| ++ctrl+k++ | Apre la palette «Cerca un segreto o un'azione» |
-| ++ctrl+f++ | Mostra l'elenco e posiziona il cursore in «Filtra l'elenco» |
-| ++ctrl+n++ | Apre «Nuovo segreto» |
+| Digitare del testo | Cerca in tutti i segreti |
+| ++enter++ | Copia la password del segreto scelto; una seconda volta, il suo codice TOTP se ne ha uno |
+| ++ctrl+k++ | Mostra tutto ciò che si può fare con il segreto o la cartella scelti |
+| ++escape++ | Svuota la ricerca, chiude la finestra mostrata o risale di un livello |
 | ++ctrl+l++ | Blocca la cassaforte |
-| ++ctrl+g++ | Apre il generatore |
 
-## Ricerca { #recherche }
-
-| Scorciatoia | Effetto |
-| --- | --- |
-| ++escape++ | Svuota la ricerca |
-| ++arrow-down++ | Passa dalla ricerca all'elenco |
-
-Digitare nella ricerca da un'altra vista mostra l'elenco filtrato.
-
-## Elenco dei segreti { #liste-des-secrets }
+## Spostarsi nell'elenco { #se-deplacer-dans-la-liste }
 
 | Scorciatoia | Effetto |
 | --- | --- |
-| ++arrow-up++, ++arrow-down++ | Segreto precedente, segreto successivo |
-| ++home++ | Primo segreto |
-| ++end++ | Ultimo segreto |
-| ++enter++ | Passa alla scheda del segreto selezionato |
+| ++arrow-down++ | Riga successiva |
+| ++arrow-up++ | Riga precedente |
+| ++arrow-right++ | Entra nella cartella |
+| ++arrow-left++ | Risali di un livello |
+| ++ctrl+arrow-up++ | Prima riga |
+| ++ctrl+arrow-down++ | Ultima riga |
+| ++alt+arrow-left++ | Posizione precedente |
+| ++alt+arrow-right++ | Posizione successiva |
 
-## Palette { #palette }
+Questi tasti funzionano anche dal campo di ricerca. ++arrow-right++ entra in una cartella,
+++arrow-left++ ne esce.
 
-| Scorciatoia | Effetto |
-| --- | --- |
-| ++arrow-up++, ++arrow-down++ | Seleziona un risultato |
-| ++enter++ | Apre il segreto, o avvia l'azione |
-| ++ctrl+enter++ | Copia la password del segreto selezionato |
-| ++escape++ | Chiude la palette |
-
-## Scheda, finestre di dialogo e impostazioni { #fiche-dialogues-et-reglages }
+## Andare a una pagina { #aller-a-une-page }
 
 | Scorciatoia | Effetto |
 | --- | --- |
-| ++escape++ (menu **⋯** aperto) | Chiude il menu «Altre azioni» |
-| ++escape++ (finestra di dialogo aperta) | Chiude la finestra di dialogo senza salvare |
-| ++arrow-left++, ++arrow-right++ (schede di **Impostazioni**, *Impostazioni*) | Passa da una scheda all'altra: Generale, Sicurezza, Dati |
-| ++tab++ | Passa al campo o al pulsante successivo |
+| ++ctrl+f++ | Cerca |
+| ++alt+c++ | Armadietti |
+| ++alt+f++ | Preferiti |
+| ++alt+t++ | Tutti i segreti |
+| ++alt+b++ | Cestino |
+| ++ctrl+g++ | Generatore |
+| ++alt+s++ | Server |
+| ++alt+o++ | Organizzazione |
+| ++alt+i++ | Importa segreti |
+| ++ctrl+comma++ | Impostazioni |
+| ++ctrl+shift+k++ | Scorciatoie da tastiera |
+
+## Casseforti { #coffres }
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| Da ++alt+1++ a ++alt+9++ | Mostra la prima cassaforte, la seconda e così via, quando la postazione ne ha più di una |
+| ++ctrl+l++ | Blocca la cassaforte |
+
+## Agire sul segreto scelto { #agir-sur-le-secret-choisi }
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++ctrl+c++ | Copia la password |
+| ++ctrl+i++ | Copia il nome utente |
+| ++ctrl+shift+o++ | Copia il codice TOTP |
+| ++ctrl+shift+v++ | Mostra o nascondi |
+| ++ctrl+o++ | Apri il sito |
+| ++ctrl+shift+h++ | Cronologia delle versioni |
+
+## Riordinare { #ranger }
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++ctrl+e++ | Modifica o rinomina |
+| ++ctrl+shift+m++ | Sposta… |
+| ++ctrl+d++ | Aggiungi o rimuovi dai preferiti |
+| ++ctrl+shift+a++ | Seleziona più segreti |
+| ++ctrl+z++ | Annulla lo spostamento nel cestino |
+| Nessuna predefinita | Ripristina |
+| ++ctrl+backspace++, ++ctrl+delete++ | Sposta nel cestino, elimina |
+
+## Creare { #creer }
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++ctrl+n++ | Nuovo segreto |
+| ++ctrl+shift+n++, ++alt+d++ | Nuova cartella |
+| Nessuna predefinita | Nuovo armadietto condiviso… |
+
+## Interfaccia { #interface }
+
+| Scorciatoia | Effetto |
+| --- | --- |
+| ++ctrl+k++ | Azioni sul segreto o sulla cartella |
+| ++alt+v++ | Mostra o nascondi l'anteprima |
+| ++ctrl+shift+s++ | Sincronizza |
+| Nessuna predefinita | Tema chiaro o scuro |
+
+Nelle impostazioni, nella cronologia e nelle altre pagine a sezioni, ++arrow-up++ e ++arrow-down++
+cambiano sezione e ++escape++ esce dalla pagina.
+
+## Cambiare una scorciatoia { #changer-un-raccourci }
+
+1. Aprire **Impostazioni › Scorciatoie da tastiera**.
+2. Fare clic sui tasti mostrati a destra di un comando, o su **Aggiungi** se non ne ha.
+3. Premere i tasti desiderati. Se sono già in uso, Hirzla dice per che cosa e propone
+   **Sostituisci**.
+
+**Ripristina predefinite** riporta le scorciatoie originali.
+
+Anche un segreto, un armadietto o una cartella può avere la sua scorciatoia: sceglierlo
+nell'elenco, premere ++ctrl+k++, poi scegliere **Assegna una scorciatoia…**. Compare allora sotto
+«Le Sue scorciatoie». Queste scelte sono conservate su questa postazione.
 
 ## Estensione del browser { #extension-de-navigateur }
 
@@ -96,6 +154,6 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
 ## Che cosa non ha una scorciatoia { #ce-qui-na-pas-de-raccourci }
 
-A parte la ricerca rapida, nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
-usare l'icona dell'area di notifica, o **Digita in un'applicazione…** sulla scheda (vedere [Digitazione automatica](saisie-automatique.md)). Hirzla
-non aggiunge menu contestuali, tranne nei campi di testo.
+A parte la ricerca rapida, nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto
+da un'altra applicazione: usare l'icona dell'area di notifica, o **Digita in un'applicazione…** nel
+menu **Altro** della scheda (vedere [Digitazione automatica](saisie-automatique.md)).

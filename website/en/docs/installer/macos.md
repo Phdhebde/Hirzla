@@ -77,8 +77,8 @@ start: reinstall using the package.
 The application starts the core, then displays the **Welcome to Hirzla** screen. Click **Create my vault** and choose your master
 password.
 
-![“Choose your master password” step of vault creation, with the criteria “At least 12 characters” and “Both entries match”](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Choose your master password” step of vault creation, with the criteria “At least 12 characters” and “Both entries match”](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Step 1 of 2: “Choose your master password” screen](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Step 1 of 2: “Choose your master password” screen](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 What comes next is described in [Getting started](../utiliser/index.md).
 

@@ -1,68 +1,126 @@
 ---
 title: Tastenkombinationen
-description: "Alle Tastenkombinationen von Hirzla: Palette Strg+K, Suche, neues Geheimnis, Sperren, Generator, Liste und Browsererweiterung."
+description: "Alle Tastenkombinationen von Hirzla: Suche, Kopieren, Ordner, Tresore, Einstellungen, Browsererweiterung und wie Sie sie ändern."
 ---
 
 # Tastenkombinationen
 
-!!! info "Seit Version 2.6.0"
+Hirzla lässt sich vollständig mit der Tastatur bedienen. Diese Seite nennt die ursprünglichen
+Tastenkombinationen der Desktop-Anwendung 2.6.0 und die der Browsererweiterung. Unter macOS ersetzt
+++cmd++ die Taste ++ctrl++ und ++option++ die Taste ++alt++.
 
-    Die Desktop-Anwendung hat eine neue Oberfläche: Eine Seitenleiste zeigt die Schließfächer, ihre
-    Ordner, den Papierkorb und die Einstellungen, und die Detailansicht hat eine einzige
-    Hauptschaltfläche. Die Bildschirmfotos und ein Teil der Beschriftungen und Tastenkombinationen
-    auf dieser Seite zeigen noch die vorherige.
+Die aktuelle Liste mit Ihren eigenen Tasten finden Sie unter **Einstellungen › Tastenkürzel**
+(++ctrl+shift+k++). Alle diese Tastenkombinationen lassen sich ändern: siehe [Tastenkombination
+ändern](#changer-un-raccourci).
 
-Hirzla lässt sich mit der Tastatur bedienen. Diese Seite listet die Tastenkombinationen der
-Desktop-Anwendung 2.3.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
-++ctrl++.
+![Seite Tastenkürzel der Einstellungen: Suche, eigene Tastenkürzel und Tastenkürzel nach Gruppen](/assets/captures/raccourcis-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Seite Tastenkürzel der Einstellungen: Suche, eigene Tastenkürzel und Tastenkürzel nach Gruppen](/assets/captures/raccourcis-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Tresor entsperrt { #coffre-ouvert }
-
-Diese Tastenkombinationen gelten, wenn der Tresor entsperrt ist und kein Dialog angezeigt wird.
+## Das Wichtigste { #les-essentiels }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
-| ++ctrl+k++ | Öffnet die Palette „Geheimnis oder Aktion suchen“ |
-| ++ctrl+f++ | Zeigt die Liste und setzt den Cursor in „Liste filtern“ |
-| ++ctrl+n++ | Öffnet „Neues Geheimnis“ |
+| Text tippen | Durchsucht alle Geheimnisse |
+| ++enter++ | Kopiert das Passwort des gewählten Geheimnisses; beim zweiten Mal seinen TOTP-Code, falls vorhanden |
+| ++ctrl+k++ | Zeigt alles, was mit dem gewählten Geheimnis oder Ordner möglich ist |
+| ++escape++ | Leert die Suche, schließt das angezeigte Fenster oder geht eine Ebene nach oben |
 | ++ctrl+l++ | Sperrt den Tresor |
-| ++ctrl+g++ | Öffnet den Generator |
 
-## Suche { #recherche }
-
-| Tastenkombination | Wirkung |
-| --- | --- |
-| ++escape++ | Leert die Suche |
-| ++arrow-down++ | Wechselt von der Suche zur Liste |
-
-Wenn Sie in einer anderen Ansicht in die Suche tippen, erscheint die gefilterte Liste.
-
-## Liste der Geheimnisse { #liste-des-secrets }
+## In der Liste bewegen { #se-deplacer-dans-la-liste }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
-| ++arrow-up++, ++arrow-down++ | Vorheriges Geheimnis, nächstes Geheimnis |
-| ++home++ | Erstes Geheimnis |
-| ++end++ | Letztes Geheimnis |
-| ++enter++ | Wechselt zur Detailansicht des ausgewählten Geheimnisses |
+| ++arrow-down++ | Nächste Zeile |
+| ++arrow-up++ | Vorherige Zeile |
+| ++arrow-right++ | Ordner öffnen |
+| ++arrow-left++ | Eine Ebene nach oben |
+| ++ctrl+arrow-up++ | Erste Zeile |
+| ++ctrl+arrow-down++ | Letzte Zeile |
+| ++alt+arrow-left++ | Vorheriger Speicherort |
+| ++alt+arrow-right++ | Nächster Speicherort |
 
-## Palette { #palette }
+Diese Tasten funktionieren auch im Suchfeld. ++arrow-right++ öffnet einen Ordner, ++arrow-left++
+verlässt ihn.
 
-| Tastenkombination | Wirkung |
-| --- | --- |
-| ++arrow-up++, ++arrow-down++ | Wählt ein Ergebnis |
-| ++enter++ | Öffnet das Geheimnis oder führt die Aktion aus |
-| ++ctrl+enter++ | Kopiert das Passwort des gewählten Geheimnisses |
-| ++escape++ | Schließt die Palette |
-
-## Detailansicht, Dialoge und Einstellungen { #fiche-dialogues-et-reglages }
+## Zu einer Seite wechseln { #aller-a-une-page }
 
 | Tastenkombination | Wirkung |
 | --- | --- |
-| ++escape++ (Menü **⋯** geöffnet) | Schließt das Menü „Weitere Aktionen“ |
-| ++escape++ (Dialog geöffnet) | Schließt den Dialog ohne zu speichern |
-| ++arrow-left++, ++arrow-right++ (Registerkarten der Einstellungen) | Wechselt zwischen den Registerkarten: Allgemein, Sicherheit, Daten |
-| ++tab++ | Springt zum nächsten Feld oder zur nächsten Schaltfläche |
+| ++ctrl+f++ | Suchen |
+| ++alt+c++ | Schließfächer |
+| ++alt+f++ | Favoriten |
+| ++alt+t++ | Alle Geheimnisse |
+| ++alt+b++ | Papierkorb |
+| ++ctrl+g++ | Generator |
+| ++alt+s++ | Server |
+| ++alt+o++ | Organisation |
+| ++alt+i++ | Geheimnisse importieren |
+| ++ctrl+comma++ | Einstellungen |
+| ++ctrl+shift+k++ | Tastenkürzel |
+
+## Tresore { #coffres }
+
+| Tastenkombination | Wirkung |
+| --- | --- |
+| ++alt+1++ bis ++alt+9++ | Zeigt den ersten Tresor, den zweiten und so weiter, wenn der Rechner mehrere hat |
+| ++ctrl+l++ | Tresor sperren |
+
+## Mit dem gewählten Geheimnis arbeiten { #agir-sur-le-secret-choisi }
+
+| Tastenkombination | Wirkung |
+| --- | --- |
+| ++ctrl+c++ | Passwort kopieren |
+| ++ctrl+i++ | Benutzernamen kopieren |
+| ++ctrl+shift+o++ | TOTP-Code kopieren |
+| ++ctrl+shift+v++ | Anzeigen oder verbergen |
+| ++ctrl+o++ | Website öffnen |
+| ++ctrl+shift+h++ | Versionsverlauf |
+
+## Ordnen { #ranger }
+
+| Tastenkombination | Wirkung |
+| --- | --- |
+| ++ctrl+e++ | Bearbeiten oder umbenennen |
+| ++ctrl+shift+m++ | Verschieben… |
+| ++ctrl+d++ | Zu Favoriten hinzufügen oder entfernen |
+| ++ctrl+shift+a++ | Mehrere Geheimnisse auswählen |
+| ++ctrl+z++ | Verschieben in den Papierkorb rückgängig machen |
+| Standardmäßig keine | Wiederherstellen |
+| ++ctrl+backspace++, ++ctrl+delete++ | In den Papierkorb verschieben, löschen |
+
+## Erstellen { #creer }
+
+| Tastenkombination | Wirkung |
+| --- | --- |
+| ++ctrl+n++ | Neues Geheimnis |
+| ++ctrl+shift+n++, ++alt+d++ | Neuer Ordner |
+| Standardmäßig keine | Neues geteiltes Schließfach… |
+
+## Oberfläche { #interface }
+
+| Tastenkombination | Wirkung |
+| --- | --- |
+| ++ctrl+k++ | Aktionen für Geheimnis oder Ordner |
+| ++alt+v++ | Vorschau ein- oder ausblenden |
+| ++ctrl+shift+s++ | Synchronisieren |
+| Standardmäßig keine | Helles oder dunkles Design |
+
+In den Einstellungen, im Verlauf und auf den anderen Seiten mit Abschnitten wechseln ++arrow-up++
+und ++arrow-down++ den Abschnitt, und ++escape++ verlässt die Seite.
+
+## Tastenkombination ändern { #changer-un-raccourci }
+
+1. Öffnen Sie **Einstellungen › Tastenkürzel**.
+2. Klicken Sie auf die Tasten rechts neben einem Befehl oder auf **Hinzufügen**, wenn er keine hat.
+3. Drücken Sie die gewünschten Tasten. Werden sie schon verwendet, nennt Hirzla den Zweck und
+   bietet **Ersetzen** an.
+
+**Zurücksetzen** stellt die ursprünglichen Tastenkombinationen wieder her.
+
+Auch ein Geheimnis, ein Schließfach oder ein Ordner kann eine eigene Tastenkombination haben:
+Wählen Sie es in der Liste, drücken Sie ++ctrl+k++ und wählen Sie **Tastenkürzel zuweisen…**. Es
+erscheint dann unter „Ihre Tastenkürzel“. Diese Einstellungen werden auf diesem Rechner
+gespeichert.
 
 ## Browsererweiterung { #extension-de-navigateur }
 
@@ -99,7 +157,7 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
 ## Was keine Tastenkombination hat { #ce-qui-na-pas-de-raccourci }
 
-Außer der Schnellsuche öffnet keine systemweite Tastenkombination Hirzla oder gibt ein Geheimnis aus einer anderen
-Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **In eine Anwendung eingeben…** in der Detailansicht (siehe
-[Auto-Type](saisie-automatique.md)). Hirzla fügt kein Kontextmenü hinzu, außer in
-Eingabefeldern.
+Außer der Schnellsuche öffnet keine systemweite Tastenkombination Hirzla oder gibt ein Geheimnis
+aus einer anderen Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **In eine
+Anwendung eingeben…** im Menü **Mehr** der Detailansicht (siehe
+[Auto-Type](saisie-automatique.md)).

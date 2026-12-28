@@ -34,13 +34,13 @@ Verfügbar seit Version 1.0.0 (ADR 0034).
 
 ## Kit erstellen { #creer-le-kit }
 
-Der Ablauf zum Erstellen des Tresors bietet das Kit im Schritt „Sorgen Sie für ein vergessenes Master-Passwort vor“ an, mit **Wiederherstellungskit erstellen…**: 3 Anteile, von denen 2 benötigt
-werden.
+Sobald der Tresor erstellt ist, bietet die Seite **Wiederherstellungskit** in der Seitenleiste das
+Kit an, mit **Kit erstellen**: 3 Anteile, von denen 2 benötigt werden.
 
-![Schritt Prévoyez l'oubli du mot de passe maître beim ersten Start](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schritt Prévoyez l'oubli du mot de passe maître beim ersten Start](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Seite des Wiederherstellungskits vor dem Erstellen](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Seite des Wiederherstellungskits vor dem Erstellen](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Um die Anzahl selbst zu wählen, oder wenn Sie auf „Später, in den Einstellungen“ geklickt haben:
+Um die Anzahl selbst zu wählen, oder wenn Sie auf „Später“ geklickt haben:
 
 1. Öffnen Sie **Einstellungen › Sicherheit › Wiederherstellungskit**.
 2. Stellen Sie **Parts à créer** (*Zu erstellende Anteile*; n) und **Benötigte Anteile**

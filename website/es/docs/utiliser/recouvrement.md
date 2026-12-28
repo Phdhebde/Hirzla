@@ -32,12 +32,13 @@ vuelve a desbloquear la bóveda e impone una nueva contraseña maestra. Disponib
 
 ## Crear el kit { #creer-le-kit }
 
-El recorrido de creación de la bóveda lo propone en el paso «Prevea el olvido de la contraseña maestra», con **Crear el kit de recuperación…**: 3 fragmentos, de los que se necesitan 2.
+Una vez creada la bóveda, la página **Kit de recuperación** de la barra lateral lo propone, con
+**Crear el kit**: 3 fragmentos, de los que se necesitan 2.
 
-![Paso Prévoyez l'oubli du mot de passe maître del primer inicio](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Paso Prévoyez l'oubli du mot de passe maître del primer inicio](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Página del kit de recuperación antes de crearlo](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Página del kit de recuperación antes de crearlo](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Para elegir los números, o si hizo clic en «Más tarde, desde los ajustes»:
+Para elegir los números, o si hizo clic en «Más tarde»:
 
 1. Abra **Ajustes › Seguridad › Kit de recuperación**.
 2. Ajuste **Parts à créer** (*Fragmentos que crear*; n) y **Parts nécessaires** (*Fragmentos necesarios*;
