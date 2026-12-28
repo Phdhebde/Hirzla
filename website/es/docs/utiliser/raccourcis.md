@@ -126,8 +126,12 @@ guardan en este equipo.
 | Atajo | Efecto |
 | --- | --- |
 | ++alt+shift+h++ | «Abrir Hirzla en esta página»: abre la ventana de la extensión |
+| ++alt+shift+f++ | «Rellenar la credencial de esta página»: la rellena si solo hay una guardada para este sitio; si no, abre la ventana para elegir |
+| ++alt+shift+g++ | «Generar una contraseña»: abre la ventana en el generador |
 
-El navegador permite cambiar este atajo: en Firefox, en `about:addons`, menú de la rueda dentada;
+Los dos últimos están disponibles después de la versión 2.6.0.
+
+El navegador permite cambiar estos atajos: en Firefox, en `about:addons`, menú de la rueda dentada;
 en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
 ## Desde otra aplicación { #depuis-une-autre-application }

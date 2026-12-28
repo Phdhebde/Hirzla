@@ -127,8 +127,12 @@ gespeichert.
 | Tastenkombination | Wirkung |
 | --- | --- |
 | ++alt+shift+h++ | „Hirzla auf dieser Seite öffnen“: öffnet das Fenster der Erweiterung |
+| ++alt+shift+f++ | „Zugangsdaten auf dieser Seite ausfüllen“: füllt sie aus, wenn für diese Website nur ein Eintrag gespeichert ist, sonst öffnet sich das Fenster zur Auswahl |
+| ++alt+shift+g++ | „Passwort generieren“: öffnet das Fenster mit dem Generator |
 
-Der Browser erlaubt es, diese Tastenkombination zu ändern: in Firefox unter `about:addons`, Menü
+Die beiden letzten gibt es nach Version 2.6.0.
+
+Der Browser erlaubt es, diese Tastenkombinationen zu ändern: in Firefox unter `about:addons`, Menü
 des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
 ## Aus einer anderen Anwendung { #depuis-une-autre-application }

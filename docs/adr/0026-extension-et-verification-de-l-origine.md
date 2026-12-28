@@ -2,7 +2,7 @@
 
 - Statut : accepté (2026-11-15, décision du mainteneur) ; § 1 amendé par l'ADR 0079 (mode
   « Clés d'accès ») et par l'ADR 0104 (mode « Signal dans les pages »), tous deux désactivés
-  par défaut
+  par défaut, et par l'ADR 0110 (raccourcis « remplir » et « générer »)
 - Date : 2026-11-15
 - Précisé par : ADR 0107, § 1 et § 7 (plusieurs identifiants par secret)
 

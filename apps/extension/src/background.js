@@ -1,6 +1,7 @@
-// Background script. It only serves the two modes that put a script in the pages, passkeys
+// Background script. It serves the two modes that put a script in the pages, passkeys
 // (ADR 0079 § 6) and the sign-in signal (ADR 0104): with both off, no content script is
-// registered and no page can reach it.
+// registered and no page can reach it. It also receives the keyboard shortcuts of the browser
+// (ADR 0110), which open the popup.
 //
 // The signal only makes it open the popup: nothing is asked to the vault, nothing is noted
 // about the page.
@@ -252,6 +253,41 @@ async function signalOpen(sender) {
   }
 }
 
+// ---- Keyboard shortcuts (ADR 0110) --------------------------------------------------------
+
+const COMMANDS = ['fill', 'generate'];
+/** How long a shortcut waits for its popup: past that, a popup opened later runs nothing. */
+const COMMAND_WINDOW_MS = 3_000;
+/** The shortcut just pressed, and the tab it was pressed on; taken once. */
+let pressed = null;
+
+/** What the popup that just opened has to do, or null. */
+function takeCommand() {
+  const p = pressed;
+  pressed = null;
+  return p && performance.now() - p.at < COMMAND_WINDOW_MS ? { command: p.command, tabId: p.tabId } : null;
+}
+
+// Only the browser fires this event, for a key the user pressed: no page can. The popup is
+// opened at once, without waiting for anything: older versions of Firefox require it.
+api.commands.onCommand.addListener((command, tab) => {
+  if (!COMMANDS.includes(command) || typeof tab?.id !== 'number') return;
+  const mine = { command, tabId: tab.id, at: performance.now() };
+  pressed = mine;
+  // This opening is the user's own, whatever the signal did before; a click on the signal
+  // that comes after puts its rules back (ADR 0104 § 5).
+  lastSignal = Number.NEGATIVE_INFINITY;
+  const forget = () => {
+    if (pressed === mine) pressed = null;
+  };
+  try {
+    api.action.openPopup({ windowId: tab.windowId }).catch(forget);
+  } catch {
+    // A browser that does not let an extension open its popup.
+    forget();
+  }
+});
+
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== 'object') return false;
   let work = null;
@@ -262,7 +298,7 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   } else if (message.signal === 'open' && sender?.tab) {
     work = signalOpen(sender);
   } else if (message.popup === 'opened' && isPopup(sender)) {
-    work = Promise.resolve({ bySignal: performance.now() - lastSignal < SIGNAL_WINDOW_MS });
+    work = Promise.resolve({ bySignal: performance.now() - lastSignal < SIGNAL_WINDOW_MS, shortcut: takeCommand() });
   } else if (typeof message.consent === 'string' && isConsentPage(sender)) {
     const p = pending.get(Number(message.request));
     if (!p) {

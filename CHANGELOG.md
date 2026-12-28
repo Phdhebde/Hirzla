@@ -8,6 +8,14 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [Non publié]
+
+### Extension
+
+- **Deux raccourcis clavier** (HIR-116, ADR 0110) : `Alt+Maj+F` remplit la page quand un seul
+  identifiant est enregistré pour ce site, sinon ouvre la fenêtre pour choisir ; `Alt+Maj+G` ouvre le
+  générateur. `Alt+Maj+H` ouvre toujours la fenêtre.
+
 ## [2.6.0] — 2026-12-28
 
 ### À lire avant de mettre à jour

@@ -980,6 +980,102 @@ test('signal: turned off, a page already open shows nothing more', async () => {
   await page.close();
 });
 
+// ---- Keyboard shortcuts (ADR 0110) --------------------------------------------------------
+
+/**
+ * Presses a shortcut of the browser on `page`: headless Chromium has no key for them, so the
+ * event is fired in the background script, as the browser does. The popup is the real one.
+ */
+async function pressShortcut(page, command) {
+  await page.bringToFront();
+  const [worker] = context.serviceWorkers();
+  await worker.evaluate(
+    async ({ command, url }) => {
+      const tab = (await chrome.tabs.query({ active: true })).find((t) => t.url === url);
+      if (!tab) throw new Error('test: tab not found');
+      chrome.commands.onCommand.dispatch(command, tab);
+    },
+    { command, url: page.url() },
+  );
+}
+
+/** Waits for the real popup to be on the screen `view`; gives what it shows. */
+async function popupView(view) {
+  for (let i = 0; i < 100; i += 1) {
+    const seen = await extPage.evaluate(() => {
+      const w = chrome.extension.getViews({ type: 'popup' })[0];
+      if (!w) return null;
+      const d = w.document;
+      return { view: d.body?.dataset.view, entries: d.querySelectorAll('.entry').length, password: d.querySelector('#gen-value')?.textContent ?? '' };
+    });
+    if (seen?.view === view && (view === 'home' ? seen.entries > 0 : seen.password !== '')) return seen;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  return assert.fail(`no popup on ${view}`);
+}
+
+const closePopup = () => extPage.evaluate(() => chrome.extension.getViews({ type: 'popup' }).forEach((w) => w.close()));
+
+test('shortcuts: the three of them are declared, without a conflict', async () => {
+  const all = await extPage.evaluate(() => chrome.commands.getAll());
+  assert.deepEqual(all.map((c) => c.name).sort(), ['_execute_action', 'fill', 'generate']);
+  assert.equal(new Set(all.map((c) => c.shortcut)).size, 3, JSON.stringify(all));
+});
+
+test('shortcuts: "fill" fills the only login of the site', async () => {
+  const { page } = await open('https://bank.test/login');
+  await pressShortcut(page, 'fill');
+  await page.waitForFunction(() => document.querySelector('#pass').value !== '');
+  assert.deepEqual(await values(page), { user: 'max', pass: SECRET });
+  await page.close();
+});
+
+test('shortcuts: "fill" leaves the choice when there are several logins', async () => {
+  const { page } = await open('https://multi.test/text');
+  await pressShortcut(page, 'fill');
+  await popupView('home');
+  await page.waitForTimeout(400);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await closePopup();
+  await page.close();
+});
+
+test('shortcuts: "generate" opens the generator and writes nothing in the page', async () => {
+  const { page } = await open('https://shop.test/signup');
+  await pressShortcut(page, 'generate');
+  assert.equal([...(await popupView('generator')).password].length, 20);
+  assert.equal(await page.locator('#pass').inputValue(), '');
+  await closePopup();
+  await page.close();
+});
+
+test('shortcuts: used once, and only for the tab it was pressed on', async () => {
+  const { page } = await open('https://bank.test/login');
+  await pressShortcut(page, 'fill');
+  await page.waitForFunction(() => document.querySelector('#pass').value !== '');
+  await page.reload();
+  // The popup opened next, by the icon, does nothing on its own.
+  const next = await popupFor(page);
+  await next.locator('.entry').first().waitFor();
+  await next.waitForTimeout(300);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await next.close();
+  // Pressed on another tab, with a browser that did not open the popup.
+  const [worker] = context.serviceWorkers();
+  await worker.evaluate(() => {
+    const open = chrome.action.openPopup;
+    chrome.action.openPopup = () => new Promise(() => {});
+    chrome.commands.onCommand.dispatch('fill', { id: 999999, windowId: 1 });
+    chrome.action.openPopup = open;
+  });
+  const elsewhere = await popupFor(page);
+  await elsewhere.locator('.entry').first().waitFor();
+  await elsewhere.waitForTimeout(300);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await elsewhere.close();
+  await page.close();
+});
+
 test('locking from the extension; nothing is filled while locked', async () => {
   assert.deepEqual(await ask({ type: 'lock' }), { ok: true });
   const { page, url } = await open('https://bank.test/login');

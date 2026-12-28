@@ -92,6 +92,9 @@ vous avez un compte de test.
 - [ ] Page de connexion du site, clic sur l'icône Hirzla → la fenêtre affiche l'origine exacte
       et l'identifiant ; clic sur l'identifiant → identifiant et mot de passe remplis.
 - [ ] `Alt+Maj+H` sur la même page → même fenêtre.
+- [ ] `Alt+Maj+F` sur la même page → rempli sans autre geste ; avec deux comptes pour ce site → la
+      fenêtre s'ouvre et rien n'est rempli avant le choix.
+- [ ] `Alt+Maj+G` → la fenêtre s'ouvre sur le générateur ; rien n'est écrit dans la page.
 - [ ] Sous-domaine ou domaine voisin du site (par exemple `www.` ajouté ou retiré s'il n'est
       pas enregistré) → aucun identifiant proposé.
 - [ ] Page en `http` → « Hirzla ne remplit que les pages servies en https. »

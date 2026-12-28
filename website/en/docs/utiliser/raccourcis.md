@@ -124,8 +124,12 @@ choices are kept on this workstation.
 | Shortcut | Effect |
 | --- | --- |
 | ++alt+shift+h++ | “Open Hirzla on this page”: opens the extension window |
+| ++alt+shift+f++ | “Fill the login of this page”: fills it in if only one login is saved for this site, otherwise opens the window so you can choose |
+| ++alt+shift+g++ | “Generate a password”: opens the window on the generator |
 
-The browser lets you change this shortcut: in Firefox, in `about:addons`, from the gear menu; in
+The last two are available after version 2.6.0.
+
+The browser lets you change these shortcuts: in Firefox, in `about:addons`, from the gear menu; in
 Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
 
 ## From another application { #depuis-une-autre-application }
