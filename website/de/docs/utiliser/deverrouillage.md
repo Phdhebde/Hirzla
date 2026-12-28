@@ -196,7 +196,7 @@ Tresor entsperrt ist.
 bewirkt, deaktivieren Sie **Hirzla im Infobereich behalten** unter **Einstellungen › Allgemein › Auf diesem Computer**. Auf einem Desktop ohne Infobereich (zum Beispiel GNOME ohne Erweiterung) sperrt das
 Schließen des Fensters den Tresor und beendet Hirzla immer.
 
-!!! info "Nächste Version"
+!!! info "Seit Version 2.6.0"
 
     Mit der [Schnellsuche](raccourcis.md#depuis-une-autre-application) bleibt das kopierte
     Passwort nach dem Ausblenden des kleinen Fensters bis zum Ablauf seiner Frist erhalten, damit

@@ -5,6 +5,12 @@ description: Todos los ajustes de la aplicación Hirzla, pestaña por pestaña (
 
 # Referencia de los ajustes
 
+!!! info "Desde la versión 2.6.0"
+
+    La aplicación de escritorio tiene una nueva presentación: una barra lateral muestra los
+    casilleros, sus carpetas, la papelera y los ajustes, y la ficha tiene un único botón principal.
+    Las capturas y parte de los textos y atajos de esta página muestran todavía la anterior.
+
 Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.3.0, con su valor
 predeterminado y el lugar donde se guarda. Abra **Ajustes** en el panel
 izquierdo: sus tres pestañas, **General**, **Seguridad** y **Datos**, se recorren con el ratón o con ++arrow-left++ y ++arrow-right++. Los ajustes del modo

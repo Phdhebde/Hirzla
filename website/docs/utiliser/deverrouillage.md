@@ -164,7 +164,7 @@ est aussi verrouillé quand vous quittez Hirzla, et le presse-papiers est alors 
 contient encore un secret copié. Afficher un code TOTP ne retarde pas le verrouillage
 automatique.
 
-!!! info "Prochaine version"
+!!! info "Depuis la version 2.6.0"
 
     Chaque choix est enregistré aussitôt ; le bouton **Enregistrer les réglages** disparaît.
 
@@ -195,7 +195,7 @@ décochez **Garder Hirzla dans la zone de notification** dans **Réglages › G�
 poste**. Sur un bureau sans zone de notification (GNOME sans extension, par exemple), fermer la
 fenêtre verrouille le coffre et arrête toujours Hirzla.
 
-!!! info "Prochaine version"
+!!! info "Depuis la version 2.6.0"
 
     Avec la [recherche rapide](raccourcis.md#depuis-une-autre-application), masquer la petite
     fenêtre garde le mot de passe copié jusqu'à son délai, pour que vous puissiez le coller.

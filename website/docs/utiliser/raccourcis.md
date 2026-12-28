@@ -5,6 +5,12 @@ description: "Tous les raccourcis clavier de Hirzla : palette Ctrl+K, recherche,
 
 # Raccourcis clavier
 
+!!! info "Depuis la version 2.6.0"
+
+    L'application de poste a une nouvelle présentation : une barre latérale montre les casiers,
+    leurs dossiers, la corbeille et les réglages, et la fiche a un seul bouton principal. Les
+    captures, une partie des libellés et des raccourcis de cette page montrent encore l'ancienne.
+
 Hirzla se pilote au clavier. Cette page liste les raccourcis de l'application de poste 2.3.0 et
 celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++.
 
@@ -67,7 +73,7 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
 
 ## Depuis une autre application
 
-!!! info "Prochaine version"
+!!! info "Depuis la version 2.6.0"
 
     La **recherche rapide** ouvre une petite fenêtre de recherche depuis n'importe quelle
     application, avec ++alt+shift+space++ (++option+shift+space++ sous macOS). ++enter++ copie le
@@ -89,7 +95,7 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
 
 ## Ce qui n'a pas de raccourci
 
-Dans la version 2.3.0, aucun raccourci global du système n'ouvre Hirzla ou ne saisit un secret depuis une autre
+En dehors de la recherche rapide, aucun raccourci global du système n'ouvre Hirzla ou ne saisit un secret depuis une autre
 application : utilisez l'icône de la zone de notification, ou **Saisir dans une application…** sur
 la fiche (voir [Saisie automatique](saisie-automatique.md)). Hirzla n'ajoute pas de menu
 contextuel, sauf dans les champs de saisie.

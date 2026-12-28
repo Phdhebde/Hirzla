@@ -21,7 +21,7 @@ On a computer, Hirzla does not read QR codes: use manual entry.
 
 ## Reading the QR code with an Android phone { #lire-le-qr-code-avec-android }
 
-This feature arrives with the version after 2.5.0.
+This feature is available since version 2.6.0.
 
 1. Open the phone's camera and point it at the QR code shown on the computer.
 2. Tap the link offered, then choose **Hirzla**. If another authenticator application is
@@ -35,7 +35,7 @@ codes: Hirzla does not take them over.
 
 ## Bringing codes over from Google Authenticator { #reprendre-google-authenticator }
 
-On Android, with the version after 2.5.0.
+On Android, since version 2.6.0.
 
 1. In Google Authenticator, export your accounts: the application shows one or more QR codes.
 2. Scan each QR code with the camera of the phone that has Hirzla, then choose **Hirzla**. A phone

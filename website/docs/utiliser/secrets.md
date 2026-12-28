@@ -5,6 +5,12 @@ description: "Créer, copier, révéler et retrouver vos mots de passe dans Hirz
 
 # Gérer vos secrets
 
+!!! info "Depuis la version 2.6.0"
+
+    L'application de poste a une nouvelle présentation : une barre latérale montre les casiers,
+    leurs dossiers, la corbeille et les réglages, et la fiche a un seul bouton principal. Les
+    captures, une partie des libellés et des raccourcis de cette page montrent encore l'ancienne.
+
 Un secret est une entrée du coffre : mot de passe, note, code TOTP, connexion, clé SSH, clé
 d'accès. Il reste **scellé** (chiffré) tant que vous ne le révélez pas ou ne le copiez pas, et
 chaque modification garde la version précédente. Cette page décrit l'application de poste en
@@ -168,15 +174,8 @@ Un double-clic sur un secret de la liste ouvre son site dans le navigateur du sy
 première adresse `http` ou `https` du secret. Sans adresse, l'application l'indique (« Ce secret
 n'a aucune adresse web à ouvrir. »).
 
-!!! info "Prochaine version"
-
-    Un double-clic copie le mot de passe du secret, comme ++enter++ ; **Ouvrir le site**, sur la
-    fiche, ouvre son adresse. Un clic droit sur une ligne ouvre le menu **Plus**.
-
-!!! info "Prochaine version"
-
-    Dans la fiche, chaque site de la rubrique **Sites** est un lien : un clic ouvre, dans le même
-    navigateur, la première adresse du secret sur ce site.
+Dans la fiche, chaque site de la rubrique **Sites** est un lien : un clic ouvre, dans le même
+navigateur, la première adresse du secret sur ce site.
 
 ### Recherche
 
@@ -253,7 +252,7 @@ d'import les compte. Un export de casier les emporte aussi.
 
 !!! warning "Limite"
     L'application et la ligne de commande n'ont aucune interface pour les fichiers joints :
-    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.3.0.
+    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.6.0.
     Un secret du type « Fichier » affiche « Ce type de secret s'affichera dans une prochaine
     version de l'application. ».
 

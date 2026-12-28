@@ -5,6 +5,13 @@ description: Alle Einstellungen der Hirzla-Anwendung nach Registerkarte (Allgeme
 
 # Referenz der Einstellungen
 
+!!! info "Seit Version 2.6.0"
+
+    Die Desktop-Anwendung hat eine neue Oberfläche: Eine Seitenleiste zeigt die Schließfächer, ihre
+    Ordner, den Papierkorb und die Einstellungen, und die Detailansicht hat eine einzige
+    Hauptschaltfläche. Die Bildschirmfotos und ein Teil der Beschriftungen und Tastenkombinationen
+    auf dieser Seite zeigen noch die vorherige.
+
 Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.3.0 auf, mit ihrem Standardwert
 und dem Ort, an dem sie gespeichert wird. Öffnen Sie **Einstellungen** in der linken
 Leiste: Die drei Registerkarten **Allgemein**, **Sicherheit** und
