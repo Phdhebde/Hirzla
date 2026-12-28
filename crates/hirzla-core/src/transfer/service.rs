@@ -10,7 +10,7 @@ use hirzla_vault::secret::{
     SecretWrites,
 };
 
-use super::proto::{Outcome, Reader, Target, TransferReply, TransferRequest};
+use super::proto::{ApprovedReader, Outcome, Reader, Target, TransferReply, TransferRequest};
 use crate::events::Event;
 use crate::folders::service::wire_folders;
 use crate::proto::{ErrorCode, ErrorReply};
@@ -52,7 +52,8 @@ impl Core {
                 secrets,
                 to,
                 folder,
-            } => self.transfer(from, &secrets, to, folder),
+                approved,
+            } => self.transfer(from, &secrets, to, folder, &approved),
             TransferRequest::Preview { from, secrets } => self.preview(from, &secrets),
         };
         // What a synchronisation brought may change the policy, the kind or the deadline.
@@ -131,6 +132,7 @@ impl Core {
         secrets: &[Id16],
         to: Id16,
         folder: Option<Id16>,
+        approved: &[ApprovedReader],
     ) -> Result<TransferReply, ServerCode> {
         self.vault().map_err(code)?;
         self.check_transfer(&from, &to, folder)?;
@@ -140,6 +142,11 @@ impl Core {
             self.with_server(|vault, server| server.sync_now(vault))?;
             self.apply_policy().map_err(code)?;
             self.check_transfer(&from, &to, folder)?;
+            // So is who gains access: only those the user accepted (§ 30.2, point 1).
+            let (gains, _) = self.reader_changes(&from, &to);
+            if !gains.iter().all(|r| approved.iter().any(|a| a.covers(r))) {
+                return Err(ServerCode::ReadersChanged);
+            }
         }
         let results = if to_shared {
             self.transfer_to_shared(&from, secrets, &to, folder)
@@ -428,25 +435,29 @@ impl Core {
                 Ok(_) => {}
             }
         }
-        let here = self.readers(&from);
         let mut targets = self.target_lockers()?;
         targets.retain(|t| t.locker != from);
         for t in &mut targets {
             t.refusal = self.target_refusal(&from, &t.locker);
-            let there = self.readers(&t.locker);
-            let missing = |a: &[Reader], b: &[Reader]| -> Vec<Reader> {
-                a.iter()
-                    .filter(|r| !b.iter().any(|o| o.member == r.member))
-                    .cloned()
-                    .collect()
-            };
-            t.gains = missing(&there, &here);
-            t.loses = missing(&here, &there);
+            (t.gains, t.loses) = self.reader_changes(&from, &t.locker);
             if from_shared || t.shared {
                 t.stays.clone_from(&attached);
             }
         }
         Ok(TransferReply::Preview { targets, blocked })
+    }
+
+    /// Who gains access to a secret that goes from `from` to `to`, and the members of `from`
+    /// who are not in `to`, as this device knows them now.
+    fn reader_changes(&mut self, from: &Id16, to: &Id16) -> (Vec<Reader>, Vec<Reader>) {
+        let (here, there) = (self.readers(from), self.readers(to));
+        let missing = |a: &[Reader], b: &[Reader]| -> Vec<Reader> {
+            a.iter()
+                .filter(|r| !b.iter().any(|o| o.member == r.member))
+                .cloned()
+                .collect()
+        };
+        (missing(&there, &here), missing(&here, &there))
     }
 
     /// The other members of a shared locker; nobody for a locker of the vault.

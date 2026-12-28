@@ -16,6 +16,9 @@ import { locale, t, tp } from "./i18n.js";
 /** What trying again cannot change. */
 const FINAL = ["unsupported", "forbidden", "policy_enforced", "not_found", "invalid_input"];
 
+/** Someone the page did not name would gain access: nothing was written, and the answer is asked again. */
+const READERS_CHANGED = "readers_changed";
+
 /** Secrets in one request, at most (`docs/api-locale.md` § 30). */
 const BATCH = 100;
 
@@ -89,6 +92,9 @@ export class TransferDialog {
     this.lockerName = "";
     this.fromPersonal = false;
     this.running = false;
+    /** The members changed: what the dialog says of them is to be read again before a new try. */
+    this.stale = false;
+    this.staleWhy = "";
     byId("form-deplacer").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!this.running && !this.go.disabled) void this.run();
@@ -112,6 +118,7 @@ export class TransferDialog {
     this.lockerName = "";
     this.fromPersonal = false;
     this.running = false;
+    this.stale = false;
     byId("deplacer-destinations").replaceChildren();
     byId("deplacer-bilan").replaceChildren();
     this.folder.replaceChildren();
@@ -141,9 +148,19 @@ export class TransferDialog {
     this.trees = trees;
     this.lockerName = lockers.find((l) => l.id === from)?.name ?? t("common.locker");
     this.fromPersonal = lockers.find((l) => l.id === from)?.personal ?? false;
-    this.title(entries);
+    this.show();
+    showError(this.error, refused ? refused.message : this.places.length === 0 ? t("move.nowhere") : null);
+    this.dialog.showModal();
+    /** @type {HTMLElement | null} */ (this.dialog.querySelector("input:not(:disabled)"))?.focus();
+  }
+
+  /** The choice of a place, from the last preview. */
+  show() {
+    const trees = /** @type {import("./folders.js").Trees} */ (this.trees);
+    const from = this.entries[0].locker;
+    this.title(this.entries);
     /** Where all of them are already: not a place to go. */
-    const at = new Set(entries.map((e) => trees.folderOf(from, e.id) ?? ""));
+    const at = new Set(this.entries.map((e) => trees.folderOf(from, e.id) ?? ""));
     this.places = [
       ...(trees.hasFolders(from) ? trees.places(from) : [])
         .filter((p) => at.size > 1 || !at.has(p.value))
@@ -161,9 +178,38 @@ export class TransferDialog {
     byId("deplacer-bilan").hidden = true;
     byId("deplacer-progres").hidden = true;
     this.draw();
-    showError(this.error, refused ? refused.message : this.places.length === 0 ? t("move.nowhere") : null);
-    this.dialog.showModal();
-    /** @type {HTMLElement | null} */ (this.dialog.querySelector("input:not(:disabled)"))?.focus();
+  }
+
+  /**
+   * The members of the locker chosen changed: shows them again, the same place still chosen, and
+   * waits for a new answer.
+   * @param {string} why
+   */
+  async askAgain(why) {
+    const locker = this.chosen?.target?.locker;
+    const folder = this.folder.value;
+    this.busy(true);
+    try {
+      this.preview = await previewAll(this.entries[0].locker, this.entries.map((e) => e.id));
+    } catch (e) {
+      this.busy(false);
+      const err = asApiError(e);
+      if (this.hooks.handles(err)) this.dialog.close();
+      else showError(this.error, err.message);
+      return;
+    }
+    this.busy(false);
+    this.stale = false;
+    this.chosen = null;
+    this.show();
+    const i = this.places.findIndex((p) => p.target?.locker === locker && !p.off);
+    const radio = /** @type {HTMLInputElement | null} */ (this.dialog.querySelector(`input[name="deplacer-vers"][value="${i}"]`));
+    if (radio) {
+      radio.click();
+      if ([...this.folder.options].some((o) => o.value === folder)) this.folder.value = folder;
+      radio.focus();
+    }
+    showError(this.error, why);
   }
 
   /** @param {Entry[]} entries */
@@ -270,6 +316,10 @@ export class TransferDialog {
     const from = this.entries[0].locker;
     showError(this.error, null);
     const target = place.target;
+    if (target && this.stale) {
+      await this.askAgain(this.staleWhy);
+      return;
+    }
     if (target) {
       const go = this.split(target).go;
       const folder = this.folder.value || null;
@@ -280,13 +330,15 @@ export class TransferDialog {
         const r = { results: [], links_left: 0 };
         for (const some of batches(go.map((e) => e.id))) {
           try {
-            const part = await api.transferSecrets(from, some, target.locker, folder);
+            const part = await api.transferSecrets(from, some, target.locker, folder, target.gains);
             r.results.push(...part.results);
             r.links_left += part.links_left;
           } catch (e) {
             // Nothing of this part was written; what moved before it is still told.
             const { code, message } = asApiError(e);
             if (r.results.length === 0) throw e;
+            this.stale ||= code === READERS_CHANGED;
+            if (code === READERS_CHANGED) this.staleWhy = message;
             r.results.push(...some.map((id) => ({ id, outcome: /** @type {const} */ ("refused"), new_id: null, code, message })));
           }
         }
@@ -295,7 +347,8 @@ export class TransferDialog {
       } catch (e) {
         this.busy(false);
         const err = asApiError(e);
-        if (this.hooks.handles(err)) this.dialog.close();
+        if (err.code === READERS_CHANGED) await this.askAgain(err.message);
+        else if (this.hooks.handles(err)) this.dialog.close();
         else showError(this.error, err.message);
       }
       return;

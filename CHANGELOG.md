@@ -20,7 +20,8 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   passe. Le kit de recouvrement a sa propre page, rappelée dans la barre latérale tant qu'il n'est
   pas créé.
 - **Déplacer un secret vers un autre casier** (HIR-87, ADR 0103), un ou plusieurs à la fois. La
-  fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider.
+  fenêtre dit qui pourra lire le secret et qui ne le pourra plus avant de valider. Si les membres
+  du casier d'arrivée changent entre-temps, rien n'est déplacé et l'accord est redemandé (HIR-93).
 - **Plusieurs identifiants pour un même mot de passe** (HIR-108, ADR 0107) : adresse mail,
   téléphone, numéro client… Chacun a son libellé et son bouton « Copier », et la recherche les
   trouve tous. Mettez à jour tous vos appareils avant d'en ajouter un : une version plus ancienne

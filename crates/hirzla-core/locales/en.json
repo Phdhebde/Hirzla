@@ -130,6 +130,7 @@
   "transfer.invalid_input": "Cannot move: the secret is in the trash, or the destination folder no longer exists.",
   "transfer.not_found": "Secret or locker not found. It may have been deleted or moved from another device.",
   "transfer.policy_enforced": "Your organisation's policy forbids taking a secret out of a shared locker.",
+  "transfer.readers_changed": "The members of the destination locker have changed: nothing was moved. Check who will be able to read, then confirm again.",
   "transfer.unsupported": "This secret has an attached file: it can neither enter nor leave a shared locker.",
   "usage": "Usage: hirzla-core [--socket ENDPOINT] [--vault FILE] [--vault-id HEX] [--provisional] [--log FILE] [--allow-exe EXECUTABLE]... [--allow-browser-exe EXECUTABLE]... [--auto-lock SECONDS] [--hornn-issuer HEX --hornn-key FILE] [--client-signatures required|off] [--publisher-key FILE] [--client-manifest FILE]"
 }

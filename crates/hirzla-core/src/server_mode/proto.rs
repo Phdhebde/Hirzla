@@ -160,6 +160,9 @@ pub enum ServerCode {
     /// 94: this device was revoked from another device of the member; its revocation was
     /// verified against the member key and its shared lockers were erased (ADR 0089).
     DeviceRevoked,
+    /// 95: a member the user was not told about would gain access to the secrets of a move
+    /// (ADR 0103 § 4); nothing was written.
+    ReadersChanged,
 }
 
 impl ServerCode {
@@ -183,6 +186,7 @@ impl ServerCode {
             ServerCode::LockerFrozen => 92,
             ServerCode::InvitationInvalid => 93,
             ServerCode::DeviceRevoked => 94,
+            ServerCode::ReadersChanged => 95,
         }
     }
 
@@ -206,6 +210,7 @@ impl ServerCode {
             ServerCode::LockerFrozen => "locker_frozen",
             ServerCode::InvitationInvalid => "invitation_invalid",
             ServerCode::DeviceRevoked => "device_revoked",
+            ServerCode::ReadersChanged => "readers_changed",
         }
     }
 }
@@ -1756,6 +1761,7 @@ pub(crate) fn code_from(status: u64, body: Option<&Value>) -> Result<ServerCode,
         92 => ServerCode::LockerFrozen,
         93 => ServerCode::InvitationInvalid,
         94 => ServerCode::DeviceRevoked,
+        95 => ServerCode::ReadersChanged,
         n => ServerCode::General(ErrorCode::from_u64(n).ok_or(ErrorCode::Malformed)?),
     })
 }
