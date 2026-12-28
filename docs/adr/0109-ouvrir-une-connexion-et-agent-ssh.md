@@ -183,6 +183,8 @@ délai dépassé. Le lot 3 est essayé contre un vrai `sshd`.
    RSA-SHA-2 avec une clé d'au moins 3 072 bits ?
 2. **Dépendance** : accepter `ssh-key` 0.6.7 malgré l'absence d'audit public ?
 3. **Accord mémorisé** jusqu'au verrouillage : l'accepter, ou demander à chaque fois ?
+   → **Réponse de Hadrien, 2026-12-28 : accepté**, comme décrit au § 5 (case à cocher, par paire clé et
+   machine, oublié au verrouillage). Reste à confirmer par le second mainteneur.
 
 ## Alternatives écartées
 
