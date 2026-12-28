@@ -40,6 +40,11 @@ export function learnLayout(e) {
   layout.set(e.code, e.key.toUpperCase());
 }
 
+/** The letter a physical key (`KeyQ`) writes on this keyboard, as far as it was seen. @param {string} code */
+export function letterOf(code) {
+  return layout.get(code) ?? code.slice(3);
+}
+
 /**
  * Name of the key of an event, whatever the modifiers did to its character.
  * @param {{ key: string, code: string }} e
@@ -48,7 +53,7 @@ export function learnLayout(e) {
 function keyName(e) {
   if (/^(Digit|Numpad)\d$/.test(e.code)) return e.code.slice(-1);
   if (/^[a-z]$/i.test(e.key)) return e.key.toUpperCase();
-  if (/^Key[A-Z]$/.test(e.code)) return layout.get(e.code) ?? e.code.slice(3);
+  if (/^Key[A-Z]$/.test(e.code)) return letterOf(e.code);
   if (e.key === " ") return "Space";
   return e.key;
 }

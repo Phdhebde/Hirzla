@@ -67,19 +67,42 @@ fenêtres doivent se distinguer au premier regard.
     valident ensemble.
     Serveur, Organisation et Import s'ouvrent de là, et y reviennent.
 
-22. **Un seul champ « Identifiant », les autres sur demande** (HIR-108, ADR 0107). « Ajouter un
+## Recherche rapide (HIR-91, ADR 0105)
+
+22. **Une petite fenêtre sans cadre**, 800 × 492 : un champ, cinq résultats au plus, une ligne
+    d'aide. Pas de pastille ni de bouton par ligne : elle ne doit pas ressembler à l'application.
+23. **Rien avant la première lettre**, et aucune valeur secrète. Ce qui ne peut pas se copier le
+    dit à la place d'une copie inattendue.
+24. **Proposée une fois, jamais imposée** : les touches sont affichées, l'essai se fait sur
+    place, et « Fonctionne » n'apparaît qu'après un appui reçu.
+25. **Sans animation**, à l'ouverture comme à la fermeture.
+26. **Toujours la petite fenêtre depuis une autre application**, même si la grande est ouverte
+    ailleurs : appuyer sur le raccourci ne doit pas faire quitter son travail. La grande se
+    ferme ; seule une saisie en cours y ramène.
+27. **Les actions du résultat choisi dans une barre fixe**, sous la liste, avec leurs touches :
+    elles se trouvent sans connaître le clavier, et la liste ne bouge pas quand on la parcourt.
+    Une seule action principale, copier. Un clic choisit, un double clic copie, comme dans la
+    grande fenêtre (décision 18). Si la place manque, les touches s'effacent avant les mots.
+28. **« Remplir » à côté de copier, jamais à sa place** (HIR-95). Entrée garde l'action sans
+    risque. L'avertissement nomme l'application en premier, en gras ; pour un navigateur, il
+    demande de vérifier l'adresse et ne peut pas être désactivé. Le choix de ce qui est tapé est
+    dans l'avertissement : une page en deux étapes se remplit en deux fois.
+
+## Contenu des secrets (HIR-108, HIR-110, HIR-112)
+
+29. **Un seul champ « Identifiant », les autres sur demande** (HIR-108, ADR 0107). « Ajouter un
     identifiant » ouvre une ligne : son libellé, la valeur, « Utiliser comme principal » (flèche vers
     le haut) et « Retirer ». Le libellé est à côté de la valeur, au-dessus quand la place manque
     (demandé après essai). Deux actions ne justifient pas un menu. Sur la fiche, chaque identifiant a sa
     ligne et son « Copier ». Une recherche qui a trouvé un autre identifiant le montre sous le nom.
 
-23. **Une connexion dit son protocole** (HIR-110). « Connexion à un serveur » n'a pas été reconnu
+30. **Une connexion dit son protocole** (HIR-110). « Connexion à un serveur » n'a pas été reconnu
     par qui cherchait SSH ou SFTP : « Ajouter » nomme les trois. SFTP n'est pas un type à part,
     c'est la même connexion SSH. « Se connecter avec » choisit mot de passe, clé ou les deux ;
     changer de choix annonce ce que l'enregistrement retire. Rebond, empreinte et note
     n'apparaissent que sur demande. Sans mot de passe, le bouton principal copie la commande.
 
-24. **Un profil se copie, il ne se révèle pas** (HIR-112, ADR 0108). Ses lignes sont lisibles dès que la
+31. **Un profil se copie, il ne se révèle pas** (HIR-112, ADR 0108). Ses lignes sont lisibles dès que la
     fiche s'ouvre : ce sont des coordonnées, pas des mots de passe ; seule la note reste scellée. Le
     bouton principal copie l'adresse postale entière, sinon le mail. Le formulaire montre d'abord ce
     que demandent la plupart des sites ; date de naissance, société et région sont sur demande.

@@ -90,6 +90,22 @@ fn launch(address: &str) -> Result<(), DesktopError> {
         .map_err(|_| DesktopError::Invalid("invalid.browser_unavailable"))
 }
 
+/// Page of the macOS settings where the user lets an application act on the others. Its name
+/// changes with the version (« Accessibilité », then « Ignorer les protections du système et
+/// des apps » since 27.3), its address does not.
+#[cfg(target_os = "macos")]
+const CONTROL_SETTINGS: &str =
+    "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility";
+
+/// Opens that page.
+///
+/// # Errors
+/// [`DesktopError::Invalid`] if the system cannot be asked.
+#[cfg(target_os = "macos")]
+pub(crate) fn open_control_settings() -> Result<(), DesktopError> {
+    launch(CONTROL_SETTINGS)
+}
+
 #[cfg(target_os = "macos")]
 fn system_opener() -> Command {
     Command::new("/usr/bin/open")

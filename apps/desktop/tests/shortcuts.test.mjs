@@ -81,3 +81,18 @@ test("a damaged storage gives the default shortcuts", () => {
     assert.deepEqual(s.personal, []);
   }
 });
+
+test("the system shortcut is written as the application reads it", async () => {
+  const { shownCombo, systemCombo } = await import("../ui/js/quick-setting.js");
+  const key = (over) => ({ key: "", code: "", ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...over });
+  // macOS writes a no-break space with Option: the physical key says what it is.
+  assert.equal(systemCombo(key({ key: "\u00a0", code: "Space", altKey: true, shiftKey: true }), true), "Alt+Shift+Space");
+  // On an AZERTY keyboard, the key that writes A is where Q is on an American one.
+  assert.equal(systemCombo(key({ key: "Æ", code: "KeyQ", altKey: true, shiftKey: true }), true), "Alt+Shift+KeyQ");
+  assert.equal(systemCombo(key({ key: "A", code: "KeyQ", altKey: true, shiftKey: true }), false), "Alt+Shift+KeyA");
+  assert.equal(systemCombo(key({ key: "&", code: "Digit1", ctrlKey: true, shiftKey: true }), false), "Ctrl+Shift+Digit1");
+  assert.equal(systemCombo(key({ key: "Alt", code: "AltLeft", altKey: true }), true), null);
+  assert.equal(shownCombo("Alt+Shift+Space", true), "Alt+Shift+Space");
+  assert.equal(shownCombo("Ctrl+Shift+KeyK", false), "Mod+Shift+K");
+  assert.equal(shownCombo("Ctrl+Shift+Meta+Digit4", true), "Mod+Ctrl+Shift+4");
+});
