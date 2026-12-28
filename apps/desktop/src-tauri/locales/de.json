@@ -60,6 +60,7 @@
   "invalid.code_too_long": "Code zu lang.",
   "invalid.confirm_with_method": "Bestätigen Sie mit dem Master-Passwort oder einer Entsperrmethode.",
   "invalid.connection": "Wert abgelehnt: Prüfen Sie Host, Port, Benutzername, Fingerabdruck („SHA256:…“), gewählten Schlüssel oder Sprunghost sowie Ihre Rechte in diesem Schließfach.",
+  "invalid.profile": "Wert abgelehnt: Prüfen Sie Geburtsdatum, Land und Länge der Felder sowie Ihre Rechte in diesem Schließfach.",
   "invalid.device_id": "Ungültige Gerätekennung.",
   "invalid.display_name": "Der Anzeigename umfasst höchstens 64 Byte.",
   "invalid.domain_only_rdp": "Die Domäne gilt nur für RDP-Verbindungen.",

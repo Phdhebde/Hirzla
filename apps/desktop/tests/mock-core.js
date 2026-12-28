@@ -227,6 +227,8 @@ const S = Object.assign(
     [id(22)]: { kind: "ssh", port: null, effective_port: 22, domain: null, host_key: "SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM", has_password: true, has_notes: false, ssh_key: keyLink, jumps: [jumpBastion] },
     [id(23)]: { kind: "rdp", port: null, effective_port: 3389, domain: "ATELIER", host_key: null, has_password: true, has_notes: false, ssh_key: null, jumps: [jumpBastion] },
   };
+  // Details of the profiles created (local API version 25).
+  const profiles = {};
   // Folders of the personal locker (ADR 0076), and the folder of some secrets.
   const folders = [
     { locker: L, id: id(101), name: "Finances", parent: null },
@@ -458,6 +460,37 @@ const S = Object.assign(
       const e = { locker: a.totp.locker || L, id: id(entries.length + 30), kind: "totp", title: a.totp.title, username: a.totp.username || null, hosts: [], tags: a.totp.tags || [], favorite: false, trash: false };
       entries.push(e);
       return { locker: e.locker, id: e.id };
+    },
+    profile_card: (a) => {
+      const e = entries.find((x) => x.id === a.target.id);
+      const c = e && profiles[e.id];
+      if (!e || !c) return refuse("not_found", "Secret ou champ introuvable.");
+      const get = (k) => c.texts[k] ?? null;
+      const city = [get("postal_code"), get("locality")].filter(Boolean).join(" ");
+      const address = [get("street_address"), city, get("region")].filter(Boolean).join("\n");
+      const all = ["honorific", "given_name", "additional_name", "family_name", "birth_date", "organization", "email", "phone", "street_address", "postal_code", "locality", "region", "country"];
+      return {
+        ...Object.fromEntries(all.map((k) => [k, get(k)])), trashed: e.trash, title: e.title, favorite: e.favorite, tags: e.tags,
+        has_notes: !!c.texts.notes, birth_date_local: get("birth_date")?.split("-").reverse().join("/") ?? null, address: address || null,
+      };
+    },
+    copy_profile: () => 30,
+    create_profile: (a) => {
+      const { title, ...texts } = a.profile.fields.texts;
+      const e = { locker: a.profile.locker || L, id: id(entries.length + 60), kind: "profile", title, username: null, hosts: [], tags: a.profile.tags || [], favorite: !!a.profile.fields.favorite, trash: false };
+      entries.push(e);
+      profiles[e.id] = { texts };
+      return { locker: e.locker, id: e.id };
+    },
+    update_profile: (a) => {
+      const e = entries.find((x) => x.id === a.target.id);
+      const c = e && profiles[e.id];
+      if (!e || !c) return refuse("not_found", "Secret ou champ introuvable.");
+      const { title, ...texts } = a.set.texts;
+      if (title) e.title = title;
+      Object.assign(c.texts, texts);
+      if ("favorite" in a.set) e.favorite = a.set.favorite;
+      for (const k of a.clear) delete c.texts[k];
     },
     connection_card: (a) => {
       const e = entries.find((x) => x.id === a.target.id);

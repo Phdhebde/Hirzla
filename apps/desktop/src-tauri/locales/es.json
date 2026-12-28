@@ -60,6 +60,7 @@
   "invalid.code_too_long": "Código demasiado largo.",
   "invalid.confirm_with_method": "Confirme con la contraseña maestra o un método de desbloqueo.",
   "invalid.connection": "Valor rechazado: compruebe el host, el puerto, el usuario, la huella («SHA256:…»), la clave o el host de salto elegidos, y sus derechos en este casillero.",
+  "invalid.profile": "Valor rechazado: compruebe la fecha de nacimiento, el país y la longitud de los campos, y sus derechos en este casillero.",
   "invalid.device_id": "Identificador de dispositivo no válido.",
   "invalid.display_name": "El nombre visible tiene como máximo 64 bytes.",
   "invalid.domain_only_rdp": "El dominio solo se aplica a las conexiones RDP.",

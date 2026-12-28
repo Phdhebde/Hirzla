@@ -381,6 +381,39 @@ for (const theme of only && only !== "self" ? [] : themes) {
   await p.keyboard.press("Escape");
   await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
 
+  // A profile: the short form, everything it can hold, then its record.
+  await p.click("#bouton-nouveau");
+  await p.click("#panneau-ajouter [role=option]:has-text('Profil')");
+  await p.waitForSelector("#dialogue-secret[open]");
+  if (await p.isVisible("#profil-societe")) errors.push(`${theme} : le formulaire court montre la société`);
+  await p.fill("#secret-titre", "Personnel");
+  await p.fill("#profil-prenom", "Marie");
+  await p.fill("#profil-nom", "Durand");
+  await p.fill("#profil-mail", "marie.durand@exemple.fr");
+  await p.fill("#profil-telephone", "+33 6 12 34 56 78");
+  await p.fill("#profil-adresse", "12 rue des Lilas\nBâtiment B");
+  await p.fill("#profil-code-postal", "01000");
+  await p.fill("#profil-ville", "Bourg-en-Bresse");
+  await p.selectOption("#profil-pays", "FR");
+  await shot(p, "06o-nouveau-profil", theme);
+  await p.click("#secret-plus");
+  await p.fill("#profil-naissance", "1988-02-29");
+  await p.fill("#profil-societe", "Atelier Durand");
+  await shot(p, "06p-profil-complet", theme);
+  await p.click("#secret-enregistrer");
+  await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
+  await p.waitForSelector("#fiche-champs dt:has-text('Prénom')");
+  if (!(await p.textContent("#fiche-copier"))?.includes("adresse postale")) errors.push(`${theme} : la fiche ne propose pas l'adresse postale`);
+  await shot(p, "06q-fiche-profil", theme);
+  // Changed: only what the user touched is sent, and a detail is cleared by emptying it.
+  await p.click("#fiche-modifier");
+  await p.waitForSelector("#dialogue-secret[open]");
+  if ((await p.inputValue("#profil-ville")) !== "Bourg-en-Bresse") errors.push(`${theme} : le profil n'est pas relu dans le formulaire`);
+  await p.fill("#profil-telephone", "");
+  await p.click("#secret-enregistrer");
+  await p.waitForSelector("#dialogue-secret:not([open])", { state: "attached" });
+  await p.waitForSelector("#fiche-champs dt:has-text('Téléphone')", { state: "detached" });
+
   // A new SSH connection, linked to a key of the vault and to a jump host.
   await p.keyboard.press("ControlOrMeta+KeyN");
   await p.waitForSelector("#dialogue-secret[open]");

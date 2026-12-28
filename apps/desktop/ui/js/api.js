@@ -164,6 +164,15 @@ function toApiError(e) {
  */
 
 /**
+ * Profiles: contact details of a person (local API version 25, ADR 0108).
+ * @typedef {"honorific" | "given_name" | "additional_name" | "family_name" | "birth_date" | "organization" | "email"
+ *   | "phone" | "street_address" | "postal_code" | "locality" | "region" | "country"} ProfileText
+ * @typedef {{ trashed: boolean, title: string | null, favorite: boolean, has_notes: boolean, tags: string[],
+ *   birth_date_local: string | null, address: string | null } & Record<ProfileText, string | null>} ProfileCard
+ * @typedef {{ texts: Partial<Record<ProfileText | "title" | "notes", string>>, favorite?: boolean }} ProfileFields
+ */
+
+/**
  * TOTP codes (local API version 13, ADR 0078). The code comes from the core; never the TOTP secret.
  * @typedef {{ code: string, seconds_left: number, period: number, digits: number,
  *   algorithm: "SHA-1" | "SHA-256" | "SHA-512", issuer: string | null }} TotpCode
@@ -219,6 +228,16 @@ export const api = {
   copyGeneratedAt: (index) => call("copy_generated_at", { index }),
   /** @returns {Promise<ImportReport>} */
   importCsv: () => call("import_csv"),
+
+  // Profiles (local API version 25).
+  /** @param {{ locker: string | null, fields: ProfileFields, tags: string[] }} profile @returns {Promise<SecretRef>} */
+  createProfile: (profile) => call("create_profile", { profile }),
+  /** @param {SecretRef} target @returns {Promise<ProfileCard>} */
+  profileCard: (target) => call("profile_card", { target }),
+  /** @param {SecretRef} target @param {ProfileText | "address"} part @returns {Promise<number>} Seconds before clearing. */
+  copyProfile: (target, part) => call("copy_profile", { target, part }),
+  /** @param {SecretRef} target @param {ProfileFields} set @param {(ProfileText | "notes")[]} clear @returns {Promise<void>} */
+  updateProfile: (target, set, clear) => call("update_profile", { target, set, clear }),
 
   // Connections (local API version 6).
   /**

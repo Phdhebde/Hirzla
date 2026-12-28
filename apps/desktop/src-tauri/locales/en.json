@@ -60,6 +60,7 @@
   "invalid.code_too_long": "Code too long.",
   "invalid.confirm_with_method": "Confirm with the master password or an unlock method.",
   "invalid.connection": "Value refused: check the host, the port, the username, the fingerprint (\"SHA256:…\"), the chosen key or jump host, and your rights in this locker.",
+  "invalid.profile": "Value refused: check the date of birth, the country and the length of the fields, and your rights in this locker.",
   "invalid.device_id": "Invalid device ID.",
   "invalid.display_name": "The display name is at most 64 bytes long.",
   "invalid.domain_only_rdp": "The domain applies only to RDP connections.",

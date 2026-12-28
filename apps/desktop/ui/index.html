@@ -59,6 +59,7 @@
     <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
     <symbol id="i-appareil" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
     <symbol id="i-organisation" viewBox="0 0 24 24"><path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/></symbol>
+    <symbol id="i-profil" viewBox="0 0 24 24"><path d="M12 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM4.5 20c.6-3.6 3.5-5.5 7.5-5.5s6.9 1.9 7.5 5.5"/></symbol>
     <symbol id="i-membres" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></symbol>
   </svg>
   <template id="gabarit-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-secret"/></svg></template>
@@ -1341,6 +1342,69 @@
         <span data-i18n="common.locker" class="champ-libelle">Casier</span>
         <select id="secret-casier" class="saisie"></select>
       </label>
+      <!-- A profile (ADR 0108): what a sign-up form asks for first, the rest once asked for. -->
+      <div class="grille-ajout grille-nom" data-pour="profile">
+        <label class="champ">
+          <span data-i18n="profile.givenName" class="champ-libelle">Prénom</span>
+          <input id="profil-prenom" class="saisie" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="champ">
+          <span data-i18n="profile.familyName" class="champ-libelle">Nom</span>
+          <input id="profil-nom" class="saisie" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="grille-ajout grille-nom" data-pour="profile" data-suite>
+        <label class="champ">
+          <span data-i18n="profile.honorific" class="champ-libelle">Civilité</span>
+          <input id="profil-civilite" class="saisie" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="champ">
+          <span data-i18n="profile.additionalName" class="champ-libelle">Autres prénoms</span>
+          <input id="profil-autres-prenoms" class="saisie" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="grille-ajout grille-nom" data-pour="profile">
+        <label class="champ">
+          <span data-i18n="profile.email" class="champ-libelle">Adresse mail</span>
+          <input id="profil-mail" class="saisie" type="text" inputmode="email" maxlength="1024" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="champ">
+          <span data-i18n="profile.phone" class="champ-libelle">Téléphone</span>
+          <input id="profil-telephone" class="saisie" type="text" inputmode="tel" maxlength="64" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="champ" data-pour="profile">
+        <span data-i18n="profile.street" class="champ-libelle">Adresse</span>
+        <textarea id="profil-adresse" class="saisie" rows="2" maxlength="1024" spellcheck="false"></textarea>
+      </label>
+      <div class="grille-ajout grille-ville" data-pour="profile">
+        <label class="champ">
+          <span data-i18n="profile.postalCode" class="champ-libelle">Code postal</span>
+          <input id="profil-code-postal" class="saisie" type="text" maxlength="32" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="champ">
+          <span data-i18n="profile.locality" class="champ-libelle">Ville</span>
+          <input id="profil-ville" class="saisie" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="champ" data-pour="profile">
+        <span data-i18n="profile.country" class="champ-libelle">Pays</span>
+        <select id="profil-pays" class="saisie"></select>
+      </label>
+      <div class="grille-ajout grille-nom" data-pour="profile" data-suite>
+        <label class="champ">
+          <span data-i18n="profile.region" class="champ-libelle">Région</span>
+          <input id="profil-region" class="saisie" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="champ">
+          <span data-i18n="profile.birthDate" class="champ-libelle">Date de naissance</span>
+          <input id="profil-naissance" class="saisie" type="date" min="0001-01-01" max="9999-12-31" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="champ" data-pour="profile" data-suite>
+        <span data-i18n="profile.organization" class="champ-libelle">Société</span>
+        <input id="profil-societe" class="saisie" type="text" maxlength="256" autocomplete="off" spellcheck="false">
+      </label>
       <div class="grille-ajout" data-pour="ssh rdp">
         <label class="champ">
           <span data-i18n="form.host" class="champ-libelle">Hôte (nom ou adresse)</span>
@@ -1439,13 +1503,13 @@
         <span data-i18n="form.tags" class="champ-libelle">Étiquettes (séparées par des virgules)</span>
         <input id="secret-etiquettes" class="saisie" type="text" maxlength="2048" autocomplete="off">
       </label>
-      <label class="champ" data-pour="password note ssh rdp totp" data-suite>
+      <label class="champ" data-pour="password note ssh rdp totp profile" data-suite>
         <span data-i18n="common.notes" class="champ-libelle">Notes</span>
         <textarea id="secret-notes" class="saisie" rows="3" maxlength="65536"></textarea>
       </label>
       <p data-i18n="form.keepNotes" id="secret-notes-aide" class="aide" hidden>Laissez vide pour garder la note actuelle.</p>
       <label id="secret-notes-effacer-case" class="case" hidden><input type="checkbox" id="secret-notes-effacer"> <span data-i18n="form.clearNotes">Effacer les notes actuelles</span></label>
-      <label class="case" data-pour="password note ssh rdp totp" data-suite><input type="checkbox" id="secret-favori"> <span data-i18n="common.favorite">Favori</span></label>
+      <label class="case" data-pour="password note ssh rdp totp profile" data-suite><input type="checkbox" id="secret-favori"> <span data-i18n="common.favorite">Favori</span></label>
       <p id="secret-plus-ligne" hidden><button data-i18n="form.more" id="secret-plus" class="lien" type="button">Ajouter une note, une clé SSH, une connexion…</button></p>
       <div id="secret-erreur" class="alerte" role="alert" hidden>
         <span class="forme forme-triangle" aria-hidden="true"></span>

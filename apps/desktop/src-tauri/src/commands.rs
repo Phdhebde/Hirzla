@@ -320,6 +320,7 @@ fn type_name(t: u64) -> &'static str {
         6 => "file",
         7 => "ssh_connection",
         8 => "rdp_connection",
+        9 => "profile",
         _ => "unknown",
     }
 }

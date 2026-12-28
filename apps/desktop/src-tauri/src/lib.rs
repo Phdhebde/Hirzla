@@ -55,6 +55,7 @@ pub mod locker_export;
 pub mod methods;
 pub mod org;
 pub mod prefs;
+pub mod profiles;
 pub mod selfmode;
 pub mod servermode;
 pub mod software_update;
@@ -124,6 +125,10 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::delete_secret,
             commands::generate_password,
             commands::copy_generated,
+            profiles::create_profile,
+            profiles::profile_card,
+            profiles::copy_profile,
+            profiles::update_profile,
             connections::create_connection,
             connections::connection_card,
             connections::copy_connection,

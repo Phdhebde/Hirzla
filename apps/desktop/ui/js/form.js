@@ -12,9 +12,10 @@ import { announce, asApiError, busy, byId, h, iconButton, showError } from "./do
 import { t } from "./i18n.js";
 import { still } from "./motion.js";
 import { profileName } from "./generator.js";
+import { clearProfile, fillProfile, profileChanges } from "./profile.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
-/** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp"} FormKind */
+/** @typedef {"password" | "note" | "ssh" | "rdp" | "ssh_key" | "totp" | "profile"} FormKind */
 
 const KINDS = /** @type {FormKind[]} */ (["password", "note", "ssh", "rdp", "ssh_key", "totp"]);
 
@@ -53,6 +54,7 @@ function kindOf(entry) {
   if (entry?.kind === "ssh_connection") return "ssh";
   if (entry?.kind === "rdp_connection") return "rdp";
   if (entry?.kind === "totp") return "totp";
+  if (entry?.kind === "profile") return "profile";
   return "password";
 }
 
@@ -112,6 +114,8 @@ export class SecretForm {
     this.clearTotp = /** @type {HTMLInputElement} */ (byId("secret-totp-effacer"));
     /** @type {import("./api.js").ConnectionCard | null} Card of the connection being changed. */
     this.card = null;
+    /** @type {import("./api.js").ProfileCard | null} The profile being changed. */
+    this.profile = null;
     /** True once a private key file was chosen for this form. */
     this.keyChosen = false;
     /**
@@ -128,7 +132,8 @@ export class SecretForm {
     /** Every field is shown, not only those of a plain password. */
     this.full = false;
     /**
-     * What the form was opened for: a connection offers only the kinds of connection.
+     * What the form was opened for: a connection offers only the kinds of connection, and a
+     * profile no other type.
      * @type {FormKind}
      */
     this.start = "password";
@@ -138,7 +143,7 @@ export class SecretForm {
       this.full = true;
       this.syncType();
       const kind = this.kind();
-      const next = kind === "ssh" || kind === "rdp" ? this.jump : this.form.querySelector('input[name="secret-type"]:checked');
+      const next = kind === "profile" ? byId("profil-civilite") : kind === "ssh" || kind === "rdp" ? this.jump : this.form.querySelector('input[name="secret-type"]:checked');
       /** @type {HTMLElement | null} */ (next)?.focus();
     });
     this.password.addEventListener("input", () => {
@@ -205,6 +210,7 @@ export class SecretForm {
 
   /** @returns {FormKind} */
   kind() {
+    if (this.start === "profile") return "profile";
     const checked = /** @type {HTMLInputElement | null} */ (
       this.form.querySelector('input[name="secret-type"]:checked')
     );
@@ -223,7 +229,7 @@ export class SecretForm {
   syncType() {
     const kind = this.kind();
     const connection = kind === "ssh" || kind === "rdp";
-    const short = !this.full && (kind === "password" || connection);
+    const short = !this.full && (kind === "password" || kind === "profile" || connection);
     for (const el of this.form.querySelectorAll("[data-pour], [data-ensembles], [data-creation], [data-suite]")) {
       const kinds = el.getAttribute("data-pour");
       const foreign = kinds !== null && !kinds.split(" ").includes(kind);
@@ -241,7 +247,7 @@ export class SecretForm {
     // A choice of locker only when there is one to make.
     byId("secret-casier-champ").hidden = !!this.editing || this.lockers.length < 2;
     byId("secret-plus-ligne").hidden = !short;
-    byId("secret-plus").textContent = connection ? t("form.moreConnection") : t("form.more");
+    byId("secret-plus").textContent = connection ? t("form.moreConnection") : kind === "profile" ? t("profile.more") : t("form.more");
     const among = this.start === "ssh";
     byId("secret-type-groupe").hidden = !!this.editing || !(among || (this.full && this.start === "password"));
     for (const r of this.form.querySelectorAll('input[name="secret-type"]')) {
@@ -324,11 +330,13 @@ export class SecretForm {
   async open(entry, locker = null, given = {}) {
     this.clear();
     this.full = !!entry;
-    this.start = entry ? "password" : (given.kind ?? "password");
+    this.start = kindOf(entry) === "profile" ? "profile" : entry ? "password" : (given.kind ?? "password");
     this.editing = entry;
-    if (entry && ["ssh", "rdp"].includes(kindOf(entry))) {
+    if (entry && ["ssh", "rdp", "profile"].includes(kindOf(entry))) {
+      const ref = { locker: entry.locker, id: entry.id };
       try {
-        this.card = await api.connectionCard({ locker: entry.locker, id: entry.id });
+        if (this.start === "profile") this.profile = await api.profileCard(ref);
+        else this.card = await api.connectionCard(ref);
       } catch (e) {
         const err = asApiError(e);
         if (!this.hooks.onError(err)) announce(err.message, 6000);
@@ -337,7 +345,9 @@ export class SecretForm {
     }
     /** @type {Set<string> | null} Fields the secret holds, as far as the core tells. */
     let present = null;
-    if (this.card) {
+    if (this.profile) {
+      present = new Set(this.profile.has_notes ? ["notes"] : []);
+    } else if (this.card) {
       present = new Set();
       if (this.card.has_password) present.add("password");
       if (this.card.has_notes) present.add("notes");
@@ -362,7 +372,8 @@ export class SecretForm {
         this.sets = null;
       }
     }
-    if (!(await this.loadLinks())) return;
+    if (this.start === "profile") fillProfile(this.profile);
+    else if (!(await this.loadLinks())) return;
     this.locker.replaceChildren(
       ...this.lockers.map((l) =>
         h("option", { value: l.id, text: l.personal ? t("form.lockerPersonal", { name: l.name }) : t("form.lockerShared", { name: l.name }) }),
@@ -371,7 +382,7 @@ export class SecretForm {
     if (locker && this.lockers.some((l) => l.id === locker)) this.locker.value = locker;
     byId("dialogue-secret-titre").textContent = entry
       ? t("form.editTitle")
-      : this.start === "ssh" ? t("form.newConnection") : this.start === "ssh_key" ? t("form.newKey") : t("common.newSecret");
+      : this.start === "ssh" ? t("form.newConnection") : this.start === "ssh_key" ? t("form.newKey") : this.start === "profile" ? t("profile.new") : t("common.newSecret");
     byId("secret-mdp-aide").hidden = !entry;
     byId("secret-notes-aide").hidden = !entry;
     byId("secret-totp-aide").hidden = !entry || !present?.has("totp");
@@ -403,7 +414,7 @@ export class SecretForm {
     byId("secret-notes-effacer-case").hidden = kind === "note" || !present?.has("notes");
     byId("secret-totp-effacer-case").hidden = !present?.has("totp");
     this.dialog.showModal();
-    (this.title.value ? this.username : this.title).focus();
+    (this.title.value ? (this.start === "profile" ? byId("profil-prenom") : this.username) : this.title).focus();
   }
 
   /** Empties every input, so that no typed secret stays in the page. */
@@ -417,6 +428,8 @@ export class SecretForm {
     this.logins.replaceChildren();
     this.syncLogins();
     this.setAuth("password");
+    clearProfile();
+    this.profile = null;
     this.card = null;
     this.keyChosen = false;
     this.sets = null;
@@ -691,6 +704,41 @@ export class SecretForm {
   }
 
   /**
+   * Creates the profile, or changes the one opened.
+   * @param {string} title @param {string | null} locker @param {string[]} tags
+   * @returns {Promise<import("./api.js").SecretRef | "same" | null>}  "same": nothing to write; null: an input is refused.
+   */
+  async saveProfile(title, locker, tags) {
+    const changes = profileChanges(this.profile);
+    if ("refused" in changes) {
+      showError(this.error, changes.refused);
+      changes.field.focus();
+      return null;
+    }
+    /** @type {import("./api.js").ProfileFields} */
+    const set = { texts: { ...changes.texts } };
+    /** @type {(import("./api.js").ProfileText | "notes")[]} */
+    const clear = [...changes.clear];
+    if (title !== (this.profile?.title ?? "")) set.texts.title = title;
+    if (this.clearNotes.checked) clear.push("notes");
+    else if (this.notes.value) set.texts.notes = this.notes.value;
+    if (this.favorite.checked !== (this.profile?.favorite ?? false)) set.favorite = this.favorite.checked;
+    if (!this.editing) {
+      const ref = await api.createProfile({ locker, fields: set, tags });
+      announce(t("profile.created"));
+      return ref;
+    }
+    const ref = { locker: this.editing.locker, id: this.editing.id };
+    const sets = this.setChanges();
+    const written = Object.keys(set.texts).length > 0 || set.favorite !== undefined || clear.length > 0;
+    if (!written && Object.keys(sets).length === 0) return "same";
+    if (written) await api.updateProfile(ref, set, clear);
+    if (Object.keys(sets).length) await api.update(ref, sets);
+    announce(t("profile.changed"));
+    return ref;
+  }
+
+  /**
    * Web addresses and tags to add and remove on the secret being changed. An input left as it
    * was loaded changes nothing, even when splitting it again would not give the same list.
    * @returns {Record<string, string[]>}
@@ -742,7 +790,15 @@ export class SecretForm {
       const tags = () => tagList(this.tags.value);
       const target = this.lockers.find((l) => l.id === this.locker.value);
       const locker = target && !target.personal ? target.id : null;
-      if (kind === "ssh" || kind === "rdp") {
+      if (kind === "profile") {
+        const saved = await this.saveProfile(title, locker, tags());
+        if (!saved) return;
+        if (saved === "same") {
+          this.dialog.close();
+          return;
+        }
+        ref = saved;
+      } else if (kind === "ssh" || kind === "rdp") {
         const changes = this.connectionChanges(kind, title);
         if (!changes) return;
         const e = this.editing;

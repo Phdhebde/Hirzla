@@ -939,6 +939,10 @@ html:has(.dialogue[open]), html:has(.dialogue[open]) body { overflow: hidden; }
 .ajout-membre legend { padding: 0 4px; }
 .ajout-membre:disabled .saisie { opacity: 0.6; }
 .grille-ajout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.grille-nom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.grille-ville { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+/* The lines of a postal address, as typed. */
+.valeur-lignes { white-space: pre-line; overflow-wrap: anywhere; }
 
 /* Actions (Ctrl+K), « Plus », « Ajouter » and vaults: a list, and its own search. */
 .panneau {

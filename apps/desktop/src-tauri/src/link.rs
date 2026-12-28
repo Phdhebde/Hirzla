@@ -24,6 +24,7 @@ use hirzla_core::folders::proto::{FolderReply, FolderRequest};
 use hirzla_core::locker_export::proto::{ExportCode, ExportReply, ExportRequest};
 use hirzla_core::methods::proto::{MethodCode, MethodOp, MethodReply, MethodRequest};
 use hirzla_core::org::proto::{OrgReply, OrgRequest};
+use hirzla_core::profiles::proto::{ProfileReply, ProfileRequest};
 use hirzla_core::proto::{ErrorCode, Op, Reply, Request, StatusInfo};
 use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::{SelfCode, SelfOp, SelfReply, SelfRequest};
@@ -399,6 +400,20 @@ impl CoreLink {
             |c| c.call_methods(request),
             |(code, _)| *code == MethodCode::General(ErrorCode::Unauthorized),
             |(code, retry_after_s)| DesktopError::from_method(code, retry_after_s),
+        )
+    }
+
+    /// Sends one profile request (`docs/api-locale.md` § 32, version 25). Only the read is sent
+    /// again on a new connection.
+    ///
+    /// # Errors
+    /// [`DesktopError`]; a refusal of the core through [`crate::profiles::refusal`].
+    pub fn call_profile(&mut self, request: &ProfileRequest) -> Result<ProfileReply, DesktopError> {
+        self.exchange(
+            matches!(request, ProfileRequest::Read { .. }),
+            |c| c.call_profile(request),
+            |code| *code == ErrorCode::Unauthorized,
+            crate::profiles::refusal,
         )
     }
 

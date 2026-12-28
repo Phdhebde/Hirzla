@@ -392,10 +392,15 @@ LKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNR
 PHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTN\
 TOTRTTTVTWTZUAUGUMUSUYUZVAVCVEVGVIVNVUWFWSYEYTZAZMZW";
 
+/// The country codes of ISO 3166-1 alpha-2, sorted.
+pub fn countries() -> impl Iterator<Item = &'static str> {
+    (0..COUNTRIES.len() / 2).filter_map(|i| COUNTRIES.get(2 * i..2 * i + 2))
+}
+
 /// Whether `s` is a country code of ISO 3166-1 alpha-2 (§ 8.6, rule of the writer).
 #[must_use]
 pub fn is_known_country(s: &str) -> bool {
-    is_country_form(s) && COUNTRIES.as_bytes().chunks(2).any(|c| c == s.as_bytes())
+    countries().any(|c| c == s)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

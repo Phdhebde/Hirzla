@@ -1859,7 +1859,7 @@ fn a_profile_refuses_malformed_details() {
 
 #[test]
 fn the_list_of_countries_is_sorted_and_complete() {
-    let all: Vec<&[u8]> = COUNTRIES.as_bytes().chunks(2).collect();
+    let all: Vec<&str> = countries().collect();
     assert_eq!(all.len(), 249);
     assert!(all.windows(2).all(|w| w[0] < w[1]));
     for c in ["FR", "BE", "CH", "DE", "ES", "IT", "GB", "US", "RE"] {

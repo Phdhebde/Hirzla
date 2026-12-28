@@ -6,6 +6,7 @@ import { announce, asApiError, byId, confirmCopy, confirmDialog, h, icon, mask, 
 import { FolderDialog, SEPARATOR, Trees } from "./folders.js";
 import { locale, lower, t, tp } from "./i18n.js";
 import { slide, still } from "./motion.js";
+import { profileCountry, profileRows } from "./profile.js";
 import { TransferDialog } from "./transfer.js";
 
 /** @typedef {import("./api.js").Entry} Entry */
@@ -13,7 +14,7 @@ import { TransferDialog } from "./transfer.js";
 /** @typedef {import("./api.js").FieldName} FieldName */
 
 /** Types of secret that have a name in the catalog (`kind.<type>`); any other is « Secret ». */
-const KIND_NAMES = ["password", "note", "ssh_key", "ssh_connection", "rdp_connection", "totp", "passkey", "file"];
+const KIND_NAMES = ["password", "note", "ssh_key", "ssh_connection", "rdp_connection", "totp", "passkey", "file", "profile"];
 
 /**
  * Name of a type of secret, in the language of the window.
@@ -49,6 +50,7 @@ const TYPE_ICONS = /** @type {Record<string, string>} */ ({
   totp: "totp",
   passkey: "cle",
   file: "fichier",
+  profile: "profil",
   unknown: "secret",
 });
 
@@ -58,10 +60,11 @@ const TYPE_FILTERS = /** @type {Record<string, string[]>} */ ({
   ssh_key: ["ssh_key"],
   connexion: ["ssh_connection", "rdp_connection"],
   note: ["note"],
+  profile: ["profile"],
 });
 
 /** Types the form can change. */
-const EDITABLE = ["password", "note", "totp", "ssh_connection", "rdp_connection"];
+const EDITABLE = ["password", "note", "totp", "ssh_connection", "rdp_connection", "profile"];
 
 /** Names of the fields copied without their record on screen (catalog keys). */
 const COPY_LABELS = /** @type {Record<string, string>} */ ({
@@ -124,7 +127,7 @@ function linkState(state) {
 
 /**
  * What `Enter` does on the line chosen; `field` when it copies one.
- * @typedef {{ label: string, run: () => void, field?: FieldName | "totp" | "ssh" }} Primary
+ * @typedef {{ label: string, run: () => void, field?: FieldName | "totp" | "ssh" | "address" | "email" }} Primary
  */
 
 /**
@@ -1161,6 +1164,11 @@ export class VaultView {
     if (e.kind === "totp") return copies("totp", t("record.copyTotp"));
     if (e.kind === "ssh_key") return copies("ssh_public_key", t("record.copyPublicKey"));
     if (e.kind === "note") return copies("notes", t("record.copyContent"));
+    if (e.kind === "profile") {
+      if (this.recordHas("address")) return { label: t("profile.copyAddress"), field: "address", run: () => this.copies.get("address")?.() };
+      if (this.recordHas("email")) return { label: t("profile.copyEmail"), field: "email", run: () => this.copies.get("email")?.() };
+      return null;
+    }
     // The card of a connection says which of them it holds.
     if (this.recordHas("password")) return copies("password", t("record.copyPassword"));
     if (this.recordHas("ssh")) return copies("ssh", t("record.copyCommand"));
@@ -1269,6 +1277,8 @@ export class VaultView {
     }
     if (entry.kind === "ssh_connection" || entry.kind === "rdp_connection") {
       void this.renderConnection(entry, this.recordToken);
+    } else if (entry.kind === "profile") {
+      void this.renderProfile(entry, this.recordToken);
     } else if (entry.kind === "passkey") {
       void this.renderPasskey(entry, this.recordToken);
     } else if (["password", "note", "ssh_key", "totp"].includes(entry.kind)) {
@@ -1618,6 +1628,67 @@ export class VaultView {
     if (card.has_notes) fields.append(this.secretField(t("common.notes"), ref, "notes"));
     this.renderMain();
     this.hooks.onSelection();
+  }
+
+  /**
+   * The record of a profile (ADR 0108): each detail with its « Copier », and the postal address
+   * as a whole on the main button. Shown without a mask: hiding a name or a city one by one
+   * would be in the way without protecting anything.
+   * @param {Entry} entry
+   * @param {number} token  Drawing this record belongs to; a later one cancels it.
+   */
+  async renderProfile(entry, token) {
+    const ref = { locker: entry.locker, id: entry.id };
+    const fields = byId("fiche-champs");
+    /** @type {import("./api.js").ProfileCard} */
+    let card;
+    try {
+      card = await api.profileCard(ref);
+    } catch (e) {
+      if (token === this.recordToken) this.hooks.onError(asApiError(e));
+      return;
+    }
+    if (token !== this.recordToken) return;
+    const rows = profileRows(card);
+    for (const r of rows) {
+      const copy = entry.trash ? null : this.profileCopy(ref, r.part, r.label);
+      const row = h("div", { class: "champ-fiche" }, [
+        h("dt", { text: r.label }),
+        h("dd", { class: "valeur-lignes", text: r.value }),
+        ...(copy ? [h("dd", { class: "actions-champ" }, [copy])] : []),
+      ]);
+      if (copy) copiesOnClick(row, copy);
+      fields.append(row);
+    }
+    const country = profileCountry(card);
+    if (country) fields.append(info(t("profile.country"), country));
+    if (rows.length === 0 && !country) fields.append(emptyField(t("profile.details")));
+    if (card.address && !entry.trash) this.profileCopy(ref, "address", t("profile.address"));
+    if (card.tags.length) fields.append(listField(t("record.tags"), card.tags, "etiquette"));
+    if (card.has_notes) fields.append(this.secretField(t("common.notes"), ref, "notes"));
+    this.renderMain();
+    this.hooks.onSelection();
+  }
+
+  /**
+   * « Copier » of a detail, or of the postal address, of a profile.
+   * @param {import("./api.js").SecretRef} ref
+   * @param {import("./api.js").ProfileText | "address"} part
+   * @param {string} label
+   */
+  profileCopy(ref, part, label) {
+    const copy = textButton(t("common.copy"), t("record.copyField", { label: inline(label) }));
+    copy.addEventListener("click", async () => {
+      try {
+        const s = await api.copyProfile(ref, part);
+        confirmCopy(copy, t("common.copied"));
+        this.showCopied(ref.id, part, label, s);
+      } catch (e) {
+        this.hooks.onError(asApiError(e));
+      }
+    });
+    this.copies.set(part, () => copy.click());
+    return copy;
   }
 
   /**

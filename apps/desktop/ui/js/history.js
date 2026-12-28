@@ -13,7 +13,7 @@ import { inline } from "./vault.js";
 /** @typedef {import("./api.js").FieldName} FieldName */
 
 /** Fields a version may name as changed (catalog keys `field.<name>`, lower case). */
-const FIELD_LABELS = ["title", "username", "password", "notes", "favorite", "totp", "ssh_private_key", "ssh_public_key", "ssh_passphrase", "passkey", "other"];
+const FIELD_LABELS = ["title", "username", "password", "notes", "favorite", "totp", "ssh_private_key", "ssh_public_key", "ssh_passphrase", "passkey", "profile", "other"];
 
 /** Secret fields of a version that may be revealed or copied, with the catalog keys of their labels. */
 const VERSION_SECRETS = /** @type {[FieldName, string][]} */ ([

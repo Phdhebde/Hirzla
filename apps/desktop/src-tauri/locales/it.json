@@ -60,6 +60,7 @@
   "invalid.code_too_long": "Codice troppo lungo.",
   "invalid.confirm_with_method": "Confermi con la password principale o un metodo di sblocco.",
   "invalid.connection": "Valore rifiutato: verifichi l'host, la porta, il nome utente, l'impronta («SHA256:…»), la chiave o l'host di salto scelti, e i Suoi diritti su questo armadietto.",
+  "invalid.profile": "Valore rifiutato: verifichi la data di nascita, il paese e la lunghezza dei campi, e i Suoi diritti su questo armadietto.",
   "invalid.device_id": "Identificativo del dispositivo non valido.",
   "invalid.display_name": "Il nome visualizzato conta al massimo 64 byte.",
   "invalid.domain_only_rdp": "Il dominio riguarda solo le connessioni RDP.",

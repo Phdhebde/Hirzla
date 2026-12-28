@@ -60,6 +60,7 @@
   "invalid.code_too_long": "Code trop long.",
   "invalid.confirm_with_method": "Confirmez avec le mot de passe maître ou une méthode de déverrouillage.",
   "invalid.connection": "Valeur refusée : vérifiez l'hôte, le port, l'identifiant, l'empreinte (« SHA256:… »), la clé ou le rebond choisis, et vos droits sur ce casier.",
+  "invalid.profile": "Valeur refusée : vérifiez la date de naissance, le pays et la longueur des champs, et vos droits sur ce casier.",
   "invalid.device_id": "Identifiant d'appareil non valide.",
   "invalid.display_name": "Le nom affiché compte 64 octets au plus.",
   "invalid.domain_only_rdp": "Le domaine ne concerne que les connexions RDP.",
