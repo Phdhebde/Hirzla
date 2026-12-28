@@ -49,8 +49,10 @@ Presentazione del prodotto: [hirzla.fr](https://hirzla.fr/it/).
 | 2.1.0 | 2026-12-01 | Più casseforti per dispositivo, configurazione iniziale in quattro passaggi, gestione dei propri dispositivi e cancellazione alla revoca, cassaforte legata alla postazione (macOS) |
 | 2.2.0 | 2026-12-03 | Eliminazione di una cassaforte, limiti di risorse di `hirzlad` |
 | 2.3.0 | 2026-12-13 | Interfaccia in cinque lingue, aggiornamento dall'applicazione, armadietto dei criteri dell'organizzazione |
-| 2.4.0 | 2026-12-23 | Schermata «Organizzazione», TLS con P-384 + ML-KEM-1024, rotazione del registro di audit, password principale di almeno 12 caratteri |
+| 2.5.0 | 2026-12-24 | Schermata «Organizzazione», TLS con P-384 + ML-KEM-1024, rotazione del registro di audit, password principale di almeno 12 caratteri |
+| 2.6.0 | 2026-12-28 | Nuova presentazione dell'applicazione desktop, più nomi utente per segreto, profili, spostamento tra armadietti, ricerca rapida |
 
+La 2.4.0 non è stata pubblicata separatamente: la 2.5.0 la contiene.
 La versione 2.0.0 non è mai stata pubblicata: le sue novità sono arrivate con la 2.1.0. Il
 dettaglio versione per versione si trova in [Stato delle funzioni](../decouvrir/fonctions.md).
 

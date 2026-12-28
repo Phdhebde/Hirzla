@@ -7,7 +7,7 @@ description: Riferimento completo di comandi e opzioni di hirzlad, hirzlad admin
 
 Questa pagina elenca tutti i comandi e le opzioni del server `hirzlad`, del suo strumento di
 amministrazione `hirzlad admin` e dello strumento di verifica `hirzla-audit-verify`, nella
-versione 2.4.0.
+versione 2.6.0.
 
 Regole comuni a `hirzlad`:
 
@@ -90,7 +90,7 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | no | 4 | da 1 a 65.536, al massimo `--admin-max-connections`. |
 | `--late-retention-days JOURS` | no | 30 | da 8 a 365, in cifre (da 1 a 3). |
 
-`--audit-file-max-mib N` (dalla versione 2.4.0): dimensione oltre la quale il registro di audit cambia file, in MiB.
+`--audit-file-max-mib N` (dalla versione 2.5.0): dimensione oltre la quale il registro di audit cambia file, in MiB.
 Da 1 a 1.024, 64 per impostazione predefinita ([Registro di audit](audit.md)).
 
 I limiti vengono controllati prima di qualsiasi lettura di chiavi e apertura di porte.
@@ -193,7 +193,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Record sigillati. |
 | `records.log.tmp` | Riscrittura in corso, eliminata all'avvio se rimane. |
 | `audit/server.log` | Registro di audit, in chiaro. |
-| `audit/server-*.log` | Registri di audit chiusi dalla rotazione, in chiaro (dalla versione 2.4.0). |
+| `audit/server-*.log` | Registri di audit chiusi dalla rotazione, in chiaro (dalla versione 2.5.0). |
 | `hirzlad.lock` | Lock esclusivo; non eliminarlo mentre il servizio è attivo. |
 
 Versione della directory: 5 fino alla versione 2.2.0; 6 dalla 2.3.0, dalla registrazione

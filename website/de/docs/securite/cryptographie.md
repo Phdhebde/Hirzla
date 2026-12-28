@@ -1,11 +1,11 @@
 ---
 title: Post-Quanten-Kryptografie
-description: "Kryptografie von Hirzla 2.4.0: ML-KEM-1024 und ML-DSA-87 hybrid mit P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, und was klassisch bleibt."
+description: "Kryptografie von Hirzla 2.6.0: ML-KEM-1024 und ML-DSA-87 hybrid mit P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, und was klassisch bleibt."
 ---
 
 # Post-Quanten-Kryptografie
 
-Diese Seite beschreibt die tatsächlich von Hirzla 2.4.0 verwendete Kryptografie: jedes Primitiv,
+Diese Seite beschreibt die tatsächlich von Hirzla 2.6.0 verwendete Kryptografie: jedes Primitiv,
 seinen Einsatz, seine Bibliothek und seine Grenzen. Zusammengefasst: Jede Schlüsselvereinbarung
 und jede Signatur, die Daten von Hirzla schützt, ist **hybrid**, ein klassisches Primitiv (P-384)
 und ein standardisiertes Post-Quanten-Primitiv (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), und
@@ -130,7 +130,7 @@ wechselt dann zu Format 4.
 | Zertifikat des Servers | **Klassische** Signatur, ausgestellt von der Zertifizierungsstelle des Standorts |
 | Tatsächliche Authentifizierung | Hybrider Schlüssel des Servers, beim Verbinden gepinnt; hybride Signaturen von Server und Gerät, an die TLS-Sitzung gebunden über den Exporter `EXPORTER-hirzla-v1-auth` |
 
-**Seit Version 2.4.0** handeln ein aktueller Arbeitsplatz und ein aktueller Server P-384 +
+**Seit Version 2.5.0** handeln ein aktueller Arbeitsplatz und ein aktueller Server P-384 +
 ML-KEM-1024 (`SecP384r1MLKEM1024`) aus, das Profil der Hirzla-Suite. Die Gruppe `X25519MLKEM768`,
 bis Version 2.3.0 die einzige verfügbare, wird für noch nicht aktualisierte Arbeitsplätze und
 Server weiterhin akzeptiert: Eine Verbindung mit einem von ihnen verwendet ML-KEM-768

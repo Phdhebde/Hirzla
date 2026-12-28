@@ -5,8 +5,14 @@ description: "Todos los atajos de teclado de Hirzla: paleta Ctrl+K, búsqueda, n
 
 # Atajos de teclado
 
+!!! info "Desde la versión 2.6.0"
+
+    La aplicación de escritorio tiene una nueva presentación: una barra lateral muestra los
+    casilleros, sus carpetas, la papelera y los ajustes, y la ficha tiene un único botón principal.
+    Las capturas y parte de los textos y atajos de esta página muestran todavía la anterior.
+
 Hirzla se maneja con el teclado. Esta página enumera los atajos de la aplicación de escritorio
-2.4.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
+2.3.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
 
 ## Bóveda desbloqueada { #coffre-ouvert }
 
@@ -68,7 +74,7 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
 ## Desde otra aplicación { #depuis-une-autre-application }
 
-!!! info "Próxima versión"
+!!! info "Desde la versión 2.6.0"
 
     La **búsqueda rápida** abre una pequeña ventana de búsqueda desde cualquier aplicación, con
     ++alt+shift+space++ (++option+shift+space++ en macOS). ++enter++ copia la contraseña, la
@@ -90,6 +96,6 @@ en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.
 
 ## Qué no tiene atajo { #ce-qui-na-pas-de-raccourci }
 
-En la versión 2.3.0, ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
+Aparte de la búsqueda rápida, ningún atajo global del sistema abre Hirzla o escribe un secreto desde otra aplicación: use el
 icono del área de notificación, o **Escribir en una aplicación…** en la ficha (consulte [Escritura automática](saisie-automatique.md)). Hirzla no añade
 menú contextual, salvo en los campos de texto.

@@ -8,7 +8,7 @@ description: "Types de compte (interne, prestataire, machine) et politique d'org
 Les types de compte et la politique d'organisation permettent aux propriétaires d'une
 organisation d'imposer des règles aux coffres reliés à leur serveur : délai de verrouillage
 maximal, méthodes de déverrouillage permises, export interdit, échéance d'un prestataire,
-source de mise à jour. Ces fonctions (ADR 0086, lot A) existent depuis la version 2.3.0 en ligne de commande, et depuis la version 2.4.0 dans l'application.
+source de mise à jour. Ces fonctions (ADR 0086, lot A) existent depuis la version 2.3.0 en ligne de commande, et depuis la version 2.5.0 dans l'application.
 
 L'application de poste a un écran **Organisation**, dans la page Serveur. Il montre le type du
 compte, son échéance, les règles appliquées et l'empreinte du casier de politique, avec sa

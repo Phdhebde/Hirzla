@@ -1,11 +1,11 @@
 ---
 title: Cryptographie post-quantique
-description: "Cryptographie de Hirzla 2.4.0 : ML-KEM-1024 et ML-DSA-87 hybrides avec P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, et ce qui reste classique."
+description: "Cryptographie de Hirzla 2.6.0 : ML-KEM-1024 et ML-DSA-87 hybrides avec P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, et ce qui reste classique."
 ---
 
 # Cryptographie post-quantique
 
-Cette page décrit la cryptographie réellement utilisée par Hirzla 2.4.0 : chaque primitive, son
+Cette page décrit la cryptographie réellement utilisée par Hirzla 2.6.0 : chaque primitive, son
 usage, sa bibliothèque et ses limites. En résumé : tout établissement de clé et toute signature
 qui protègent des données Hirzla sont **hybrides**, une primitive classique (P-384) et une
 primitive post-quantique normalisée (ML-KEM-1024, FIPS 203 ; ML-DSA-87, FIPS 204), et il faut
@@ -123,7 +123,7 @@ le poste disparaît. Le coffre passe alors au format 4.
 | Certificat du serveur | Signature **classique**, émise par l'autorité de certification du site |
 | Authentification réelle | Clé hybride du serveur, épinglée au rattachement ; signatures hybrides du serveur et de l'appareil liées à la session TLS par l'exportateur `EXPORTER-hirzla-v1-auth` |
 
-**Depuis la version 2.4.0**, un poste et un serveur à jour négocient P-384 + ML-KEM-1024
+**Depuis la version 2.5.0**, un poste et un serveur à jour négocient P-384 + ML-KEM-1024
 (`SecP384r1MLKEM1024`), le profil de la suite de Hirzla. Le groupe `X25519MLKEM768`, seul
 disponible jusqu'à la version 2.3.0, reste accepté pour les postes et les serveurs qui ne sont
 pas encore à jour : une connexion avec l'un d'eux utilise ML-KEM-768 (catégorie 3 du NIST). Dans

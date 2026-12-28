@@ -1,11 +1,11 @@
 ---
 title: Criptografía poscuántica
-description: "Criptografía de Hirzla 2.4.0: ML-KEM-1024 y ML-DSA-87 híbridos con P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, y lo que sigue siendo clásico."
+description: "Criptografía de Hirzla 2.6.0: ML-KEM-1024 y ML-DSA-87 híbridos con P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, y lo que sigue siendo clásico."
 ---
 
 # Criptografía poscuántica
 
-Esta página describe la criptografía que Hirzla 2.4.0 utiliza realmente: cada primitiva, su uso,
+Esta página describe la criptografía que Hirzla 2.6.0 utiliza realmente: cada primitiva, su uso,
 su biblioteca y sus limitaciones. En resumen: todo establecimiento de claves y toda firma que
 protegen datos de Hirzla son **híbridos**, una primitiva clásica (P-384) y una primitiva
 poscuántica normalizada (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), y hay que romper ambas para
@@ -123,7 +123,7 @@ sí sola ya no abre una copia del archivo en otro lugar, y el kit de recuperaci�
 | Certificado del servidor | Firma **clásica**, emitida por la autoridad de certificación del sitio |
 | Autenticación real | Clave híbrida del servidor, fijada al vincularse; firmas híbridas del servidor y del dispositivo vinculadas a la sesión TLS mediante el exportador `EXPORTER-hirzla-v1-auth` |
 
-**Desde la versión 2.4.0**, un equipo y un servidor actualizados negocian P-384 + ML-KEM-1024
+**Desde la versión 2.5.0**, un equipo y un servidor actualizados negocian P-384 + ML-KEM-1024
 (`SecP384r1MLKEM1024`), el perfil de la suite de Hirzla. El grupo `X25519MLKEM768`, el único
 disponible hasta la versión 2.3.0, sigue aceptándose para los equipos y servidores que aún no están
 actualizados: una conexión con uno de ellos usa ML-KEM-768 (categoría 3 del NIST). En ambos casos,

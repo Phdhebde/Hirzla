@@ -50,8 +50,10 @@ Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 | 2.1.0 | 2026-12-01 | Mehrere Tresore pro Gerät, Einrichtung in vier Schritten, Ihre Geräte und Löschung beim Widerruf, an den Arbeitsplatz gebundener Tresor (macOS) |
 | 2.2.0 | 2026-12-03 | Löschen eines Tresors, Ressourcengrenzen von `hirzlad` |
 | 2.3.0 | 2026-12-13 | Oberfläche in fünf Sprachen, Aktualisierung aus der Anwendung, Richtlinien-Schließfach der Organisation |
-| 2.4.0 | 2026-12-23 | Ansicht „Organisation“, TLS mit P-384 + ML-KEM-1024, Rotation des Audit-Protokolls, Master-Passwort mit mindestens 12 Zeichen |
+| 2.5.0 | 2026-12-24 | Ansicht „Organisation“, TLS mit P-384 + ML-KEM-1024, Rotation des Audit-Protokolls, Master-Passwort mit mindestens 12 Zeichen |
+| 2.6.0 | 2026-12-28 | Neue Oberfläche der Desktop-Anwendung, mehrere Benutzernamen pro Geheimnis, Profile, Verschieben zwischen Schließfächern, Schnellsuche |
 
+Version 2.4.0 wurde nicht separat veröffentlicht: Sie ist in 2.5.0 enthalten.
 Die Version 2.0.0 wurde nie veröffentlicht: Ihre Neuerungen kamen mit 2.1.0. Die Einzelheiten
 Version für Version finden Sie unter [Stand der Funktionen](../decouvrir/fonctions.md).
 

@@ -23,7 +23,7 @@ Sur un ordinateur, Hirzla ne lit pas les QR codes : utilisez la saisie manuelle.
 
 ## Lire le QR code avec un téléphone Android { #lire-le-qr-code-avec-android }
 
-Cette fonction arrive avec la version qui suit la 2.5.0.
+Cette fonction existe depuis la version 2.6.0.
 
 1. Ouvrez l'appareil photo du téléphone et visez le QR code affiché sur l'ordinateur.
 2. Touchez le lien proposé, puis choisissez **Hirzla**. Si une autre application
@@ -38,7 +38,7 @@ ne sont pas des codes TOTP : Hirzla ne les reprend pas.
 
 ## Reprendre les codes de Google Authenticator { #reprendre-google-authenticator }
 
-Sur Android, avec la version qui suit la 2.5.0.
+Sur Android, depuis la version 2.6.0.
 
 1. Dans Google Authenticator, exportez vos comptes : l'application affiche un ou plusieurs QR codes.
 2. Lisez chaque QR code avec l'appareil photo du téléphone où se trouve Hirzla, puis choisissez

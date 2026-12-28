@@ -6,7 +6,7 @@ description: Connection bounds, per-locker quotas, late operation retention and 
 # Limits, quotas and retention
 
 This page gathers the bounds that `hirzlad` enforces, those you can adjust, how long data is
-retained and the known limitations of version 2.4.0.
+retained and the known limitations of version 2.6.0.
 
 ## Adjustable connection bounds { #bornes-de-connexion-reglables }
 
@@ -48,7 +48,7 @@ Not adjustable. Beyond them, the workstation receives the “quota exceeded” r
 | --- | --- | --- |
 | Operations in a locker's log | 1,000,000 | 1.0.0 |
 | Bytes of operations in a locker's log | 4 GiB | 1.0.0 |
-| Chunks of attached files, counted separately | 1 GiB per locker and 4 GiB for the whole server; beyond that, uploading an attached file is refused, while secret writes continue | 2.4.0 (4 GiB per locker, with no total, in 2.2.0 and 2.3.0) |
+| Chunks of attached files, counted separately | 1 GiB per locker and 4 GiB for the whole server; beyond that, uploading an attached file is refused, while secret writes continue | 2.5.0 (4 GiB per locker, with no total, in 2.2.0 and 2.3.0) |
 | Approval mail between owners | 256 packages per recipient device, kept for 30 days at most | 1.0.0 |
 
 The entire state, including the chunks of attached files, is read back into memory at
@@ -94,7 +94,7 @@ disk.
     variants exist only as an interface, with no option to select them (ADR 0028).
 
 !!! warning "Limitation"
-    **Closed audit logs are never purged.** Since version 2.4.0, `audit/server.log` moves to a new
+    **Closed audit logs are never purged.** Since version 2.5.0, `audit/server.log` moves to a new
     file beyond 64 MiB, but the server never deletes a closed file. Archive them off the server and
     monitor disk space ([Audit log](audit.md)). Never truncate a log by hand: the chain would be
     broken.

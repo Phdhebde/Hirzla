@@ -49,8 +49,10 @@ Presentación del producto: [hirzla.fr](https://hirzla.fr/es/).
 | 2.1.0 | 2026-12-01 | Varias bóvedas por dispositivo, primeros pasos en cuatro etapas, sus dispositivos y borrado por revocación, bóveda vinculada al equipo (macOS) |
 | 2.2.0 | 2026-12-03 | Eliminación de una bóveda, límites de recursos de `hirzlad` |
 | 2.3.0 | 2026-12-13 | Interfaz en cinco idiomas, actualización desde la aplicación, casillero de política de la organización |
-| 2.4.0 | 2026-12-23 | Pantalla «Organización», TLS con P-384 + ML-KEM-1024, rotación del registro de auditoría, contraseña maestra de 12 caracteres como mínimo |
+| 2.5.0 | 2026-12-24 | Pantalla «Organización», TLS con P-384 + ML-KEM-1024, rotación del registro de auditoría, contraseña maestra de 12 caracteres como mínimo |
+| 2.6.0 | 2026-12-28 | Nueva presentación del escritorio, varios usuarios por secreto, perfiles, traslado entre casilleros, búsqueda rápida |
 
+La 2.4.0 no se publicó por separado: la 2.5.0 la contiene.
 La versión 2.0.0 nunca se publicó: sus novedades llegaron con la 2.1.0. El detalle versión por
 versión figura en [Estado de las funciones](../decouvrir/fonctions.md).
 

@@ -1,6 +1,6 @@
 ---
 title: Escritura automática en las aplicaciones
-description: Haga que Hirzla escriba un usuario o una contraseña en otra aplicación, en Windows o Linux X11, sin pulsar nunca Intro.
+description: Haga que Hirzla escriba un usuario o una contraseña en otra aplicación, en Windows, macOS o Linux X11, sin pulsar nunca Intro.
 ---
 
 # Escritura automática en las aplicaciones
@@ -11,7 +11,7 @@ sesión. El valor no pasa por el portapapeles. Hirzla le indica primero el nombr
 que lo va a recibir, y nunca pulsa Intro.
 
 Función disponible desde la versión 1.0.0 (ADR 0072), en **Windows** y en **Linux con sesión
-X11**.
+X11**, y en **macOS** desde la versión 2.6.0.
 
 ## Sistemas compatibles { #systemes-pris-en-charge }
 
@@ -20,11 +20,11 @@ X11**.
 | Windows | Sí |
 | Linux, sesión X11 | Sí, si el servidor X tiene la extensión XTEST |
 | Linux, sesión Wayland | No, ni siquiera con XWayland: una sesión Wayland oculta sus ventanas a los programas X |
-| macOS | Próxima versión, con su consentimiento, que solicita macOS |
+| macOS | Sí, desde la versión 2.6.0, con su consentimiento, que solicita macOS |
 
 En un sistema no compatible, el botón **Escribir en una aplicación…** no aparece en la ficha del secreto.
 
-!!! info "Próxima versión"
+!!! info "Desde la versión 2.6.0"
     **macOS**: Hirzla escribe el valor en el campo, sin pasar por el teclado. Una contraseña solo
     va a un campo de contraseña; si no hay ninguno, no se escribe nada. La primera vez, macOS le
     pregunta si Hirzla puede actuar sobre la aplicación: desde macOS 27.3 solo para ella, antes

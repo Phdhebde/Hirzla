@@ -50,7 +50,7 @@ fallimento `expired`. Il catalogo completo si trova in
 Da sorvegliare in priorità: `admin_login_failed`, `admin_events_dropped`, le raffiche di
 `authentication_failed` e qualsiasi `admin_login` inatteso.
 
-**Rotazione** (ADR 0102, dalla versione 2.4.0). Oltre 64 MiB (opzione `--audit-file-max-mib`), il server chiude
+**Rotazione** (ADR 0102, dalla versione 2.5.0). Oltre 64 MiB (opzione `--audit-file-max-mib`), il server chiude
 `server.log`, lo rinomina `audit/server-<data>-<identificativo>.log` e inizia un nuovo
 `server.log`, la cui prima voce nomina il precedente e la sua ultima testa. Le sequenze
 ripartono da 0. **Il server non elimina mai un file chiuso**: li copi fuori dal server, poi li

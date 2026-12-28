@@ -5,8 +5,15 @@ description: "Alle Tastenkombinationen von Hirzla: Palette Strg+K, Suche, neues 
 
 # Tastenkombinationen
 
+!!! info "Seit Version 2.6.0"
+
+    Die Desktop-Anwendung hat eine neue Oberfläche: Eine Seitenleiste zeigt die Schließfächer, ihre
+    Ordner, den Papierkorb und die Einstellungen, und die Detailansicht hat eine einzige
+    Hauptschaltfläche. Die Bildschirmfotos und ein Teil der Beschriftungen und Tastenkombinationen
+    auf dieser Seite zeigen noch die vorherige.
+
 Hirzla lässt sich mit der Tastatur bedienen. Diese Seite listet die Tastenkombinationen der
-Desktop-Anwendung 2.4.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
+Desktop-Anwendung 2.3.0 und die der Browsererweiterung auf. Unter macOS ersetzt ++cmd++ die Taste
 ++ctrl++.
 
 ## Tresor entsperrt { #coffre-ouvert }
@@ -68,7 +75,7 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
 ## Aus einer anderen Anwendung { #depuis-une-autre-application }
 
-!!! info "Nächste Version"
+!!! info "Seit Version 2.6.0"
 
     Die **Schnellsuche** öffnet aus jeder Anwendung ein kleines Suchfenster, mit
     ++alt+shift+space++ (++option+shift+space++ unter macOS). ++enter++ kopiert das Passwort, das
@@ -92,7 +99,7 @@ des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.
 
 ## Was keine Tastenkombination hat { #ce-qui-na-pas-de-raccourci }
 
-In Version 2.3.0 öffnet keine systemweite Tastenkombination Hirzla oder gibt ein Geheimnis aus einer anderen
+Außer der Schnellsuche öffnet keine systemweite Tastenkombination Hirzla oder gibt ein Geheimnis aus einer anderen
 Anwendung heraus ein: Verwenden Sie das Symbol im Infobereich oder **In eine Anwendung eingeben…** in der Detailansicht (siehe
 [Auto-Type](saisie-automatique.md)). Hirzla fügt kein Kontextmenü hinzu, außer in
 Eingabefeldern.

@@ -5,8 +5,14 @@ description: "Tutte le scorciatoie da tastiera di Hirzla: palette Ctrl+K, ricerc
 
 # Scorciatoie da tastiera
 
+!!! info "Dalla versione 2.6.0"
+
+    L'applicazione desktop ha una nuova presentazione: una barra laterale mostra gli armadietti, le
+    loro cartelle, il cestino e le impostazioni, e la scheda ha un solo pulsante principale. Le
+    schermate e parte dei testi e delle scorciatoie di questa pagina mostrano ancora la precedente.
+
 Hirzla si può usare da tastiera. Questa pagina elenca le scorciatoie dell'applicazione desktop
-2.4.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
+2.3.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce ++ctrl++.
 
 ## Cassaforte sbloccata { #coffre-ouvert }
 
@@ -68,7 +74,7 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
 ## Da un'altra applicazione { #depuis-une-autre-application }
 
-!!! info "Prossima versione"
+!!! info "Dalla versione 2.6.0"
 
     La **ricerca rapida** apre una piccola finestra di ricerca da qualsiasi applicazione, con
     ++alt+shift+space++ (++option+shift+space++ su macOS). ++enter++ copia la password, la
@@ -90,6 +96,6 @@ dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
 ## Che cosa non ha una scorciatoia { #ce-qui-na-pas-de-raccourci }
 
-Nella versione 2.3.0, nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
+A parte la ricerca rapida, nessuna scorciatoia globale del sistema apre Hirzla o digita un segreto da un'altra applicazione:
 usare l'icona dell'area di notifica, o **Digita in un'applicazione…** sulla scheda (vedere [Digitazione automatica](saisie-automatique.md)). Hirzla
 non aggiunge menu contestuali, tranne nei campi di testo.

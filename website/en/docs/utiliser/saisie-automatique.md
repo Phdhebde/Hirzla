@@ -1,6 +1,6 @@
 ---
 title: Auto-type in applications
-description: Have the Hirzla password manager type a username or password into another application, on Windows or Linux X11, without ever pressing Enter.
+description: Have the Hirzla password manager type a username or password into another application, on Windows, macOS or Linux X11, without ever pressing Enter.
 ---
 
 # Auto-type in applications
@@ -11,7 +11,7 @@ clipboard. Hirzla first tells you which application is going to receive it, and 
 Enter.
 
 Feature available since version 1.0.0 (ADR 0072), on **Windows** and on **Linux in an X11
-session**.
+session**, and on **macOS** since version 2.6.0.
 
 ## Supported systems { #systemes-pris-en-charge }
 
@@ -20,12 +20,12 @@ session**.
 | Windows | Yes |
 | Linux, X11 session | Yes, if the X server has the XTEST extension |
 | Linux, Wayland session | No, even with XWayland: a Wayland session hides its windows from X programs |
-| macOS | Next version, with your consent, which macOS asks for |
+| macOS | Yes, since version 2.6.0, with your consent, which macOS asks for |
 
 On an unsupported system, the **Type into an application…**
 button does not appear on the secret's details.
 
-!!! info "Next version"
+!!! info "Since version 2.6.0"
     **macOS**: Hirzla writes the value into the field, without going through the keyboard. A
     password only goes into a password field; if there is none, nothing is typed. The first time,
     macOS asks you whether Hirzla may act on the application: from macOS 27.3 for that one only,

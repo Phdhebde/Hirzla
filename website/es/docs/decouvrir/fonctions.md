@@ -7,18 +7,18 @@ description: Todas las funciones del gestor de contraseñas Hirzla, con la versi
 
 Esta página indica, para cada función de Hirzla, si está disponible y desde qué versión, si
 llega en la próxima versión o si todavía no existe. Se ha elaborado a partir del código y de los
-archivos publicados de la versión **2.4.0** (23 de diciembre de 2026).
+archivos publicados de la versión **2.6.0** (28 de diciembre de 2026).
 
 ## Cómo leer los estados { #comment-lire-les-statuts }
 
 | Estado | Significado |
 | --- | --- |
 | **Disponible (vX.Y)** | Presente en los archivos publicados desde la versión X.Y |
-| **Próxima versión** | Programada en la rama de desarrollo (`dev`), ausente de la 2.4.0 |
+| **Próxima versión** | Programada en la rama de desarrollo (`dev`), ausente de la 2.6.0 |
 | **Aún no disponible** | Especificada (ADR o especificación), todavía no programada o todavía no integrada |
 | **En desarrollo** | Programada, pero fuera de los archivos publicados (aplicaciones Android e iOS) |
 
-Las versiones publicadas son 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0 y 2.4.0. La 2.0.0 nunca
+Las versiones publicadas son 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 y 2.6.0. La 2.0.0 nunca
 se publicó: las funciones descritas en sus notas de versión llegaron con la **2.1.0**, y la
 tabla lo indica con «v2.1 (notas 2.0)».
 
@@ -35,12 +35,16 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Direcciones web y etiquetas modificables después de la creación | Disponible (v1.2) | |
 | Ficha «Llave de acceso» | Disponible (v1.2) | Solo la crea la extensión |
 | Archivos adjuntos: visualización, adición, descarga | Aún no disponible | Se importan desde KeePass o desde una exportación de casillero, y después solo se cuentan; no hay interfaz ni comando |
-| Huella del contenido de los archivos adjuntos | Disponible (v2.4) | La bóveda pasa al formato 6 con el primer archivo adjunto importado, sin vuelta atrás |
+| Huella del contenido de los archivos adjuntos | Disponible (v2.5) | La bóveda pasa al formato 6 con el primer archivo adjunto importado, sin vuelta atrás |
 | Favoritos, papelera, historial de versiones y restauración | Disponible (v1.0) | |
 | Búsqueda, paleta ++ctrl+k++ | Disponible (v1.0) | Paleta agrupada en la v2.1 |
 | Atajos ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponible (v1.0) | ++cmd++ en macOS |
 | Doble clic en un secreto: abre su sitio | Disponible (v2.3) | Primera dirección `http` o `https`, en el navegador del sistema |
-| Sitios en los que se puede hacer clic en la ficha de un secreto | Disponible (v2.4) | Abre la primera dirección `http` o `https` del secreto en ese sitio |
+| Sitios en los que se puede hacer clic en la ficha de un secreto | Disponible (v2.5) | Abre la primera dirección `http` o `https` del secreto en ese sitio |
+| Varios usuarios para un mismo secreto | Disponible (v2.6) | La bóveda pasa al formato 7 con el primero que se añade, sin vuelta atrás |
+| Perfiles: nombre, correo, teléfono y dirección de una persona | Disponible (v2.6) | La bóveda pasa al formato 7 con el primer perfil, sin vuelta atrás |
+| Mover un secreto a otro casillero | Disponible (v2.6) | La ventana indica quién podrá leer el secreto antes de confirmar |
+| Búsqueda rápida desde otra aplicación | Disponible (v2.6) | Desactivada por defecto; no disponible en Wayland |
 | Carpetas dentro de los casilleros | Disponible (v1.1) | Corregido en la v1.1.2 («Erreur inattendue» (*Error inesperado*) al hacer clic) |
 | Casillero personal | Disponible (v1.0) | La aplicación no crea ni renombra casilleros no compartidos |
 | Generador: cinco modos (caracteres, frase de contraseña, pronunciable, código PIN, patrón) y cinco perfiles | Disponible (v1.0) | Generador rápido bajo el campo de contraseña en la v2.1 |
@@ -69,7 +73,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Área de notificación | Disponible (v1.0) | Estado de cada bóveda y «Bloquear todo» en la v2.1 |
 | Ventana de desbloqueo en tamaño reducido | Aún no disponible | Especificada (ADR 0071 § 3) |
 | Escritura automática en una aplicación | Disponible (v1.0) | Solo Windows y Linux X11 |
-| Escritura automática en macOS | Próxima versión | Con su consentimiento, que solicita macOS |
+| Escritura automática en macOS | Disponible (v2.6) | Con su consentimiento, que solicita macOS |
 | Escritura automática de un código TOTP | Aún no disponible | Especificado (ADR 0072 § 3) |
 | Núcleo aislado y reforzado (rastreo y volcados de memoria prohibidos) | Disponible (v1.0) | Memoria bloqueada solo en Linux, si el límite `memlock` lo permite |
 
@@ -81,7 +85,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Guardar las credenciales introducidas en una página | Disponible (v1.0) | Nunca sustituye unas credenciales existentes |
 | Generador de la extensión | Disponible (v1.0) | Solo longitud y símbolos |
 | Llaves de acceso (passkeys) | Disponible (v1.2) | Desactivadas por defecto; ES256 o Ed25519 |
-| Señal «Usar Hirzla» en las páginas de inicio de sesión | Próxima versión | Desactivada de forma predeterminada; un clic abre la ventana de la extensión, sin rellenar nada |
+| Señal «Usar Hirzla» en las páginas de inicio de sesión | Disponible (v2.6) | Desactivada de forma predeterminada; un clic abre la ventana de la extensión, sin rellenar nada |
 | Credenciales y llaves de acceso de cada bóveda desbloqueada | Disponible (v2.1, notas 2.0) | |
 | Credenciales de los casilleros compartidos propuestas para el autorrelleno | Disponible (v2.2) | |
 | Elección del casillero y de la carpeta al guardar (credenciales y llave de acceso) | Disponible (v2.3) | |
@@ -103,8 +107,8 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Añadir un dispositivo a su cuenta (registro del dispositivo) | Disponible (v2.1, notas 2.0) | En un equipo, el dispositivo que se une pasa por `hirzla coffres enroler` |
 | «Sus dispositivos», revocación, lista de secretos que cambiar | Disponible (v2.1) | |
 | Borrado de los casilleros compartidos de un dispositivo revocado | Disponible (v2.1) | Medida cooperativa: un dispositivo que permanece sin conexión no la aplica |
-| Tipos de cuenta y política de la organización | Disponible (v2.3) | Línea de comandos (`hirzla organisation`); pantallas en la aplicación desde la v2.4 |
-| Pantalla «Organización» en la aplicación | Disponible (v2.4) | Página Servidor; la creación del casillero de política sigue haciéndose por línea de comandos |
+| Tipos de cuenta y política de la organización | Disponible (v2.3) | Línea de comandos (`hirzla organisation`); pantallas en la aplicación desde la v2.5 |
+| Pantalla «Organización» en la aplicación | Disponible (v2.5) | Página Servidor; la creación del casillero de política sigue haciéndose por línea de comandos |
 | Grupos y derechos por secreto | Aún no disponible | Especificados (ADR 0020), sin interfaz ni comando |
 | Registro del casillero visible para el Auditor | Aún no disponible | Ninguna pantalla |
 | Aprobación de un dispositivo antes del desellado | Aún no disponible | ADR 0084 aceptado, aún no programado |
@@ -123,8 +127,8 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Límites de conexión, retención configurable de las operaciones tardías | Disponible (v1.0) | |
 | Cuotas de recursos, bloqueo `hirzlad.lock` | Disponible (v2.2) | |
 | Enlace de invitación versión 2, casillero de política | Disponible (v2.3) | Un equipo con la 2.2.0 rechaza un enlace v2; el directorio de datos pasa a la versión 6, sin vuelta atrás |
-| TLS `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) | Disponible (v2.4) | `X25519MLKEM768` todavía aceptado para las versiones 2.3.0 y anteriores |
-| Rotación del registro de auditoría, fallos de autenticación agrupados | Disponible (v2.4) | Los archivos cerrados nunca se eliminan; actualice `hirzla-audit-verify` junto con el servidor |
+| TLS `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) | Disponible (v2.5) | `X25519MLKEM768` todavía aceptado para las versiones 2.3.0 y anteriores |
+| Rotación del registro de auditoría, fallos de autenticación agrupados | Disponible (v2.5) | Los archivos cerrados nunca se eliminan; actualice `hirzla-audit-verify` junto con el servidor |
 | Transporte syslog TLS hacia un SIEM | Aún no disponible | Especificado (ADR 0022); solo existe el formato |
 | Replicación en tres nodos | Aún no disponible | Especificada (ADR 0029); un solo nodo |
 | Sello mediante HSM o TPM | Aún no disponible | Solo la interfaz (ADR 0028) |
@@ -156,7 +160,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 ## Limitaciones conocidas { #limites-connues }
 
 !!! warning "Limitación"
-    Estas limitaciones se aplican a la 2.4.0. Recogen las notas de versión y lo que muestra el
+    Estas limitaciones se aplican a la 2.6.0. Recogen las notas de versión y lo que muestra el
     código.
 
 - **Firma de los instaladores**: ni Authenticode en Windows ni firma de Apple en macOS.

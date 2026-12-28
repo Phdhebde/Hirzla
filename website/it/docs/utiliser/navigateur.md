@@ -56,7 +56,7 @@ Nessun nome utente per questo indirizzo: «Nessuna credenziale salvata per quest
 
 Il **segnale nelle pagine** mostra un'etichetta «Usa Hirzla» accanto al campo di accesso in cui ci
 si trova. Un clic apre la finestra dell'estensione, dove si sceglie l'account. Il segnale è
-**disattivato per impostazione predefinita**; arriva con la prossima versione.
+**disattivato per impostazione predefinita**; esiste dalla versione 2.6.0.
 
 1. Alla prima apertura, la finestra propone «Mostra Hirzla nelle pagine di accesso». Fare clic su
    **Attiva**. In seguito, usare **Segnale nelle pagine** (++alt+s++).

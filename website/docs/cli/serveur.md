@@ -359,7 +359,7 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ## Organisation
 
 Depuis la version 2.3.0. Les commandes `organisation` gèrent les types de compte (interne,
-prestataire, machine) et la politique d'organisation d'un serveur. Depuis la version 2.4.0,
+prestataire, machine) et la politique d'organisation d'un serveur. Depuis la version 2.5.0,
 l'application de poste a aussi un écran « Organisation », sauf pour créer le casier de politique. Voir
 [Types de compte et politique d'organisation](../equipe/organisation.md).
 

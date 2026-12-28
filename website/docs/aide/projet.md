@@ -49,8 +49,10 @@ Présentation du produit : [hirzla.fr](https://hirzla.fr).
 | 2.1.0 | 2026-12-01 | Plusieurs coffres par appareil, prise en main en quatre étapes, vos appareils et effacement à la révocation, coffre lié au poste (macOS) |
 | 2.2.0 | 2026-12-03 | Suppression d'un coffre, limites de ressources de `hirzlad` |
 | 2.3.0 | 2026-12-13 | Interface en cinq langues, mise à jour depuis l'application, casier de politique d'organisation |
-| 2.4.0 | 2026-12-23 | Écran « Organisation », TLS en P-384 + ML-KEM-1024, rotation du journal d'audit, mot de passe maître de 12 caractères au moins |
+| 2.5.0 | 2026-12-24 | Écran « Organisation », TLS en P-384 + ML-KEM-1024, rotation du journal d'audit, mot de passe maître de 12 caractères au moins |
+| 2.6.0 | 2026-12-28 | Nouvelle présentation du poste, plusieurs identifiants par secret, profils, déplacement entre casiers, recherche rapide |
 
+La 2.4.0 n'a pas été publiée séparément : la 2.5.0 la contient.
 La version 2.0.0 n'a jamais été publiée : ses nouveautés sont arrivées avec la 2.1.0. Le détail
 version par version est dans [État des fonctions](../decouvrir/fonctions.md).
 

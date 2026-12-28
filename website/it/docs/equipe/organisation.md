@@ -9,7 +9,7 @@ I tipi di account e il criterio dell'organizzazione consentono ai proprietari di
 un'organizzazione di imporre regole alle casseforti collegate al loro server: tempo massimo di
 blocco, metodi di sblocco ammessi, esportazione vietata, scadenza di un fornitore esterno,
 fonte degli aggiornamenti. Queste funzioni (ADR 0086, lotto A) esistono dalla versione 2.3.0,
-da riga di comando, e dalla versione 2.4.0 nell'applicazione.
+da riga di comando, e dalla versione 2.5.0 nell'applicazione.
 
 L'applicazione per computer ha una schermata **Organizzazione**, nella pagina Server. Mostra il
 tipo dell'account, la sua scadenza, le regole applicate e l'impronta dell'armadietto del criterio,

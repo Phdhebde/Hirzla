@@ -7,7 +7,7 @@ description: Référence complète des commandes et options de hirzlad, hirzlad 
 
 Cette page liste toutes les commandes et options du serveur `hirzlad`, de son outil
 d'administration `hirzlad admin` et de l'outil de vérification `hirzla-audit-verify`, dans
-la version 2.4.0.
+la version 2.6.0.
 
 Règles communes à `hirzlad` :
 
@@ -90,7 +90,7 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | non | 4 | 1 à 65 536, au plus `--admin-max-connections`. |
 | `--late-retention-days JOURS` | non | 30 | 8 à 365, en chiffres (1 à 3). |
 
-`--audit-file-max-mib N` (depuis la version 2.4.0) : taille au-delà de laquelle le journal d'audit change de fichier,
+`--audit-file-max-mib N` (depuis la version 2.5.0) : taille au-delà de laquelle le journal d'audit change de fichier,
 en Mio. De 1 à 1 024, 64 par défaut ([Journal d'audit](audit.md)).
 
 Les bornes sont contrôlées avant toute lecture de clé et toute ouverture de port. Au démarrage,
@@ -192,7 +192,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Enregistrements scellés. |
 | `records.log.tmp` | Réécriture en cours, supprimée au démarrage si elle reste. |
 | `audit/server.log` | Journal d'audit, en clair. |
-| `audit/server-*.log` | Journaux d'audit fermés par la rotation, en clair (depuis la version 2.4.0). |
+| `audit/server-*.log` | Journaux d'audit fermés par la rotation, en clair (depuis la version 2.5.0). |
 | `hirzlad.lock` | Verrou exclusif ; ne pas supprimer pendant le service. |
 
 Version du répertoire : 5 jusqu'à la version 2.2.0 ; 6 depuis la 2.3.0, dès l'enregistrement du

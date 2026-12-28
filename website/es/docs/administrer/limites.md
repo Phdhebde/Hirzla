@@ -6,7 +6,7 @@ description: Límites de conexión, cuotas por casillero, retención y limitacio
 # Límites, cuotas y retención
 
 Esta página reúne los límites que aplica `hirzlad`, los que usted puede ajustar, el plazo de
-retención de los datos y las limitaciones conocidas de la versión 2.4.0.
+retención de los datos y las limitaciones conocidas de la versión 2.6.0.
 
 ## Límites de conexión ajustables { #bornes-de-connexion-reglables }
 
@@ -49,7 +49,7 @@ No ajustables. Por encima, el equipo recibe el rechazo «quota dépassé» (cód
 | --- | --- | --- |
 | Operaciones en el registro de un casillero | 1 000 000 | 1.0.0 |
 | Bytes de operaciones en el registro de un casillero | 4 GiB | 1.0.0 |
-| Fragmentos de archivos adjuntos, contados aparte | 1 GiB por casillero y 4 GiB para todo el servidor; por encima, se rechaza el envío de un archivo adjunto y las escrituras de secretos continúan | 2.4.0 (4 GiB por casillero, sin total, en la 2.2.0 y la 2.3.0) |
+| Fragmentos de archivos adjuntos, contados aparte | 1 GiB por casillero y 4 GiB para todo el servidor; por encima, se rechaza el envío de un archivo adjunto y las escrituras de secretos continúan | 2.5.0 (4 GiB por casillero, sin total, en la 2.2.0 y la 2.3.0) |
 | Correo de aprobaciones entre propietarios | 256 paquetes por dispositivo destinatario, conservados 30 días como máximo | 1.0.0 |
 
 Todo el estado, incluidos los fragmentos de archivos adjuntos, se vuelve a cargar en memoria al
@@ -98,7 +98,7 @@ tamaño de `records.log` en el disco.
     variantes PKCS#11 y TPM solo existen como interfaz, sin opción para elegirlas (ADR 0028).
 
 !!! warning "Limitación"
-    **Los registros de auditoría cerrados nunca se purgan.** Desde la versión 2.4.0,
+    **Los registros de auditoría cerrados nunca se purgan.** Desde la versión 2.5.0,
     `audit/server.log` cambia de archivo a partir de 64 MiB, pero el servidor nunca elimina un
     archivo cerrado. Archívelos fuera del servidor y vigile el espacio en disco
     ([Registro de auditoría](audit.md)). No trunque nunca un registro a mano: la cadena se

@@ -6,7 +6,7 @@ description: Full reference of the commands and options of hirzlad, hirzlad admi
 # `hirzlad` and `hirzla-audit-verify` reference
 
 This page lists every command and option of the `hirzlad` server, its administration tool
-`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.4.0.
+`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.6.0.
 
 Rules common to `hirzlad`:
 
@@ -89,7 +89,7 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | no | 4 | 1 to 65,536, at most `--admin-max-connections`. |
 | `--late-retention-days JOURS` | no | 30 | 8 to 365, in digits (1 to 3). |
 
-`--audit-file-max-mib N` (since version 2.4.0): size beyond which the audit log moves to a new file, in MiB. From 1
+`--audit-file-max-mib N` (since version 2.5.0): size beyond which the audit log moves to a new file, in MiB. From 1
 to 1,024, 64 by default ([Audit log](audit.md)).
 
 The bounds are checked before any key is read and any port is opened. At startup, `hirzlad`
@@ -193,7 +193,7 @@ server).
 | `records.log` | Sealed records. |
 | `records.log.tmp` | Rewrite in progress, deleted at startup if it remains. |
 | `audit/server.log` | Audit log, in clear. |
-| `audit/server-*.log` | Audit logs closed by rotation, in clear (since version 2.4.0). |
+| `audit/server-*.log` | Audit logs closed by rotation, in clear (since version 2.5.0). |
 | `hirzlad.lock` | Exclusive lock; do not delete while the service is running. |
 
 Directory version: 5 up to version 2.2.0; 6 since 2.3.0, from the registration of the policy

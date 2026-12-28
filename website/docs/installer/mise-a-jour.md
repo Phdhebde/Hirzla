@@ -50,7 +50,16 @@ tourne encore. Fermez votre session ou redémarrez le poste.
     Les installeurs (MSI, `.pkg`, deb, rpm) n'empêchent pas d'installer une version plus
     ancienne. Le noyau vérifie seulement que les exécutables sont ceux de sa propre version.
 
-!!! danger "2.4.0 : mettez à jour tous les postes d'un casier partagé"
+!!! danger "2.6.0 : mettez à jour tous vos appareils"
+    Le format du coffre passe en **version 7** au premier identifiant supplémentaire ajouté à un
+    secret, ou au premier profil créé. Ce passage est **sans retour** : une version 2.5.0 ou
+    antérieure n'ouvre plus ce coffre. Dans un casier synchronisé, elle ne reçoit plus les
+    changements de ces secrets, mot de passe compris. Sans l'un ni l'autre, rien ne change.
+
+    Faites une sauvegarde, puis mettez à jour les postes, le téléphone et l'extension avant de
+    vous en servir.
+
+!!! danger "2.5.0 : mettez à jour tous les postes d'un casier partagé"
     Le format du coffre passe en **version 6** au premier fichier joint importé, et en version 5
     à la première application enregistrée pour un secret (application Android, hors des fichiers
     publiés). Ce passage est **sans retour** : une version 2.3.0 ou antérieure n'ouvre plus ce

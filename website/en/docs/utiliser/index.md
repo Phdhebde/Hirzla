@@ -5,9 +5,15 @@ description: "Create your Hirzla password vault in four steps: master password, 
 
 # Getting started
 
+!!! info "Since version 2.6.0"
+
+    The desktop application has a new layout: a sidebar shows the lockers, their folders, the trash
+    and the settings, and the details have a single main button. The screenshots and some of the
+    labels and shortcuts on this page still show the previous one.
+
 On first launch, Hirzla guides you through four steps: welcome, master password, recovery kit
 and first secrets. You end up with a local vault in Self mode, encrypted on your workstation,
-which works without a server and offline. This walkthrough describes version 2.4.0.
+which works without a server and offline. This walkthrough describes version 2.3.0.
 
 Hirzla must first be [installed](../installer/index.md). At startup, the application shows
 “Connecting to the core…” while it launches the core, the only process

@@ -49,7 +49,7 @@ fallo `expired`. El catálogo completo está en
 Vigile con prioridad: `admin_login_failed`, `admin_events_dropped`, las ráfagas de
 `authentication_failed` y cualquier `admin_login` inesperado.
 
-**Rotación** (ADR 0102, desde la versión 2.4.0). A partir de 64 MiB (opción `--audit-file-max-mib`), el servidor
+**Rotación** (ADR 0102, desde la versión 2.5.0). A partir de 64 MiB (opción `--audit-file-max-mib`), el servidor
 cierra `server.log`, lo renombra `audit/server-<fecha>-<identificador>.log` y empieza un nuevo
 `server.log`, cuya primera entrada nombra el anterior y su última cabeza. Las secuencias
 vuelven a empezar en 0. **El servidor nunca elimina un archivo cerrado**: cópielos fuera del

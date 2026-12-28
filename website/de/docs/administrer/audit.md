@@ -49,7 +49,7 @@ Version 2.3.0 fügt `account_kind_set` (26), `org_policy_changed` (27) und den F
 Vorrangig zu überwachen: `admin_login_failed`, `admin_events_dropped`, gehäufte
 `authentication_failed` und jedes unerwartete `admin_login`.
 
-**Rotation** (ADR 0102, seit Version 2.4.0). Ab 64 MiB (Option `--audit-file-max-mib`) schließt der Server
+**Rotation** (ADR 0102, seit Version 2.5.0). Ab 64 MiB (Option `--audit-file-max-mib`) schließt der Server
 `server.log`, benennt die Datei in `audit/server-<Datum>-<Kennung>.log` um und beginnt ein
 neues `server.log`, dessen erster Eintrag das vorherige und dessen letzten Kopf nennt. Die
 Sequenzen beginnen wieder bei 0. **Der Server löscht nie eine geschlossene Datei**: Kopieren

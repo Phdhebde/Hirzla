@@ -49,8 +49,10 @@ Product overview: [hirzla.fr](https://hirzla.fr/en/).
 | 2.1.0 | 2026-12-01 | Several vaults per device, four-step onboarding, your devices and erasure on revocation, device-bound vault (macOS) |
 | 2.2.0 | 2026-12-03 | Vault deletion, `hirzlad` resource limits |
 | 2.3.0 | 2026-12-13 | Interface in five languages, updating from the application, organisation policy locker |
-| 2.4.0 | 2026-12-23 | “Organization” screen, TLS with P-384 + ML-KEM-1024, audit log rotation, master password of at least 12 characters |
+| 2.5.0 | 2026-12-24 | “Organization” screen, TLS with P-384 + ML-KEM-1024, audit log rotation, master password of at least 12 characters |
+| 2.6.0 | 2026-12-28 | New desktop layout, several logins per secret, profiles, moving between lockers, quick search |
 
+Version 2.4.0 was not published separately: 2.5.0 contains it.
 Version 2.0.0 was never published: its new features arrived with 2.1.0. Details version by
 version are in [Feature status](../decouvrir/fonctions.md).
 

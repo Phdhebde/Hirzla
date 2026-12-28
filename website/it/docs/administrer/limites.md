@@ -6,7 +6,7 @@ description: Limiti di connessione, quote per armadietto, conservazione delle op
 # Limiti, quote e conservazione
 
 Questa pagina riunisce i limiti che `hirzlad` applica, quelli che può regolare, la durata di
-conservazione dei dati e i limiti noti della versione 2.4.0.
+conservazione dei dati e i limiti noti della versione 2.6.0.
 
 ## Limiti di connessione regolabili { #bornes-de-connexion-reglables }
 
@@ -48,7 +48,7 @@ Non regolabili. Oltre, la postazione riceve il rifiuto «quota superata» (codic
 | --- | --- | --- |
 | Operazioni nel registro di un armadietto | 1.000.000 | 1.0.0 |
 | Byte di operazioni nel registro di un armadietto | 4 GiB | 1.0.0 |
-| Frammenti dei file allegati, conteggiati a parte | 1 GiB per armadietto e 4 GiB per tutto il server; oltre, l'invio di un file allegato viene rifiutato, le scritture di segreti continuano | 2.4.0 (4 GiB per armadietto, senza totale, nella 2.2.0 e nella 2.3.0) |
+| Frammenti dei file allegati, conteggiati a parte | 1 GiB per armadietto e 4 GiB per tutto il server; oltre, l'invio di un file allegato viene rifiutato, le scritture di segreti continuano | 2.5.0 (4 GiB per armadietto, senza totale, nella 2.2.0 e nella 2.3.0) |
 | Posta delle approvazioni tra proprietari | 256 pacchetti per dispositivo destinatario, conservati al massimo 30 giorni | 1.0.0 |
 
 Tutto lo stato, compresi i frammenti dei file allegati, viene riletto in memoria al dissigillo:
@@ -97,7 +97,7 @@ dimensione di `records.log` sul disco.
     (ADR 0028).
 
 !!! warning "Limitazione"
-    **I registri di audit chiusi non vengono mai eliminati.** Dalla versione 2.4.0,
+    **I registri di audit chiusi non vengono mai eliminati.** Dalla versione 2.5.0,
     `audit/server.log` cambia file oltre 64 MiB, ma il server non elimina mai un file chiuso. Li
     archivi fuori dal server e sorvegli lo spazio su disco ([Registro di audit](audit.md)). Non
     tronchi mai un registro a mano: la catena verrebbe spezzata.

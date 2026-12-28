@@ -8,7 +8,7 @@ description: "Account types (internal, contractor, machine) and signed organisat
 Account types and the organisation policy let the owners of an organisation impose rules on the
 vaults connected to their server: maximum lock delay, permitted unlock methods, export
 forbidden, contractor expiry date, update source. These functions (ADR 0086, batch A) exist
-since version 2.3.0 from the command line, and since version 2.4.0 in the application.
+since version 2.3.0 from the command line, and since version 2.5.0 in the application.
 
 The desktop application has an **Organization** screen, on the Server page. It shows the account
 type, its expiry date, the rules applied and the fingerprint of the policy locker, with its

@@ -52,7 +52,15 @@ ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
     versione più vecchia. Il nucleo verifica soltanto che gli eseguibili siano quelli della sua
     stessa versione.
 
-!!! danger "2.4.0: aggiorni tutte le postazioni di un armadietto condiviso"
+!!! danger "2.6.0: aggiorni tutti i Suoi dispositivi"
+    Il formato della cassaforte passa alla **versione 7** con il primo nome utente aggiuntivo di un
+    segreto o con il primo profilo creato. Questo passaggio è **senza ritorno**: una versione 2.5.0
+    o precedente non apre più quella cassaforte. In un armadietto sincronizzato non riceve più le
+    modifiche di quei segreti, password compresa. Senza l'uno né l'altro, non cambia nulla.
+
+    Faccia un backup, poi aggiorni le postazioni, il telefono e l'estensione prima di servirsene.
+
+!!! danger "2.5.0: aggiorni tutte le postazioni di un armadietto condiviso"
     Il formato della cassaforte passa alla **versione 6** con il primo file allegato importato, e
     alla versione 5 con la prima applicazione salvata per un segreto (app Android, esclusa dai file
     pubblicati). Questo passaggio è **senza ritorno**: una versione 2.3.0 o precedente non apre più

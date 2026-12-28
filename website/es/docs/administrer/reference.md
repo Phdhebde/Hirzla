@@ -7,7 +7,7 @@ description: Referencia de los comandos y opciones de hirzlad, hirzlad admin y h
 
 Esta página enumera todos los comandos y opciones del servidor `hirzlad`, de su herramienta de
 administración `hirzlad admin` y de la herramienta de verificación `hirzla-audit-verify`, en la
-versión 2.4.0.
+versión 2.6.0.
 
 Reglas comunes a `hirzlad`:
 
@@ -90,7 +90,7 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | no | 4 | 1 a 65 536, como máximo `--admin-max-connections`. |
 | `--late-retention-days JOURS` | no | 30 | 8 a 365, en cifras (de 1 a 3). |
 
-`--audit-file-max-mib N` (desde la versión 2.4.0): tamaño a partir del cual el registro de auditoría cambia de archivo,
+`--audit-file-max-mib N` (desde la versión 2.5.0): tamaño a partir del cual el registro de auditoría cambia de archivo,
 en MiB. De 1 a 1024, 64 por defecto ([Registro de auditoría](audit.md)).
 
 Los límites se comprueban antes de leer ninguna clave y de abrir ningún puerto. Al arrancar,
@@ -191,7 +191,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Registros sellados. |
 | `records.log.tmp` | Reescritura en curso; se elimina al arrancar si queda. |
 | `audit/server.log` | Registro de auditoría, en claro. |
-| `audit/server-*.log` | Registros de auditoría cerrados por la rotación, en claro (desde la versión 2.4.0). |
+| `audit/server-*.log` | Registros de auditoría cerrados por la rotación, en claro (desde la versión 2.5.0). |
 | `hirzlad.lock` | Bloqueo exclusivo; no lo elimine mientras el servicio esté en marcha. |
 
 Versión del directorio: 5 hasta la versión 2.2.0; 6 desde la 2.3.0, a partir del registro del

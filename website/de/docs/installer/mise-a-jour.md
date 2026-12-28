@@ -53,7 +53,17 @@ starten Sie den Rechner neu.
     älteren Version. Der Kern prüft nur, dass die ausführbaren Dateien zu seiner eigenen Version
     gehören.
 
-!!! danger "2.4.0: Aktualisieren Sie alle Arbeitsplätze eines geteilten Schließfachs"
+!!! danger "2.6.0: Aktualisieren Sie alle Ihre Geräte"
+    Das Tresorformat wechselt zu **Version 7**, sobald ein Geheimnis den ersten zusätzlichen
+    Benutzernamen erhält oder das erste Profil angelegt wird. Dieser Wechsel ist **unumkehrbar**:
+    Version 2.5.0 oder älter öffnet diesen Tresor nicht mehr. In einem synchronisierten Schließfach
+    erhält sie die Änderungen an diesen Geheimnissen nicht mehr, auch nicht das Passwort. Ohne
+    beides ändert sich nichts.
+
+    Erstellen Sie eine Sicherung und aktualisieren Sie dann Rechner, Telefon und Erweiterung, bevor
+    Sie diese Funktionen nutzen.
+
+!!! danger "2.5.0: Aktualisieren Sie alle Arbeitsplätze eines geteilten Schließfachs"
     Das Tresorformat wechselt mit der ersten importierten angehängten Datei zu **Version 6** und mit
     der ersten für ein Geheimnis gespeicherten Anwendung zu Version 5 (Android-App, nicht Teil der
     veröffentlichten Dateien). Dieser Wechsel ist **unumkehrbar**: Version 2.3.0 oder älter öffnet

@@ -5,10 +5,17 @@ description: "Ihren Hirzla-Passwort-Tresor in vier Schritten einrichten: Master-
 
 # Erste Schritte
 
+!!! info "Seit Version 2.6.0"
+
+    Die Desktop-Anwendung hat eine neue Oberfläche: Eine Seitenleiste zeigt die Schließfächer, ihre
+    Ordner, den Papierkorb und die Einstellungen, und die Detailansicht hat eine einzige
+    Hauptschaltfläche. Die Bildschirmfotos und ein Teil der Beschriftungen und Tastenkombinationen
+    auf dieser Seite zeigen noch die vorherige.
+
 Beim ersten Start führt Hirzla Sie in vier Schritten durch die Einrichtung: Willkommen,
 Master-Passwort, Wiederherstellungskit, erste Geheimnisse. Sie erhalten einen lokalen Tresor im
 Self-Modus, verschlüsselt auf Ihrem Rechner, der ohne Server und offline funktioniert. Dieser
-Ablauf entspricht Version 2.4.0.
+Ablauf entspricht Version 2.3.0.
 
 Hirzla muss zuerst [installiert](../installer/index.md) sein. Beim Start zeigt die Anwendung
 „Verbindung zum Kern…“, solange der Kern startet – der einzige Prozess,

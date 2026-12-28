@@ -6,7 +6,7 @@ description: "Instale el gestor de contraseñas Hirzla en un Mac con Apple Silic
 # Instalar Hirzla en macOS
 
 Hirzla se instala en un Mac con **Apple Silicon** (M1 y posteriores) con macOS 11 o más
-reciente, mediante el paquete `Hirzla_2.4.0_aarch64.pkg` o con Homebrew. El paquete no está
+reciente, mediante el paquete `Hirzla_2.6.0_aarch64.pkg` o con Homebrew. El paquete no está
 firmado con una cuenta de Apple Developer: por eso Gatekeeper se niega a abrirlo en el primer
 intento, y hay que autorizarlo en Ajustes del Sistema.
 
@@ -17,7 +17,7 @@ intento, y hay que autorizarlo en Ajustes del Sistema.
 
 ## Con el paquete `.pkg` { #avec-le-paquet-pkg }
 
-1. Descargue `Hirzla_2.4.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
+1. Descargue `Hirzla_2.6.0_aarch64.pkg` y `SHA256SUMS`, y después verifique la suma
    ([Descargar](index.md#verifier-le-fichier-telecharge)).
 2. Haga doble clic en el paquete. macOS indica que no puede verificar al desarrollador. Haga
    clic en **OK**, y no en **Trasladar a la papelera**.
@@ -34,7 +34,7 @@ para omitir la advertencia: utilice Ajustes del Sistema como se indica más arri
 También puede instalar el paquete desde el Terminal, lo que evita la advertencia:
 
 ```sh
-sudo installer -pkg Hirzla_2.4.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.6.0_aarch64.pkg -target /
 ```
 
 !!! warning "Limitación"
@@ -92,9 +92,10 @@ en una criptografía clásica: está desactivado por defecto y se autoriza tras 
 bóveda vinculada al Secure Enclave del Mac solo existe en línea de comandos
 (`hirzla methods bind`). Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
-!!! warning "Limitación"
-    La escritura automática en otra aplicación no está disponible en macOS en la versión 2.5.0.
-    Llega con la próxima: consulte [Escritura automática](../utiliser/saisie-automatique.md).
+!!! info "macOS"
+    La escritura automática en otra aplicación está disponible en macOS desde la versión 2.6.0.
+    macOS le pide su consentimiento: consulte
+    [Escritura automática](../utiliser/saisie-automatique.md).
 
 ## Línea de comandos { #ligne-de-commande }
 

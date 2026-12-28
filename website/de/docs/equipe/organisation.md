@@ -9,7 +9,7 @@ Kontotypen und Organisationsrichtlinie ermöglichen es den Eigentümern einer Or
 ihren Server angebundenen Tresoren Regeln vorzuschreiben: maximale Sperrfrist, zulässige
 Entsperrmethoden, Exportverbot, Ablaufdatum eines externen Dienstleisters, Aktualisierungsquelle.
 Diese Funktionen (ADR 0086, Paket A) gibt es seit Version 2.3.0 auf der Kommandozeile und seit
-Version 2.4.0 in der Anwendung.
+Version 2.5.0 in der Anwendung.
 
 Die Desktop-Anwendung hat eine Ansicht **Organisation** auf der Seite Server. Sie zeigt den Typ des
 Kontos, sein Ablaufdatum, die angewandten Regeln und den Fingerabdruck des

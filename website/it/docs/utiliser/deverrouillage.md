@@ -189,7 +189,7 @@ sbloccata.
 stesso, togliere la spunta a **Mantieni Hirzla nell'area di notifica** in **Impostazioni › Generale › Su questo computer**. Su un desktop senza area di notifica (GNOME senza estensione, per esempio),
 chiudere la finestra blocca la cassaforte e chiude sempre Hirzla.
 
-!!! info "Prossima versione"
+!!! info "Dalla versione 2.6.0"
 
     Con la [ricerca rapida](raccourcis.md#depuis-une-autre-application), nascondere la finestra
     piccola conserva la password copiata fino alla sua scadenza, per poterla incollare. Chiudere

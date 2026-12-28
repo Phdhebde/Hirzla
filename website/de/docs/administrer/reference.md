@@ -6,7 +6,7 @@ description: Vollständige Referenz der Befehle und Optionen von hirzlad, hirzla
 # Referenz von `hirzlad` und `hirzla-audit-verify`
 
 Diese Seite listet alle Befehle und Optionen des Servers `hirzlad`, seines Verwaltungswerkzeugs
-`hirzlad admin` und des Prüfwerkzeugs `hirzla-audit-verify` in Version 2.4.0 auf.
+`hirzlad admin` und des Prüfwerkzeugs `hirzla-audit-verify` in Version 2.6.0 auf.
 
 Gemeinsame Regeln für `hirzlad`:
 
@@ -89,7 +89,7 @@ hirzlad serve --data DIR --listen IP:PORT --cert PEM --key PEM
 | `--admin-max-per-source N` | nein | 4 | 1 bis 65 536, höchstens `--admin-max-connections`. |
 | `--late-retention-days JOURS` | nein | 30 | 8 bis 365, in Ziffern (1 bis 3). |
 
-`--audit-file-max-mib N` (seit Version 2.4.0): Größe in MiB, ab der das Audit-Protokoll die Datei wechselt. 1 bis
+`--audit-file-max-mib N` (seit Version 2.5.0): Größe in MiB, ab der das Audit-Protokoll die Datei wechselt. 1 bis
 1 024, Standard 64 ([Audit-Protokoll](audit.md)).
 
 Die Grenzen werden vor jedem Lesen eines Schlüssels und jedem Öffnen eines Ports geprüft. Beim
@@ -191,7 +191,7 @@ la clé épinglée`, `événements non couverts par un point de contrôle à par
 | `records.log` | Versiegelte Datensätze. |
 | `records.log.tmp` | Laufendes Neuschreiben, beim Start gelöscht, falls noch vorhanden. |
 | `audit/server.log` | Audit-Protokoll, im Klartext. |
-| `audit/server-*.log` | Durch die Rotation geschlossene Audit-Protokolle, im Klartext (seit Version 2.4.0). |
+| `audit/server-*.log` | Durch die Rotation geschlossene Audit-Protokolle, im Klartext (seit Version 2.5.0). |
 | `hirzlad.lock` | Exklusive Sperre; während des Betriebs nicht löschen. |
 
 Version des Verzeichnisses: 5 bis Version 2.2.0; 6 seit 2.3.0, ab der Registrierung des

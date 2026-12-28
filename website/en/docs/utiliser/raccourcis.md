@@ -5,7 +5,13 @@ description: "All Hirzla password manager keyboard shortcuts: Ctrl+K palette, se
 
 # Keyboard shortcuts
 
-Hirzla can be driven from the keyboard. This page lists the shortcuts of the 2.4.0 desktop
+!!! info "Since version 2.6.0"
+
+    The desktop application has a new layout: a sidebar shows the lockers, their folders, the trash
+    and the settings, and the details have a single main button. The screenshots and some of the
+    labels and shortcuts on this page still show the previous one.
+
+Hirzla can be driven from the keyboard. This page lists the shortcuts of the 2.3.0 desktop
 application and the one for the browser extension. On macOS, ++cmd++ replaces ++ctrl++.
 
 ## Vault unlocked { #coffre-ouvert }
@@ -67,7 +73,7 @@ Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
 
 ## From another application { #depuis-une-autre-application }
 
-!!! info "Next version"
+!!! info "Since version 2.6.0"
 
     **Quick search** opens a small search window from any application, with ++alt+shift+space++
     (++option+shift+space++ on macOS). ++enter++ copies the password, the window goes away and you
@@ -89,7 +95,7 @@ Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.
 
 ## What has no shortcut { #ce-qui-na-pas-de-raccourci }
 
-In version 2.3.0, no system-wide shortcut opens Hirzla or types a secret from another application: use the
+Apart from quick search, no system-wide shortcut opens Hirzla or types a secret from another application: use the
 system tray icon, or **Type into an application…** on the
 details (see [Auto-type](saisie-automatique.md)). Hirzla adds no context menu, except in input
 fields.

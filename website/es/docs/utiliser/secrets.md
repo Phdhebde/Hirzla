@@ -5,10 +5,16 @@ description: "Cree, copie, revele y encuentre sus contraseñas en Hirzla: tipos 
 
 # Gestionar sus secretos
 
+!!! info "Desde la versión 2.6.0"
+
+    La aplicación de escritorio tiene una nueva presentación: una barra lateral muestra los
+    casilleros, sus carpetas, la papelera y los ajustes, y la ficha tiene un único botón principal.
+    Las capturas y parte de los textos y atajos de esta página muestran todavía la anterior.
+
 Un secreto es una entrada de la bóveda: contraseña, nota, código TOTP, conexión, clave SSH, llave
 de acceso. Permanece **sellado** (cifrado) mientras usted no lo revele ni lo copie, y cada
 modificación conserva la versión anterior. Esta página describe la aplicación de escritorio en la
-versión 2.4.0.
+versión 2.3.0.
 
 ![Lista de secretos a la izquierda y ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Lista de secretos a la izquierda y ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -248,7 +254,7 @@ informe de importación los contabiliza. Una exportación de casillero también 
 
 !!! warning "Limitación"
     La aplicación y la línea de comandos no tienen ninguna interfaz para los archivos adjuntos: en
-    la versión 2.4.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
+    la versión 2.6.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
     «Archivo» muestra «Este tipo de secreto se mostrará en una próxima versión de la aplicación.»
 
 ## En la línea de comandos { #en-ligne-de-commande }

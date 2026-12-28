@@ -9,7 +9,7 @@ Los tipos de cuenta y la política de la organización permiten a los propietari
 organización imponer reglas a las bóvedas vinculadas a su servidor: plazo máximo de bloqueo,
 métodos de desbloqueo permitidos, exportación prohibida, vencimiento de un proveedor externo,
 origen de actualización. Estas funciones (ADR 0086, lote A, en francés) existen desde la versión
-2.3.0 por línea de comandos, y desde la versión 2.4.0 en la aplicación.
+2.3.0 por línea de comandos, y desde la versión 2.5.0 en la aplicación.
 
 La aplicación de escritorio tiene una pantalla **Organización**, en la página Servidor. Muestra el
 tipo de la cuenta, su vencimiento, las reglas aplicadas y la huella del casillero de política, con

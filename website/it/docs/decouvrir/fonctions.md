@@ -7,18 +7,18 @@ description: Tutte le funzioni del gestore di password Hirzla, con la versione d
 
 Questa pagina indica, per ogni funzione di Hirzla, se è disponibile e da quale versione, se
 arriva nella prossima versione o se non esiste ancora. È redatta a partire dal codice e dai
-file pubblicati della versione **2.4.0** (23 dicembre 2026).
+file pubblicati della versione **2.6.0** (28 dicembre 2026).
 
 ## Come leggere gli stati { #comment-lire-les-statuts }
 
 | Stato | Significato |
 | --- | --- |
 | **Disponibile (vX.Y)** | Presente nei file pubblicati dalla versione X.Y |
-| **Prossima versione** | Sviluppata sul ramo di sviluppo (`dev`), assente dalla 2.4.0 |
+| **Prossima versione** | Sviluppata sul ramo di sviluppo (`dev`), assente dalla 2.6.0 |
 | **Non ancora disponibile** | Specificata (ADR o specifica), non ancora sviluppata o non ancora integrata |
 | **In sviluppo** | Sviluppata, ma esclusa dai file pubblicati (app Android e iOS) |
 
-Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0 e 2.4.0. La 2.0.0 non è
+Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 e 2.6.0. La 2.0.0 non è
 mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arrivate con la
 **2.1.0**, e la tabella lo indica con «v2.1 (note 2.0)».
 
@@ -35,12 +35,16 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Indirizzi web ed etichette modificabili dopo la creazione | Disponibile (v1.2) | |
 | Scheda «Passkey» | Disponibile (v1.2) | Creata solo dall'estensione |
 | File allegati: visualizzazione, aggiunta, download | Non ancora disponibile | Importati da KeePass o da un'esportazione di armadietto, poi soltanto conteggiati; nessuna interfaccia né comando |
-| Impronta del contenuto dei file allegati | Disponibile (v2.4) | La cassaforte passa al formato 6 con il primo file allegato importato, senza ritorno |
+| Impronta del contenuto dei file allegati | Disponibile (v2.5) | La cassaforte passa al formato 6 con il primo file allegato importato, senza ritorno |
 | Preferiti, cestino, cronologia delle versioni e ripristino | Disponibile (v1.0) | |
 | Ricerca, palette ++ctrl+k++ | Disponibile (v1.0) | Palette raggruppata nella v2.1 |
 | Scorciatoie ++ctrl+n++, ++ctrl+l++, ++ctrl+g++, ++ctrl+f++ | Disponibile (v1.0) | ++cmd++ su macOS |
 | Doppio clic su un segreto: apre il suo sito | Disponibile (v2.3) | Primo indirizzo `http` o `https`, nel browser del sistema |
-| Siti cliccabili nella scheda di un segreto | Disponibile (v2.4) | Apre il primo indirizzo `http` o `https` del segreto su quel sito |
+| Siti cliccabili nella scheda di un segreto | Disponibile (v2.5) | Apre il primo indirizzo `http` o `https` del segreto su quel sito |
+| Più nomi utente per uno stesso segreto | Disponibile (v2.6) | La cassaforte passa al formato 7 alla prima aggiunta, senza ritorno |
+| Profili: nome, e-mail, telefono e indirizzo di una persona | Disponibile (v2.6) | La cassaforte passa al formato 7 con il primo profilo, senza ritorno |
+| Spostare un segreto in un altro armadietto | Disponibile (v2.6) | La finestra indica chi potrà leggere il segreto prima della conferma |
+| Ricerca rapida da un'altra applicazione | Disponibile (v2.6) | Disattivata per impostazione predefinita; non disponibile su Wayland |
 | Cartelle negli armadietti | Disponibile (v1.1) | Corretto nella v1.1.2 («Erreur inattendue» (*Errore imprevisto*) al clic) |
 | Armadietto personale | Disponibile (v1.0) | L'applicazione non crea né rinomina armadietti non condivisi |
 | Generatore: cinque modalità (caratteri, passphrase, pronunciabile, codice PIN, modello) e cinque profili | Disponibile (v1.0) | Generatore rapido sotto il campo della password nella v2.1 |
@@ -69,7 +73,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Area di notifica | Disponibile (v1.0) | Stato di ciascuna cassaforte e «Blocca tutto» nella v2.1 |
 | Finestra di sblocco in formato ridotto | Non ancora disponibile | Specificata (ADR 0071 § 3) |
 | Digitazione automatica in un'applicazione | Disponibile (v1.0) | Solo Windows e Linux X11 |
-| Digitazione automatica su macOS | Prossima versione | Con il consenso dell'utente, chiesto da macOS |
+| Digitazione automatica su macOS | Disponibile (v2.6) | Con il consenso dell'utente, chiesto da macOS |
 | Digitazione automatica di un codice TOTP | Non ancora disponibile | Specificata (ADR 0072 § 3) |
 | Nucleo isolato e rafforzato (tracciamento e dump di memoria vietati) | Disponibile (v1.0) | Memoria bloccata solo su Linux, se il limite `memlock` lo consente |
 
@@ -81,7 +85,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Salvare le credenziali digitate in una pagina | Disponibile (v1.0) | Mai sostituzione di credenziali esistenti |
 | Generatore dell'estensione | Disponibile (v1.0) | Solo lunghezza e simboli |
 | Passkey | Disponibile (v1.2) | Disattivate per impostazione predefinita; ES256 o Ed25519 |
-| Segnale «Usa Hirzla» nelle pagine di accesso | Prossima versione | Disattivato per impostazione predefinita; un clic apre la finestra dell'estensione, senza compilare nulla |
+| Segnale «Usa Hirzla» nelle pagine di accesso | Disponibile (v2.6) | Disattivato per impostazione predefinita; un clic apre la finestra dell'estensione, senza compilare nulla |
 | Credenziali e passkey di ogni cassaforte sbloccata | Disponibile (v2.1, note 2.0) | |
 | Credenziali degli armadietti condivisi proposte per la compilazione | Disponibile (v2.2) | |
 | Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Disponibile (v2.3) | |
@@ -103,8 +107,8 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Aggiungere un dispositivo al proprio account (registrazione del dispositivo) | Disponibile (v2.1, note 2.0) | Su una postazione, il dispositivo che si collega passa da `hirzla coffres enroler` |
 | «I Suoi dispositivi», revoca, elenco dei segreti da cambiare | Disponibile (v2.1) | |
 | Cancellazione degli armadietti condivisi di un dispositivo revocato | Disponibile (v2.1) | Misura cooperativa: un dispositivo rimasto offline non la applica |
-| Tipi di account e criterio dell'organizzazione | Disponibile (v2.3) | Riga di comando (`hirzla organisation`); schermate nell'applicazione dalla v2.4 |
-| Schermata «Organizzazione» nell'applicazione | Disponibile (v2.4) | Pagina Server; la creazione dell'armadietto del criterio resta da riga di comando |
+| Tipi di account e criterio dell'organizzazione | Disponibile (v2.3) | Riga di comando (`hirzla organisation`); schermate nell'applicazione dalla v2.5 |
+| Schermata «Organizzazione» nell'applicazione | Disponibile (v2.5) | Pagina Server; la creazione dell'armadietto del criterio resta da riga di comando |
 | Gruppi e diritti per segreto | Non ancora disponibile | Specificati (ADR 0020), senza interfaccia né comando |
 | Registro dell'armadietto visibile al Revisore | Non ancora disponibile | Nessuna schermata |
 | Approvazione di un dispositivo prima della dissigillatura | Non ancora disponibile | ADR 0084 accettato, non ancora implementato |
@@ -123,8 +127,8 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Limiti di connessione, conservazione configurabile delle operazioni tardive | Disponibile (v1.0) | |
 | Quote di risorse, blocco `hirzlad.lock` | Disponibile (v2.2) | |
 | Link di invito versione 2, armadietto del criterio | Disponibile (v2.3) | Una postazione 2.2.0 rifiuta un link v2; la directory dei dati passa alla versione 6, senza ritorno |
-| TLS `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) | Disponibile (v2.4) | `X25519MLKEM768` ancora accettato per le versioni 2.3.0 e precedenti |
-| Rotazione del registro di audit, errori di autenticazione raggruppati | Disponibile (v2.4) | I file chiusi non vengono mai eliminati; aggiorni `hirzla-audit-verify` insieme al server |
+| TLS `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) | Disponibile (v2.5) | `X25519MLKEM768` ancora accettato per le versioni 2.3.0 e precedenti |
+| Rotazione del registro di audit, errori di autenticazione raggruppati | Disponibile (v2.5) | I file chiusi non vengono mai eliminati; aggiorni `hirzla-audit-verify` insieme al server |
 | Trasporto syslog TLS verso un SIEM | Non ancora disponibile | Specificato (ADR 0022); esiste solo il formato |
 | Replica su tre nodi | Non ancora disponibile | Specificata (ADR 0029); un solo nodo |
 | Sigillo tramite HSM o TPM | Non ancora disponibile | Solo interfaccia (ADR 0028) |
@@ -156,7 +160,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 ## Limiti noti { #limites-connues }
 
 !!! warning "Limitazione"
-    Questi limiti valgono per la 2.4.0. Riprendono le note di rilascio e ciò che mostra il
+    Questi limiti valgono per la 2.6.0. Riprendono le note di rilascio e ciò che mostra il
     codice.
 
 - **Firma dei programmi di installazione**: né Authenticode su Windows, né firma Apple su

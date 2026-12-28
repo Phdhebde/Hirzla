@@ -51,7 +51,7 @@ No login for this address: “No login saved for this exact site.” List too lo
 
 The **signal in pages** shows a “Use Hirzla” label beside the sign-in field you are in. Clicking it
 opens the extension window, where you choose the account. The signal is **off by default**; it
-comes with the next version.
+is available since version 2.6.0.
 
 1. The first time it opens, the window offers “Show Hirzla on sign-in pages”. Click **Turn on**.
    Later, use **Signal in pages** (++alt+s++).

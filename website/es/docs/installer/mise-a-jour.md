@@ -50,7 +50,16 @@ ejecución. Cierre su sesión o reinicie el equipo.
     Los instaladores (MSI, `.pkg`, deb, rpm) no impiden instalar una versión más antigua. El
     núcleo solo comprueba que los ejecutables son los de su propia versión.
 
-!!! danger "2.4.0: actualice todos los equipos de un casillero compartido"
+!!! danger "2.6.0: actualice todos sus dispositivos"
+    El formato de la bóveda pasa a la **versión 7** al añadir el primer usuario adicional a un
+    secreto o al crear el primer perfil. Este cambio **no tiene vuelta atrás**: una versión 2.5.0 o
+    anterior ya no abre esa bóveda. En un casillero sincronizado, deja de recibir los cambios de
+    esos secretos, contraseña incluida. Sin ninguno de los dos, nada cambia.
+
+    Haga una copia de seguridad y actualice los equipos, el teléfono y la extensión antes de
+    utilizarlos.
+
+!!! danger "2.5.0: actualice todos los equipos de un casillero compartido"
     El formato de la bóveda pasa a la **versión 6** con el primer archivo adjunto importado, y a la
     versión 5 con la primera aplicación guardada para un secreto (aplicación Android, fuera de los
     archivos publicados). Este cambio **no tiene vuelta atrás**: una versión 2.3.0 o anterior ya no

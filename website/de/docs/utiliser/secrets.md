@@ -5,10 +5,17 @@ description: "Passwörter in Hirzla erstellen, kopieren, anzeigen und wiederfind
 
 # Geheimnisse verwalten
 
+!!! info "Seit Version 2.6.0"
+
+    Die Desktop-Anwendung hat eine neue Oberfläche: Eine Seitenleiste zeigt die Schließfächer, ihre
+    Ordner, den Papierkorb und die Einstellungen, und die Detailansicht hat eine einzige
+    Hauptschaltfläche. Die Bildschirmfotos und ein Teil der Beschriftungen und Tastenkombinationen
+    auf dieser Seite zeigen noch die vorherige.
+
 Ein Geheimnis ist ein Eintrag im Tresor: Passwort, Notiz, TOTP-Code, Verbindung, SSH-Schlüssel,
 Passkey. Es bleibt **versiegelt** (verschlüsselt), solange Sie es nicht anzeigen oder kopieren,
 und jede Änderung bewahrt die vorherige Version auf. Diese Seite beschreibt die
-Desktop-Anwendung in Version 2.4.0.
+Desktop-Anwendung in Version 2.3.0.
 
 ![Liste der Geheimnisse links und Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
 ![Liste der Geheimnisse links und Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
@@ -256,7 +263,7 @@ werden versiegelt im Tresor aufbewahrt, zusammen mit dem Geheimnis, zu dem sie g
 Importbericht zählt sie. Ein Schließfach-Export nimmt sie ebenfalls mit.
 
 !!! warning "Einschränkung"
-    Anwendung und Befehlszeile bieten keine Oberfläche für Dateianhänge: In Version 2.4.0 lassen
+    Anwendung und Befehlszeile bieten keine Oberfläche für Dateianhänge: In Version 2.6.0 lassen
     sie sich weder hinzufügen noch anzeigen noch auf der Festplatte speichern. Ein Geheimnis vom
     Typ „Datei“ zeigt „Diese Art von Geheimnis wird in einer künftigen Version der Anwendung angezeigt.“
 
