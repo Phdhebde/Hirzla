@@ -4,6 +4,7 @@
 //! core to the clipboard without passing through it. The key the user pastes goes to the core,
 //! is checked there and never comes back.
 
+mod export;
 pub mod qr;
 
 use hirzla_core::proto::ErrorCode;

@@ -2145,6 +2145,7 @@ dependencies = [
 name = "hirzla-mobile"
 version = "2.5.0"
 dependencies = [
+ "data-encoding",
  "hirzla-core",
  "hirzla-crypto",
  "hirzla-i18n",
