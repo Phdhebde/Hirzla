@@ -8,7 +8,18 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
-## [Non publié]
+## [2.6.0] — 2026-12-28
+
+### À lire avant de mettre à jour
+
+- **Mettez à jour tous vos appareils** (postes, téléphone, extension) avant d'ajouter un deuxième
+  identifiant à un secret ou de créer un profil. L'un ou l'autre fait passer le coffre au format v7,
+  **sans retour** : une version 2.5.0 ou antérieure n'ouvre plus ce fichier. Dans un casier
+  synchronisé, elle ne reçoit plus les changements de ces secrets, mot de passe compris. Tant que
+  vous ne vous en servez pas, rien ne change. Faites une sauvegarde avant la mise à jour.
+- **Extension** : elle demande la permission `storage`, pour garder trois réglages (oui ou non).
+- La recherche rapide, le remplissage qui en part et le signal dans les pages sont désactivés
+  tant que vous ne les avez pas acceptés.
 
 ### Application de bureau
 
@@ -82,9 +93,8 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - **Profils** (HIR-112, ADR 0108), un nouveau type de secret : `hirzla profil ajouter`, `voir` et
   `modifier`, et `hirzla get NOM --champ mail`.
 - **Mettez à jour tous vos appareils avant de vous en servir.** Le coffre passe au format v7 au
-  premier identifiant ajouté ou au premier profil : une version plus ancienne de Hirzla n'ouvre plus ce fichier. Dans un
-  casier synchronisé, un appareil qui n'est pas à jour ne reçoit plus les changements de ce secret,
-  mot de passe compris.
+  premier identifiant ajouté ou au premier profil : une version plus ancienne n'ouvre plus ce
+  fichier, et ne reçoit plus les changements de ce secret dans un casier synchronisé.
 
 ### Extension de navigateur
 
