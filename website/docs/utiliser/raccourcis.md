@@ -126,8 +126,12 @@ raccourcis ». Ces choix sont gardés sur ce poste.
 | Raccourci | Effet |
 | --- | --- |
 | ++alt+shift+h++ | « Ouvrir Hirzla sur cette page » : ouvre la fenêtre de l'extension |
+| ++alt+shift+f++ | « Remplir l'identifiant de cette page » : remplit si un seul identifiant est enregistré pour ce site, sinon ouvre la fenêtre pour choisir |
+| ++alt+shift+g++ | « Générer un mot de passe » : ouvre la fenêtre sur le générateur |
 
-Le navigateur permet de changer ce raccourci : sous Firefox, dans `about:addons`, menu de la roue
+Les deux derniers sont disponibles après la version 2.6.0.
+
+Le navigateur permet de changer ces raccourcis : sous Firefox, dans `about:addons`, menu de la roue
 dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
 
 ## Depuis une autre application

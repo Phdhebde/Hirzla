@@ -1,5 +1,6 @@
 // The popup: browser UI opened by the user (toolbar button or Alt+Shift+H) on the active tab.
-// Opening it grants `activeTab` for that tab; every action below needs a further click.
+// Opening it grants `activeTab` for that tab; every action below needs a further click, but
+// for the shortcuts that name one (ADR 0110): "fill" and "generate".
 // Texts are set with textContent only: nothing from a page, the host or the vault is ever
 // parsed as HTML.
 
@@ -20,7 +21,7 @@ import {
 import { bindDestination } from './lib/destination.js';
 import { choices, entryRow, matches, moveWithArrows, unfoldWithArrows } from './lib/rows.js';
 import { fillWith, formatList, localizePage, plural, t } from './lib/i18n.js';
-import { loginsOf, messageFor, proposedLogin } from './lib/decide.js';
+import { loginsOf, messageFor, onlyEntry, proposedLogin } from './lib/decide.js';
 import { createGuard } from './lib/guard.js';
 import { disable, enable, markOffered, modeOn, permissionGranted, readState, reconcile, requestMode, signalSupported } from './lib/modes.js';
 
@@ -48,7 +49,10 @@ const guard = createGuard({ onChange: showHold });
 const opening = Promise.race([
   api.runtime.sendMessage({ popup: 'opened' }).catch(() => null),
   new Promise((resolve) => setTimeout(() => resolve(null), 1000)),
-]).then((reply) => guard.opened(reply));
+]).then((reply) => {
+  guard.opened(reply);
+  return reply;
+});
 /** The logins of the page, as last listed. */
 let entries = [];
 /** What the user name field of the page asks for: `email`, `tel` or null (ADR 0107 § 4). */
@@ -479,6 +483,21 @@ function onKey(ev) {
   if (ev.key.length === 1 && ev.key !== ' ' && !ev.ctrlKey && !ev.metaKey && !$('search-field').hidden) $('search').focus();
 }
 
+/**
+ * Runs the shortcut that opened this popup, if one did, for the tab it was pressed on. Never
+ * in a popup a page may have opened (ADR 0104 § 5).
+ */
+async function runShortcut() {
+  const shortcut = (await opening)?.shortcut;
+  if (!shortcut || guard.guarded || shortcut.tabId !== tab?.id) return;
+  if (shortcut.command === 'generate' && reachable) await openGenerator(false);
+  if (shortcut.command === 'fill') {
+    // Several logins, or some not shown: the first one has the focus, the user chooses.
+    const entry = onlyEntry(entries, !$('truncated').hidden || !$('locked-vaults').hidden);
+    if (entry) await fill(entry, proposedLogin(entry, fieldKind));
+  }
+}
+
 async function main() {
   localizePage(document);
   showHold();
@@ -589,7 +608,8 @@ async function main() {
   await refresh({ first: true });
   // Drawn: the delay of a popup opened by the signal starts now.
   requestAnimationFrame(() => guard.shown());
-  if (!$('propose-row').hidden) await offerSignal();
+  await runShortcut();
+  if (view() === 'home' && !$('propose-row').hidden) await offerSignal();
 }
 
 main().catch(() => say('inject'));

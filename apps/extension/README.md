@@ -4,8 +4,8 @@ Extension Firefox et Chromium (Chrome, Edge, Brave…), Manifest V3, reliée au 
 messagerie native. Elle remplit un identifiant **seulement** sur le domaine exact enregistré
 avec lui, **seulement** dans le document principal de la page, **seulement** quand vous le
 demandez. Elle ne stocke aucun secret et aucune clé. Décisions : ADR 0026 (architecture et
-vérification de l'origine), ADR 0027 (encodage JSON de l'hôte), ADR 0079 (clés d'accès) et
-ADR 0104 (signal dans les pages).
+vérification de l'origine), ADR 0027 (encodage JSON de l'hôte), ADR 0079 (clés d'accès),
+ADR 0104 (signal dans les pages) et ADR 0110 (raccourcis clavier).
 
 ```text
 page web ─(rien, tant que les deux modes facultatifs sont désactivés)─ extension
@@ -42,6 +42,17 @@ extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 
    près des champs de connexion (voir plus bas).
 8. **Verrouiller** (`Alt+L`) verrouille le coffre pour tous les clients.
 
+Trois raccourcis marchent depuis la page, sans ouvrir la fenêtre d'abord (ADR 0110) :
+
+| Raccourci | Effet |
+| --- | --- |
+| `Alt+Maj+H` | Ouvre la fenêtre |
+| `Alt+Maj+F` | Remplit la page si un seul identifiant est enregistré pour ce site ; sinon ouvre la fenêtre pour choisir |
+| `Alt+Maj+G` | Ouvre la fenêtre sur le générateur |
+
+Ils se changent dans `chrome://extensions/shortcuts` (Chrome, Edge, Brave) ou `about:addons`, roue
+dentée (Firefox). Les deux derniers demandent Chrome 127 ou plus récent.
+
 ## Règles de remplissage
 
 Un remplissage n'a lieu que si **toutes** ces conditions tiennent ; sinon il est refusé et la
@@ -49,7 +60,7 @@ fenêtre dit pourquoi.
 
 | Règle | Où elle est vérifiée |
 | --- | --- |
-| Geste de l'utilisateur : un clic dans la fenêtre de l'extension, interface du navigateur qu'aucune page ne peut dessiner ni cliquer | Extension (le signal, s'il est activé, ouvre seulement cette fenêtre : voir plus bas) |
+| Geste de l'utilisateur : un clic dans la fenêtre de l'extension, interface du navigateur qu'aucune page ne peut dessiner ni cliquer, ou le raccourci « remplir », que seul le navigateur reçoit | Extension (le signal, s'il est activé, ouvre seulement cette fenêtre : voir plus bas) |
 | La page est servie en `https` | Extension, hôte, noyau |
 | L'hôte de la page est **exactement** un hôte enregistré avec le secret (ni sous-domaine, ni domaine parent, ni « www. », ni ressemblance ; forme ASCII IDNA) | Noyau (`Match`, `Fill`, `docs/api-locale.md` § 6.1) |
 | L'origine est celle de l'onglet, lue dans le navigateur (`tabs`), jamais dans la page ; elle est relue juste avant chaque injection | Extension |
@@ -100,14 +111,15 @@ Volontairement absents :
 - **`webRequest`**, **`webNavigation`**, **`cookies`**, **`history`**, **`notifications`**,
   **`contextMenus`**, **`alarms`**, **`identity`** : sans usage.
 - **État en arrière-plan** : le script d'arrière-plan (`background.js`) ne sert que les clés
-  d'accès et le signal ; les deux désactivés, aucune page ne peut l'atteindre. Il ne garde
-  rien au-delà d'une demande en cours et de l'heure du dernier clic sur le signal.
+  d'accès, le signal et les raccourcis ; les deux modes désactivés, aucune page ne peut
+  l'atteindre. Il ne garde rien au-delà d'une demande en cours, de l'heure du dernier clic sur le
+  signal et du dernier raccourci pressé (3 s au plus).
 - **`externally_connectable`**, **`web_accessible_resources`** : aucun site ni autre
   extension ne peut lui envoyer de message ni charger ses fichiers (pas de détection de
   l'extension par une page).
 
-`commands` (raccourci `Alt+Maj+H`, modifiable dans le navigateur) n'est pas une permission :
-il ouvre la même fenêtre que l'icône et donne le même `activeTab`.
+`commands` (`Alt+Maj+H`, `Alt+Maj+F`, `Alt+Maj+G`, modifiables dans le navigateur) n'est pas une
+permission : ces raccourcis ouvrent la même fenêtre que l'icône et donnent le même `activeTab`.
 
 **Politique de sécurité du contenu** des pages de l'extension :
 `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
@@ -309,7 +321,9 @@ fonctions que la fenêtre (`src/lib/actions.js`).
 
 Le signal a ses propres cas : quels champs, champs cachés, `http`, cadres, clic fabriqué par la
 page, double clic et Entrée maintenu, même étiquette avec et sans compte et coffre verrouillé.
-Ils ouvrent la vraie fenêtre de Chromium. Firefox n'est couvert par aucun test automatique.
+Ils ouvrent la vraie fenêtre de Chromium. Les raccourcis aussi : un seul compte, plusieurs comptes,
+générateur, demande déjà servie ou d'un autre onglet. L'appui sur la touche est simulé dans le script
+d'arrière-plan, il reste à essayer à la main. Firefox n'est couvert par aucun test automatique.
 
 ## Limites connues
 

@@ -126,8 +126,12 @@ nell'elenco, premere ++ctrl+k++, poi scegliere **Assegna una scorciatoia…**. C
 | Scorciatoia | Effetto |
 | --- | --- |
 | ++alt+shift+h++ | «Apri Hirzla su questa pagina»: apre la finestra dell'estensione |
+| ++alt+shift+f++ | «Compila la credenziale di questa pagina»: la compila se ne è salvata una sola per questo sito, altrimenti apre la finestra per scegliere |
+| ++alt+shift+g++ | «Genera una password»: apre la finestra sul generatore |
 
-Il browser permette di cambiare questa scorciatoia: in Firefox, in `about:addons`, menu
+Le ultime due sono disponibili dopo la versione 2.6.0.
+
+Il browser permette di cambiare queste scorciatoie: in Firefox, in `about:addons`, menu
 dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.
 
 ## Da un'altra applicazione { #depuis-une-autre-application }

@@ -95,6 +95,18 @@ export function proposedLogin(entry, kind) {
 }
 
 /**
+ * What the "fill" shortcut fills without asking (ADR 0110): the entry of the site when it is
+ * the only one and has one login at most. Otherwise null: the user chooses.
+ * @template {{username: string | null, logins?: {value: string, label: string | null}[]}} E
+ * @param {E[]} entries
+ * @param {boolean} more whether there is more than what is listed: logins cut, vaults locked
+ * @returns {E | null}
+ */
+export function onlyEntry(entries, more) {
+  return !more && entries.length === 1 && loginsOf(entries[0]).length <= 1 ? entries[0] : null;
+}
+
+/**
  * Keeps only well-formed entries from the host's answer to `match`. With several vaults each
  * entry also carries the identifier and the alias of its vault; `logins` are its other logins.
  * @param {unknown} entries

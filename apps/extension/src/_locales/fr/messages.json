@@ -11,6 +11,14 @@
     "message": "Ouvrir Hirzla sur cette page",
     "description": "Keyboard shortcut that opens the popup on the current page."
   },
+  "command_fill": {
+    "message": "Remplir l’identifiant de cette page",
+    "description": "Keyboard shortcut that fills the only login of the current page, or opens the popup to choose."
+  },
+  "command_generate": {
+    "message": "Générer un mot de passe",
+    "description": "Keyboard shortcut that opens the popup on the password generator."
+  },
   "lock_vault": {
     "message": "Verrouiller le coffre",
     "description": "Button (icon) that locks the vault, label and tooltip."

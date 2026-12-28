@@ -39,6 +39,18 @@
         "default": "Alt+Shift+H"
       },
       "description": "__MSG_command_open__"
+    },
+    "fill": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "__MSG_command_fill__"
+    },
+    "generate": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "__MSG_command_generate__"
     }
   },
   "content_security_policy": {

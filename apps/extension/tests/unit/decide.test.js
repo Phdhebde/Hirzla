@@ -7,6 +7,7 @@ import {
   checkInjection,
   folderPaths,
   messageFor,
+  onlyEntry,
   proposedLogin,
   sanitizeEntries,
   sanitizeTargets,
@@ -232,4 +233,15 @@ test('a login typed that a secret already holds is not saved twice', () => {
   for (const u of ['max', PHONE.value, MAIL.value]) assert.equal(alreadySaved(entries, u), true);
   assert.equal(alreadySaved(entries, 'MAX'), false);
   assert.equal(alreadySaved(entries, null), false);
+});
+
+test('the fill shortcut fills alone only when there is nothing to choose', () => {
+  const one = { username: 'max' };
+  assert.equal(onlyEntry([one], false), one);
+  const none = { username: null };
+  assert.equal(onlyEntry([none], false), none, 'a password without a login');
+  assert.equal(onlyEntry([], false), null);
+  assert.equal(onlyEntry([one, { username: 'paul' }], false), null);
+  assert.equal(onlyEntry([{ username: 'max', logins: [{ value: 'm@x.test', label: null }] }], false), null);
+  assert.equal(onlyEntry([one], true), null, 'more logins than those listed');
 });
