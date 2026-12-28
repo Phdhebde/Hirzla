@@ -16,6 +16,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   identifiant est enregistré pour ce site, sinon ouvre la fenêtre pour choisir ; `Alt+Maj+G` ouvre le
   générateur. `Alt+Maj+H` ouvre toujours la fenêtre.
 
+### Corrections
+
+- **Clés d'accès des casiers partagés** (HIR-119) : une clé d'accès rangée ou déplacée dans un casier
+  partagé est proposée sur son site. Elle ne l'était jamais, et le navigateur ouvrait sa propre
+  fenêtre sans explication.
+
 ## [2.6.0] — 2026-12-28
 
 ### À lire avant de mettre à jour

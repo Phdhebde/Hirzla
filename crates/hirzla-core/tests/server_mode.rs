@@ -16,6 +16,9 @@ use hirzla_core::connections::proto::{
 };
 use hirzla_core::events::Log;
 use hirzla_core::folders::proto::{FolderReply, FolderRequest, LockerTree};
+use hirzla_core::passkey::proto::{
+    Candidate, CreateArgs, PasskeyCode, PasskeyReply, PasskeyRequest, UserVerification,
+};
 use hirzla_core::proto::{ApiValue, ErrorCode, KdfParams, Reply, Request, Selector};
 use hirzla_core::server_mode::proto::{
     AlertKind, QuarantinedOp, QuorumAction, QuorumState, ReceivedRequest, Refusal, Role,
@@ -806,6 +809,129 @@ fn a_shared_secret_is_matched_and_filled_on_its_exact_host() {
             filled_password(m, (locker, secret), "https://www.instagram.com"),
             Err(ErrorCode::NotFound)
         );
+    }
+}
+
+const PASSKEY_ORIGIN: &str = "https://login.forge.example";
+const PASSKEY_RP: &str = "forge.example";
+
+fn passkey_args(locker: Option<Id16>, exclude: Vec<Vec<u8>>) -> PasskeyRequest {
+    PasskeyRequest::Create(Box::new(CreateArgs {
+        origin: PASSKEY_ORIGIN.to_owned(),
+        rp_id: PASSKEY_RP.to_owned(),
+        challenge: vec![0x11; 32],
+        user_id: vec![0xa5; 16],
+        user_name: z("alice@forge.example"),
+        display_name: None,
+        algorithms: vec![-7],
+        exclude,
+        uv: UserVerification::Preferred,
+        rp_name: Some(z("Forge")),
+        locker,
+        folder: None,
+    }))
+}
+
+fn passkey_candidates(m: &mut Member, rp_id: &str, allow: Vec<Vec<u8>>) -> Vec<Candidate> {
+    match m
+        .core
+        .handle_passkey(PasskeyRequest::Candidates {
+            origin: format!("https://login.{rp_id}"),
+            rp_id: rp_id.to_owned(),
+            allow,
+        })
+        .unwrap()
+    {
+        PasskeyReply::Candidates(list) => list,
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+fn passkey_assert(m: &mut Member, (locker, id): (Id16, Id16)) -> Result<Vec<u8>, PasskeyCode> {
+    match m.core.handle_passkey(PasskeyRequest::Assert {
+        origin: PASSKEY_ORIGIN.to_owned(),
+        rp_id: PASSKEY_RP.to_owned(),
+        challenge: vec![0x22; 32],
+        locker,
+        id,
+        uv: UserVerification::Preferred,
+    })? {
+        PasskeyReply::Assertion(a) => Ok(a.credential_id),
+        other => panic!("unexpected {other:?}"),
+    }
+}
+
+/// A passkey of a shared locker is offered, signs and is excluded like a personal one, for
+/// every member who reads the locker; moved there from the personal locker, it stays usable.
+#[test]
+fn a_shared_passkey_is_offered_signs_and_is_excluded() {
+    let tmp = tempdir();
+    let (_server, mut members, locker) = joined(tmp.path(), &["alice", "bob"]);
+    let bob_id = members[1].id;
+    let bob_fp = members[1].fingerprint.clone();
+    let alice = &mut members[0];
+
+    // Created in the personal locker, then moved to the shared one.
+    let PasskeyReply::Created(created) = alice
+        .core
+        .handle_passkey(passkey_args(None, Vec::new()))
+        .unwrap()
+    else {
+        panic!("created expected");
+    };
+    let cred = created.credential_id.clone();
+    let TransferReply::Transferred { results, .. } = alice
+        .core
+        .handle_transfer(TransferRequest::Transfer {
+            from: created.locker,
+            secrets: vec![created.id],
+            to: locker,
+            folder: None,
+            approved: Vec::new(),
+        })
+        .unwrap()
+    else {
+        panic!("transferred expected");
+    };
+    let Outcome::Moved { id } = results[0].1 else {
+        panic!("moved expected: {results:?}");
+    };
+
+    grant(alice, locker, bob_id, Role::Reader, Some(&bob_fp)).unwrap();
+    assert!(alice.sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+
+    for m in members.iter_mut() {
+        // Once only: the original is in the trash.
+        for allow in [Vec::new(), vec![cred.clone()]] {
+            let list = passkey_candidates(m, PASSKEY_RP, allow);
+            assert_eq!(list.len(), 1);
+            assert_eq!((list[0].locker, list[0].id), (locker, id));
+            assert_eq!(list[0].credential_id, cred);
+        }
+        assert!(passkey_candidates(m, PASSKEY_RP, vec![vec![7; 16]]).is_empty());
+        assert!(passkey_candidates(m, "autre.example", Vec::new()).is_empty());
+        assert_eq!(passkey_assert(m, (locker, id)).unwrap(), cred);
+        assert!(matches!(
+            m.core
+                .handle_passkey(passkey_args(None, vec![cred.clone()])),
+            Err(PasskeyCode::CredentialExcluded)
+        ));
+    }
+
+    // In the trash: neither offered nor used, here nor after synchronisation.
+    members[0]
+        .core
+        .handle(Request::Delete {
+            selector: Selector::Id { locker, id },
+            purge: false,
+        })
+        .unwrap();
+    assert!(members[0].sync().iter().all(|r| r.refused == 0));
+    members[1].sync();
+    for m in members.iter_mut() {
+        assert!(passkey_candidates(m, PASSKEY_RP, Vec::new()).is_empty());
+        assert!(passkey_assert(m, (locker, id)).is_err());
     }
 }
 
