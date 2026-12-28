@@ -130,6 +130,7 @@
   "transfer.invalid_input": "Verschieben nicht möglich: Das Geheimnis ist im Papierkorb, oder der Zielordner existiert nicht mehr.",
   "transfer.not_found": "Geheimnis oder Schließfach nicht gefunden. Vielleicht wurde es auf einem anderen Gerät gelöscht oder verschoben.",
   "transfer.policy_enforced": "Die Richtlinie Ihrer Organisation verbietet es, ein Geheimnis aus einem geteilten Schließfach herauszunehmen.",
+  "transfer.readers_changed": "Die Mitglieder des Zielschließfachs haben sich geändert: Es wurde nichts verschoben. Prüfen Sie, wer lesen kann, und bestätigen Sie erneut.",
   "transfer.unsupported": "Dieses Geheimnis hat eine angehängte Datei: Es kann weder in ein geteiltes Schließfach gelangen noch es verlassen.",
   "usage": "Aufruf: hirzla-core [--socket PUNKT] [--vault DATEI] [--vault-id HEX] [--provisional] [--log DATEI] [--allow-exe PROGRAMM]... [--allow-browser-exe PROGRAMM]... [--auto-lock SEKUNDEN] [--hornn-issuer HEX --hornn-key DATEI] [--client-signatures required|off] [--publisher-key DATEI] [--client-manifest DATEI]"
 }

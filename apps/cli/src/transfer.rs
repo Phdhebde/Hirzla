@@ -5,7 +5,9 @@
 use hirzla_core::client::Client;
 use hirzla_core::proto::{ErrorCode, ListEntry, LockerEntry};
 use hirzla_core::server_mode::proto::ServerCode;
-use hirzla_core::transfer::proto::{Outcome, Reader, Target, TransferReply, TransferRequest};
+use hirzla_core::transfer::proto::{
+    ApprovedReader, Outcome, Reader, Target, TransferReply, TransferRequest,
+};
 
 use crate::folders::{file_secret, pick_locker, Folders};
 use crate::{family, hex, listing, messages, resolve, say, server, term, Session};
@@ -59,6 +61,29 @@ fn preview(c: &mut Client, entry: &ListEntry, to: &LockerEntry) -> Result<Target
     Ok(target)
 }
 
+/// Tells who already could read the secret and who will, and asks for the latter. `false`: the
+/// user gave up.
+fn accept(target: &Target, to: &LockerEntry, yes: bool) -> Result<bool, String> {
+    if !target.loses.is_empty() {
+        server::note(&tr!("move.loses", names = names(&target.loses)));
+    }
+    if target.gains.is_empty() {
+        return Ok(true);
+    }
+    server::note(&tr!(
+        "move.gains",
+        locker = to.name.as_str(),
+        names = names(&target.gains)
+    ));
+    if yes {
+        return Ok(true);
+    }
+    if !term::interactive() {
+        return Err(tr!("move.confirm_with_yes"));
+    }
+    server::confirm(&tr!("prompt.move_secret"))
+}
+
 /// `mv NOM|--id ID [DOSSIER] --casier CASIER [--oui]`.
 pub fn run(
     session: &Session,
@@ -85,44 +110,36 @@ pub fn run(
         .iter()
         .find(|l| l.id == entry.locker)
         .map_or("", |l| l.name.as_str());
-    let target = preview(&mut c, &entry, &to)?;
-    let folders = Folders {
-        folders: &target.folders,
-    };
-    let folder = folder.map(|f| folders.resolve(f)).transpose()?.flatten();
-
-    if !target.loses.is_empty() {
-        server::note(&tr!("move.loses", names = names(&target.loses)));
-    }
-    if !target.gains.is_empty() {
-        server::note(&tr!(
-            "move.gains",
-            locker = to.name.as_str(),
-            names = names(&target.gains)
-        ));
-        if !yes {
-            if !term::interactive() {
-                return Err(tr!("move.confirm_with_yes"));
-            }
-            if !server::confirm(&tr!("prompt.move_secret"))? {
-                say(&tr!("move.abandoned"));
-                return Ok(());
-            }
+    // Asked again as long as the members change between the answer and the move.
+    let reply = loop {
+        let target = preview(&mut c, &entry, &to)?;
+        let folders = Folders {
+            folders: &target.folders,
+        };
+        let folder = folder.map(|f| folders.resolve(f)).transpose()?.flatten();
+        if !accept(&target, &to, yes)? {
+            say(&tr!("move.abandoned"));
+            return Ok(());
         }
-    }
-
-    let TransferReply::Transferred {
-        results,
-        links_left,
-    } = call_transfer(
-        &mut c,
-        &TransferRequest::Transfer {
+        let request = TransferRequest::Transfer {
             from: entry.locker,
             secrets: vec![entry.id],
             to: to.id,
             folder,
-        },
-    )?
+            approved: target.gains.iter().map(ApprovedReader::from).collect(),
+        };
+        match c.call_transfer(&request) {
+            // `--oui` accepted the members named above, not others.
+            Ok(Err(code @ ServerCode::ReadersChanged)) if !yes && term::interactive() => {
+                server::note(&messages::transfer(Some(code)));
+            }
+            other => break family(other, |code| messages::transfer(Some(code)))?,
+        }
+    };
+    let TransferReply::Transferred {
+        results,
+        links_left,
+    } = reply
     else {
         return Err(messages::protocol());
     };

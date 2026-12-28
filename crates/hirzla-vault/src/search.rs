@@ -1,6 +1,6 @@
-//! Search in the index: the one rule shared by every caller (`docs/api-locale.md` § 31).
+//! Search in the index: the one rule shared by every caller (`docs/api-locale.md` § 33).
 //!
-//! Works on index data only (title, user name, hosts, tags, names of the locker and of its
+//! Works on index data only (title, logins, hosts, tags, names of the locker and of its
 //! folders), in memory: nothing is unsealed, stored or logged. Filling (exact host, exact
 //! application) never goes through here.
 
@@ -133,6 +133,7 @@ fn candidates(shelves: Vec<Shelf>) -> (Vec<Candidate>, Vec<Vec<Zeroizing<String>
                 .username
                 .iter()
                 .map(|u| fold(u))
+                .chain(entry.logins.iter().map(|l| fold(&l.value)))
                 .chain(entry.hosts.iter().map(|h| fold(h)))
                 .chain(entry.tags.iter().map(|t| fold(t)))
                 .collect();
@@ -299,6 +300,30 @@ pub fn matching(shelves: Vec<Shelf>, query: &str) -> Vec<(Id16, IndexEntry)> {
         .filter(|c| exact(c, &places[c.place], &words).is_some())
         .map(|c| (c.locker, c.entry))
         .collect()
+}
+
+/// The login of a secret to show beside a search: one of `others` when it holds more words of
+/// `query` than the `main` one, which is then not what was found.
+#[must_use]
+pub fn login_found<'a>(
+    query: &str,
+    main: Option<&str>,
+    others: impl IntoIterator<Item = &'a str>,
+) -> Option<&'a str> {
+    let words = words_of(query);
+    let held = |login: &str| {
+        let login = fold(login);
+        words.iter().filter(|w| login.contains(w.as_str())).count()
+    };
+    let mut most = main.map_or(0, held);
+    let mut best = None;
+    for other in others {
+        let n = held(other);
+        if n > most {
+            (most, best) = (n, Some(other));
+        }
+    }
+    best
 }
 
 /// Sorted by `key`, then by title, then by identifier.

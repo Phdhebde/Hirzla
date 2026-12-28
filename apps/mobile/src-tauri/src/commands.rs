@@ -22,6 +22,7 @@ use crate::error::MobileError;
 use crate::i18n;
 use crate::link::CoreLink;
 use crate::native::{AutofillState, AutofillTarget, Native};
+use crate::totp::qr::Received;
 use crate::vaults::{self, VaultDto, Vaults};
 use hirzla_crypto::util::{from_hex, to_hex};
 pub use hirzla_mobile_vaults::dto::FieldName;
@@ -197,7 +198,7 @@ pub struct NewLogin {
     folder: Option<String>,
 }
 
-fn status_info(
+pub(crate) fn status_info(
     state: &AppState,
     native: &Native<tauri::Wry>,
 ) -> Result<hirzla_core::proto::StatusInfo, MobileError> {
@@ -310,7 +311,12 @@ pub async fn set_language(language: String) -> Result<(), MobileError> {
 
 /// Locks every vault whose core runs.
 #[tauri::command]
-pub async fn lock_all(state: State<'_>, native: NativeState<'_>) -> Result<(), MobileError> {
+pub async fn lock_all(
+    state: State<'_>,
+    native: NativeState<'_>,
+    received: tauri::State<'_, Received>,
+) -> Result<(), MobileError> {
+    received.forget();
     guard(&state.vaults).lock_all(&*native)
 }
 
@@ -426,7 +432,12 @@ pub async fn erase_vault(
 
 /// Locks the vault.
 #[tauri::command]
-pub async fn lock(state: State<'_>, native: NativeState<'_>) -> Result<(), MobileError> {
+pub async fn lock(
+    state: State<'_>,
+    native: NativeState<'_>,
+    received: tauri::State<'_, Received>,
+) -> Result<(), MobileError> {
+    received.forget();
     state.call(&native, &Request::Lock).map(drop)
 }
 
@@ -449,6 +460,7 @@ pub async fn list_secrets(
         None => Request::List {
             query: None,
             include_trash: false,
+            logins: false,
         },
     };
     let (entries, lockers, suggested) = match state.call(&native, &request)? {
@@ -533,6 +545,7 @@ pub async fn create_login(
             fields,
             urls,
             tags: Vec::new(),
+            logins: Vec::new(),
         },
         // A folder is one of a locker: alone, it says nothing.
         (None, Some(_)) => return Err(MobileError::Invalid("invalid.id")),
@@ -781,11 +794,13 @@ pub async fn autofill_fill(
             locker,
             id,
             origin: origin.clone(),
+            login: None,
         }),
         (None, Some(app)) => Some(Request::FillApp {
             locker,
             id,
             app: app.clone(),
+            login: None,
         }),
         (None, None) => None,
     };

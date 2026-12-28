@@ -130,6 +130,7 @@
   "transfer.invalid_input": "Déplacement impossible : le secret est à la corbeille, ou le dossier d'arrivée n'existe plus.",
   "transfer.not_found": "Secret ou casier introuvable. Il a peut-être été supprimé ou déplacé depuis un autre appareil.",
   "transfer.policy_enforced": "La politique de votre organisation interdit de sortir un secret d'un casier partagé.",
+  "transfer.readers_changed": "Les membres du casier d'arrivée ont changé : rien n'a été déplacé. Vérifiez qui pourra lire, puis confirmez à nouveau.",
   "transfer.unsupported": "Ce secret a un fichier joint : il ne peut ni entrer dans un casier partagé, ni en sortir.",
   "usage": "Usage : hirzla-core [--socket POINT] [--vault FICHIER] [--vault-id HEX] [--provisional] [--log FICHIER] [--allow-exe EXÉCUTABLE]... [--allow-browser-exe EXÉCUTABLE]... [--auto-lock SECONDES] [--hornn-issuer HEX --hornn-key FICHIER] [--client-signatures required|off] [--publisher-key FICHIER] [--client-manifest FICHIER]"
 }

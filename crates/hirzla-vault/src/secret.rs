@@ -1,8 +1,9 @@
 //! Secret versions (`SecretBody`, § 7.3), locker metadata (`LockerBody`, § 7.4), the field
-//! schema of the eight secret types (§ 8), the merge rules (`sync-protocol.md` § 8) and the
+//! schema of the nine secret types (§ 8), the merge rules (`sync-protocol.md` § 8) and the
 //! index entries (§ 10). Types 7 and 8 (SSH and RDP connections) belong to format version 2
 //! (§ 8.5, ADR 0067); the `folder` field and the folders of a locker to version 3 (§ 7.5,
-//! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092).
+//! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092); its other
+//! logins to version 7 (§ 8.3, ADR 0107), and so does type 9 (profile, § 8.6, ADR 0108).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -37,11 +38,13 @@ pub enum SecretType {
     SshConnection = 7,
     /// RDP connection (format version 2).
     RdpConnection = 8,
+    /// Profile: the contact details of a person (format version 7).
+    Profile = 9,
 }
 
 impl SecretType {
     /// All types.
-    pub const ALL: [SecretType; 8] = [
+    pub const ALL: [SecretType; 9] = [
         SecretType::Password,
         SecretType::SshKey,
         SecretType::Totp,
@@ -50,12 +53,15 @@ impl SecretType {
         SecretType::File,
         SecretType::SshConnection,
         SecretType::RdpConnection,
+        SecretType::Profile,
     ];
 
     /// The first format version that knows this type (`docs/format.md` § 5.3).
     #[must_use]
     pub fn min_format_version(self) -> u16 {
-        if self.is_connection() {
+        if self == SecretType::Profile {
+            PROFILE_FORMAT_VERSION
+        } else if self.is_connection() {
             2
         } else {
             1
@@ -137,10 +143,36 @@ pub enum Field {
     Jump = 54,
     /// Host key fingerprint of a connection.
     HostKey = 55,
+    /// Form of address of a profile.
+    Honorific = 60,
+    /// First name of a profile.
+    GivenName = 61,
+    /// Other first names of a profile.
+    AdditionalName = 62,
+    /// Family name of a profile.
+    FamilyName = 63,
+    /// Birth date of a profile, `YYYY-MM-DD`.
+    BirthDate = 64,
+    /// Company of a profile.
+    Organization = 65,
+    /// Mail address of a profile.
+    Email = 66,
+    /// Phone number of a profile, as typed.
+    Phone = 67,
+    /// Street address of a profile, 1 to 4 lines.
+    StreetAddress = 68,
+    /// Postal code of a profile.
+    PostalCode = 69,
+    /// City of a profile.
+    Locality = 70,
+    /// Region or state of a profile.
+    Region = 71,
+    /// Country of a profile, ISO 3166-1 alpha-2 code.
+    Country = 72,
 }
 
 impl Field {
-    const ALL: [Field; 24] = [
+    const ALL: [Field; 37] = [
         Field::Title,
         Field::Notes,
         Field::Favorite,
@@ -165,6 +197,36 @@ impl Field {
         Field::SshKeyLink,
         Field::Jump,
         Field::HostKey,
+        Field::Honorific,
+        Field::GivenName,
+        Field::AdditionalName,
+        Field::FamilyName,
+        Field::BirthDate,
+        Field::Organization,
+        Field::Email,
+        Field::Phone,
+        Field::StreetAddress,
+        Field::PostalCode,
+        Field::Locality,
+        Field::Region,
+        Field::Country,
+    ];
+
+    /// The fields that only a profile has (§ 8.6), in the order of their numbers.
+    pub const PROFILE: [Field; 13] = [
+        Field::Honorific,
+        Field::GivenName,
+        Field::AdditionalName,
+        Field::FamilyName,
+        Field::BirthDate,
+        Field::Organization,
+        Field::Email,
+        Field::Phone,
+        Field::StreetAddress,
+        Field::PostalCode,
+        Field::Locality,
+        Field::Region,
+        Field::Country,
     ];
 
     /// The field from its number (§ 8).
@@ -187,15 +249,18 @@ pub enum SetKind {
     Hosts = 4,
     /// Application links (format version 5, ADR 0092).
     Apps = 5,
+    /// Other logins of the same account (format version 7, ADR 0107).
+    Logins = 6,
 }
 
 impl SetKind {
-    const ALL: [SetKind; 5] = [
+    const ALL: [SetKind; 6] = [
         SetKind::Tags,
         SetKind::Urls,
         SetKind::Attachments,
         SetKind::Hosts,
         SetKind::Apps,
+        SetKind::Logins,
     ];
 
     /// The set from its number (§ 8).
@@ -225,6 +290,14 @@ enum Kind {
     HostKey,
     /// Folder: an `ID16`, or `null` for the root of the locker (§ 7.5).
     Folder,
+    /// One line of a profile: not empty, no control character (§ 8.6).
+    Line(usize),
+    /// Street address of a profile: 1 to 4 lines (§ 8.6).
+    Address(usize),
+    /// Calendar date, `YYYY-MM-DD` (§ 8.6).
+    Date,
+    /// Two capital letters (§ 8.6).
+    Country,
 }
 
 /// Longest host of a connection, in bytes.
@@ -260,6 +333,74 @@ pub fn is_valid_host_key(s: &str) -> bool {
             && d.bytes()
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/'))
     })
+}
+
+/// Most lines of the street address of a profile.
+pub const MAX_ADDRESS_LINES: usize = 4;
+/// Length of a calendar date.
+const DATE_LEN: usize = 10;
+
+/// Whether `s` is an acceptable line of a profile (§ 8.6).
+fn is_valid_line(s: &str) -> bool {
+    !s.is_empty() && !s.chars().any(char::is_control)
+}
+
+/// Whether `s` is an acceptable street address (§ 8.6): 1 to 4 lines, none of them empty,
+/// separated by U+000A.
+fn is_valid_address(s: &str) -> bool {
+    s.split('\n').count() <= MAX_ADDRESS_LINES && s.split('\n').all(is_valid_line)
+}
+
+/// Whether `s` is a date of the Gregorian calendar written `YYYY-MM-DD` (§ 8.6).
+#[must_use]
+pub fn is_valid_date(s: &str) -> bool {
+    let b = s.as_bytes();
+    let shape = b.len() == DATE_LEN
+        && b.iter().enumerate().all(|(i, c)| match i {
+            4 | 7 => *c == b'-',
+            _ => c.is_ascii_digit(),
+        });
+    if !shape {
+        return false;
+    }
+    let part = |r: core::ops::Range<usize>| s.get(r).and_then(|t| t.parse::<u16>().ok());
+    let (Some(year), Some(month), Some(day)) = (part(0..4), part(5..7), part(8..10)) else {
+        return false;
+    };
+    let leap = (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    year > 0 && (1..=days).contains(&day)
+}
+
+/// Whether `s` has the form of a country code (§ 8.6). The list of countries changes: a
+/// reader checks the form only, the core checks the list when it writes.
+fn is_country_form(s: &str) -> bool {
+    s.len() == 2 && s.bytes().all(|b| b.is_ascii_uppercase())
+}
+
+/// The countries of ISO 3166-1, two letters each, sorted.
+const COUNTRIES: &str = "ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBVBW\
+BYBZCACCCDCFCGCHCICKCLCMCNCOCRCUCVCWCXCYCZDEDJDKDMDODZECEEEGEHERESETFIFJFKFMFOFRGAGBGDGEGFGGGH\
+GIGLGMGNGPGQGRGSGTGUGWGYHKHMHNHRHTHUIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLI\
+LKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPEPFPG\
+PHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTN\
+TOTRTTTVTWTZUAUGUMUSUYUZVAVCVEVGVIVNVUWFWSYEYTZAZMZW";
+
+/// The country codes of ISO 3166-1 alpha-2, sorted.
+pub fn countries() -> impl Iterator<Item = &'static str> {
+    (0..COUNTRIES.len() / 2).filter_map(|i| COUNTRIES.get(2 * i..2 * i + 2))
+}
+
+/// Whether `s` is a country code of ISO 3166-1 alpha-2 (§ 8.6, rule of the writer).
+#[must_use]
+pub fn is_known_country(s: &str) -> bool {
+    countries().any(|c| c == s)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -317,6 +458,20 @@ fn field_spec(t: SecretType, f: Field) -> Option<FieldSpec> {
             sensitive: false,
         }),
         Field::Discoverable if t == T::Passkey => s(Kind::Bool, false),
+        // Contact details never enter the index (ADR 0108 § 1).
+        _ if t != T::Profile => None,
+        Field::Honorific | Field::Phone => s(Kind::Line(64), true),
+        Field::GivenName
+        | Field::AdditionalName
+        | Field::FamilyName
+        | Field::Organization
+        | Field::Locality
+        | Field::Region => s(Kind::Line(256), true),
+        Field::BirthDate => s(Kind::Date, true),
+        Field::Email => s(Kind::Line(1024), true),
+        Field::StreetAddress => s(Kind::Address(1024), true),
+        Field::PostalCode => s(Kind::Line(32), true),
+        Field::Country => s(Kind::Country, true),
         _ => None,
     }
 }
@@ -326,6 +481,7 @@ enum ElemKind {
     Text(usize),
     Attachment,
     App,
+    Login,
 }
 
 struct SetSpec {
@@ -355,6 +511,10 @@ fn set_spec(t: SecretType, s: SetKind) -> Option<SetSpec> {
         SetKind::Apps if matches!(t, T::Password | T::Totp) => Some(SetSpec {
             elem: ElemKind::App,
             max: MAX_APP_LINKS,
+        }),
+        SetKind::Logins if t == T::Password => Some(SetSpec {
+            elem: ElemKind::Login,
+            max: MAX_MERGED_LOGINS,
         }),
         _ => None,
     }
@@ -447,6 +607,19 @@ pub struct AttachmentRef {
     pub digest: Option<[u8; 48]>,
 }
 
+/// First format version that knows the other logins of a secret (§ 5.3, § 8.3, ADR 0107).
+pub const LOGINS_FORMAT_VERSION: u16 = 7;
+/// First format version that knows profiles (§ 5.3, § 8.6, ADR 0108): the same as the other
+/// logins, so that devices are updated once.
+pub const PROFILE_FORMAT_VERSION: u16 = LOGINS_FORMAT_VERSION;
+/// Most other logins written in one secret (§ 8.3).
+pub const MAX_LOGINS: usize = 8;
+/// Most visible elements read in the set: concurrent additions may pass [`MAX_LOGINS`].
+pub const MAX_MERGED_LOGINS: usize = 64;
+/// Longest login, in bytes: the limit of the `username` field.
+pub const MAX_LOGIN: usize = 1024;
+/// Longest label of a login, in bytes.
+pub const MAX_LOGIN_LABEL: usize = 128;
 /// First format version whose attachments carry the digest of their content (§ 8.4).
 pub const DIGEST_FORMAT_VERSION: u16 = 6;
 /// First format version that may carry application links (`docs/format.md` § 5.3).
@@ -543,6 +716,70 @@ impl AppLink {
     }
 }
 
+/// Other login of a secret (§ 8.3, format version 7, ADR 0107): one more way to name the same
+/// account, with the same password. The main one stays the `username` field.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Login {
+    /// What the user types, 1 to 1,024 bytes.
+    pub value: Zeroizing<String>,
+    /// Name given by the user ("phone"), 1 to 128 bytes.
+    pub label: Option<Zeroizing<String>>,
+}
+
+impl std::fmt::Debug for Login {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Never the value: it may be a mail address or a phone number.
+        f.write_str("Login")
+    }
+}
+
+impl Login {
+    /// A login, with or without a label.
+    #[must_use]
+    pub fn new(value: &str, label: Option<&str>) -> Self {
+        Login {
+            value: Zeroizing::new(value.to_owned()),
+            label: label.map(|l| Zeroizing::new(l.to_owned())),
+        }
+    }
+
+    /// Whether the login follows the rules of § 8.3.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        (1..=MAX_LOGIN).contains(&self.value.len())
+            && self
+                .label
+                .as_ref()
+                .is_none_or(|l| (1..=MAX_LOGIN_LABEL).contains(&l.len()))
+    }
+
+    /// Canonical value.
+    #[must_use]
+    pub fn to_value(&self) -> Value {
+        let mut e = vec![(1, Value::text(&self.value))];
+        if let Some(l) = &self.label {
+            e.push((2, Value::text(l)));
+        }
+        Value::map(e)
+    }
+
+    /// Strict decoding.
+    ///
+    /// # Errors
+    /// [`CborError::Malformed`] for an unknown key, an empty or too long value or label.
+    pub fn from_value(v: &Value) -> Result<Self, CborError> {
+        let f = Fields::new(v, &[1, 2])?;
+        let login = Login::new(
+            text_max(f.req(1)?, MAX_LOGIN)?,
+            f.opt(2).map(|l| text_max(l, MAX_LOGIN_LABEL)).transpose()?,
+        );
+        if !login.is_valid() {
+            return Err(CborError::Malformed);
+        }
+        Ok(login)
+    }
+}
+
 /// Link to another secret (§ 8.5): a weak reference, which grants nothing and may dangle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SecretLink {
@@ -596,6 +833,8 @@ pub enum SetValue {
     Attachment(AttachmentRef),
     /// Application link (format version 5).
     App(AppLink),
+    /// Other login (format version 7).
+    Login(Login),
 }
 
 impl SetValue {
@@ -706,11 +945,24 @@ fn field_from_value(kind: Kind, v: &Value) -> Result<FieldValue, CborError> {
             }
             FieldValue::Text(Zeroizing::new(t.to_owned()))
         }
+        Kind::Line(max) | Kind::Address(max) => checked_text(kind, max, v)?,
+        Kind::Date => checked_text(kind, DATE_LEN, v)?,
+        Kind::Country => checked_text(kind, 2, v)?,
         Kind::Folder => match v {
             Value::Null => FieldValue::Folder(None),
             f => FieldValue::Folder(Some(fixed::<16>(f)?)),
         },
     })
+}
+
+/// A text of at most `max` bytes under the rules of `kind`.
+fn checked_text(kind: Kind, max: usize, v: &Value) -> Result<FieldValue, CborError> {
+    let t = FieldValue::Text(Zeroizing::new(text_max(v, max)?.to_owned()));
+    if kind_matches(kind, &t) {
+        Ok(t)
+    } else {
+        Err(CborError::Malformed)
+    }
 }
 
 fn kind_matches(kind: Kind, v: &FieldValue) -> bool {
@@ -732,6 +984,10 @@ fn kind_matches(kind: Kind, v: &FieldValue) -> bool {
         (Kind::Link, FieldValue::Link(_)) => true,
         (Kind::HostKey, FieldValue::Text(t)) => is_valid_host_key(t),
         (Kind::Folder, FieldValue::Folder(_)) => true,
+        (Kind::Line(max), FieldValue::Text(t)) => t.len() <= max && is_valid_line(t),
+        (Kind::Address(max), FieldValue::Text(t)) => t.len() <= max && is_valid_address(t),
+        (Kind::Date, FieldValue::Text(t)) => is_valid_date(t),
+        (Kind::Country, FieldValue::Text(t)) => is_country_form(t),
         _ => false,
     }
 }
@@ -761,6 +1017,7 @@ fn set_value_to_value(v: &SetValue) -> Value {
             Value::map(entries)
         }
         SetValue::App(a) => a.to_value(),
+        SetValue::Login(l) => l.to_value(),
     }
 }
 
@@ -793,6 +1050,7 @@ fn set_value_from_value(kind: ElemKind, v: &Value) -> Result<SetValue, CborError
             })
         }
         ElemKind::App => SetValue::App(AppLink::from_value(v)?),
+        ElemKind::Login => SetValue::Login(Login::from_value(v)?),
     })
 }
 
@@ -1092,7 +1350,8 @@ impl SecretBody {
         Ok(())
     }
 
-    /// The first format version that can hold this version (`docs/format.md` § 5.3): 6 if it
+    /// The first format version that can hold this version (`docs/format.md` § 5.3): 7 if its
+    /// sets carry other logins, even all removed (ADR 0107), or for a profile (ADR 0108), 6 if it
     /// carries an attachment with a digest, even removed (ADR 0100), 5 if its sets carry
     /// application links, even all removed (ADR 0092), 3 if it carries a folder (ADR 0076),
     /// else that of its type.
@@ -1103,7 +1362,9 @@ impl SecretBody {
                 .iter()
                 .any(|e| matches!(&e.value, SetValue::Attachment(a) if a.digest.is_some()))
         });
-        if digest {
+        if self.sets.contains_key(&SetKind::Logins) || self.secret_type == SecretType::Profile {
+            LOGINS_FORMAT_VERSION
+        } else if digest {
             DIGEST_FORMAT_VERSION
         } else if self.sets.contains_key(&SetKind::Apps) {
             APPS_FORMAT_VERSION
@@ -1131,6 +1392,96 @@ impl SecretBody {
         keyed.sort_by(|a, b| a.0.cmp(&b.0));
         keyed.dedup_by(|a, b| a.0 == b.0);
         keyed.into_iter().map(|(_, a)| a).collect()
+    }
+
+    /// The main login: the `username` field.
+    fn main_login(&self) -> Option<&str> {
+        match self.fields.get(&Field::Username).map(|e| &e.value) {
+            Some(FieldValue::Text(t)) => Some(t),
+            _ => None,
+        }
+    }
+
+    /// The other logins to show (§ 8.3), in the order of their canonical encoding (§ 10).
+    /// A merge may leave the same value twice, or that of the main login: each value is
+    /// given once, with its label if one of them has one, and never the main one. It may also
+    /// add up to more than a reader takes: the first [`MAX_MERGED_LOGINS`] are given, so that
+    /// the index and every reply built from this list can be read back.
+    #[must_use]
+    pub fn logins(&self) -> Vec<Login> {
+        let main = self.main_login();
+        let mut keyed: Vec<(Zeroizing<Vec<u8>>, &Login)> = self
+            .sets
+            .get(&SetKind::Logins)
+            .into_iter()
+            .flat_map(OrSet::visible)
+            .filter_map(|v| match v {
+                SetValue::Login(l) if main != Some(l.value.as_str()) => {
+                    Some((cbor::encode(&l.to_value()).ok()?, l))
+                }
+                _ => None,
+            })
+            .collect();
+        keyed.sort_by(|a, b| a.0.cmp(&b.0));
+        let mut out: Vec<Login> = Vec::with_capacity(keyed.len());
+        for (i, (_, l)) in keyed.iter().enumerate() {
+            let same = |o: &&Login| o.value == l.value;
+            let labelled_later = l.label.is_none() && keyed[i + 1..].iter().any(|(_, o)| same(o));
+            if !labelled_later && !out.iter().any(|o| same(&o)) {
+                out.push((*l).clone());
+            }
+            if out.len() == MAX_MERGED_LOGINS {
+                break;
+            }
+        }
+        out
+    }
+
+    /// Removes the logins that [`SecretBody::logins`] does not show, and all but one adding
+    /// point of those it shows: an edit of the logins starts from what the user saw.
+    fn tidy_logins(&mut self) {
+        let mut left = self.logins();
+        let Some(set) = self.sets.get_mut(&SetKind::Logins) else {
+            return;
+        };
+        for e in &set.elems {
+            if set.removed.contains(&e.dot) {
+                continue;
+            }
+            let shown = match &e.value {
+                SetValue::Login(l) => left.iter().position(|s| s == l),
+                _ => None,
+            };
+            match shown {
+                Some(i) => {
+                    left.swap_remove(i);
+                }
+                None => set.removed.push(e.dot),
+            }
+        }
+    }
+
+    /// Brings the logins back to those shown when a merge left more than a reader takes
+    /// (§ 8.3), and tells whether it did: a version is written readable, and no secret stays
+    /// blocked by what concurrent versions added up to.
+    pub fn bound_logins(&mut self) -> bool {
+        let over = self
+            .sets
+            .get(&SetKind::Logins)
+            .is_some_and(|s| s.visible().count() > MAX_MERGED_LOGINS);
+        if over {
+            self.tidy_logins();
+        }
+        over
+    }
+
+    /// Whether the visible logins are all different from each other and from the main one.
+    fn logins_are_distinct(&self) -> bool {
+        let visible = self
+            .sets
+            .get(&SetKind::Logins)
+            .map_or(0, |s| s.visible().count());
+        self.logins().len() == visible
     }
 
     /// The `folder` register: the folder the secret was put in, `None` for the root (field
@@ -1231,7 +1582,7 @@ impl SecretBody {
     pub fn copy_edit(&self) -> SecretEdit {
         let mut add: Vec<(SetKind, SetValue)> = Vec::new();
         for (k, set) in &self.sets {
-            if *k == SetKind::Attachments {
+            if matches!(*k, SetKind::Attachments | SetKind::Logins) {
                 continue;
             }
             let first = add.len();
@@ -1241,7 +1592,14 @@ impl SecretBody {
                 }
             }
         }
+        // What the user sees: a merge may have left a login twice (§ 8.3).
+        add.extend(
+            self.logins()
+                .into_iter()
+                .map(|l| (SetKind::Logins, SetValue::Login(l))),
+        );
         SecretEdit {
+            copied: true,
             set: self
                 .fields
                 .iter()
@@ -1339,6 +1697,9 @@ pub struct SecretEdit {
     pub remove_custom: Vec<Id16>,
     /// New state.
     pub state: Option<SecretState>,
+    /// The edit copies an existing secret (transfer, import of an export): it may carry as
+    /// many logins as a merge can leave, not only [`MAX_LOGINS`].
+    pub copied: bool,
 }
 
 /// Errors when applying an edit.
@@ -1390,6 +1751,16 @@ pub fn apply_edit(
             reseal: false,
         },
     };
+    let adds_logins = edit.add.iter().any(|(k, _)| *k == SetKind::Logins);
+    let edits_logins = adds_logins
+        || edit.remove.iter().any(|(k, _)| *k == SetKind::Logins)
+        || edit.set.iter().any(|(f, _)| *f == Field::Username)
+        || edit.clear.contains(&Field::Username);
+    if edits_logins {
+        body.tidy_logins();
+    } else {
+        body.bound_logins();
+    }
     for (f, v) in edit.set {
         let spec = field_spec(body.secret_type, f).ok_or(EditError::NotAllowed)?;
         if !kind_matches(spec.kind, &v) {
@@ -1424,6 +1795,7 @@ pub fn apply_edit(
                 a.size <= MAX_ATTACHMENT && a.chunks == chunk_count(a.size)
             }
             (ElemKind::App, SetValue::App(a)) => a.is_valid(),
+            (ElemKind::Login, SetValue::Login(l)) => l.is_valid(),
             _ => false,
         };
         if !ok {
@@ -1467,6 +1839,13 @@ pub fn apply_edit(
         if s.visible().count() > max {
             return Err(EditError::NotAllowed);
         }
+    }
+    // A login is written once (§ 8.3). A merge may break this rule, never an edit.
+    if edits_logins && !body.logins_are_distinct() {
+        return Err(EditError::NotAllowed);
+    }
+    if adds_logins && !edit.copied && body.logins().len() > MAX_LOGINS {
+        return Err(EditError::NotAllowed);
     }
     body.check_required().map_err(|_| EditError::Incomplete)?;
     Ok(body)
@@ -1728,6 +2107,18 @@ pub struct IndexEntry {
     pub folder: Option<Id16>,
     /// Application links (format version 5), sorted by canonical encoding, each once.
     pub apps: Vec<AppLink>,
+    /// Other logins (format version 7), sorted by canonical encoding, each value once.
+    pub logins: Vec<Login>,
+}
+
+/// Decodes a non-empty sorted array of logins, each once (§ 10, § 16.3).
+pub(crate) fn logins_from_value(v: &Value) -> Result<Vec<Login>, CborError> {
+    let items = array_max(v, MAX_MERGED_LOGINS)?;
+    if items.is_empty() {
+        return Err(CborError::Malformed);
+    }
+    check_sorted(items)?;
+    items.iter().map(Login::from_value).collect()
 }
 
 /// Host of a URL per the WHATWG URL Standard, in ASCII, or `None`.
@@ -1755,7 +2146,7 @@ impl IndexEntry {
                     s.visible()
                         .filter_map(|v| match v {
                             SetValue::Text(t) => Some(t.clone()),
-                            SetValue::Attachment(_) | SetValue::App(_) => None,
+                            SetValue::Attachment(_) | SetValue::App(_) | SetValue::Login(_) => None,
                         })
                         .collect()
                 })
@@ -1792,6 +2183,7 @@ impl IndexEntry {
             updated: body.updated(),
             folder: body.folder(),
             apps: body.app_links(),
+            logins: body.logins(),
         }
     }
 
@@ -1831,11 +2223,19 @@ impl IndexEntry {
                 )?),
             ));
         }
+        if !self.logins.is_empty() {
+            e.push((
+                13,
+                Value::Array(cbor::sorted(
+                    self.logins.iter().map(Login::to_value).collect(),
+                )?),
+            ));
+        }
         Ok(Value::map(e))
     }
 
     fn from_value(v: &Value) -> Result<Self, CborError> {
-        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])?;
+        let f = Fields::new(v, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])?;
         let texts = |v: &Value, max_len: usize| -> Result<Vec<String>, CborError> {
             let items = array_max(v, 4096)?;
             check_sorted(items)?;
@@ -1884,6 +2284,10 @@ impl IndexEntry {
                         .map(AppLink::from_value)
                         .collect::<Result<_, _>>()?
                 }
+            },
+            logins: match f.opt(13) {
+                None => Vec::new(),
+                Some(a) => logins_from_value(a)?,
             },
         })
     }

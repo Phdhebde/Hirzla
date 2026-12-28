@@ -7,7 +7,7 @@ use proptest::prelude::*;
 use super::*;
 use crate::folder::{Folder, Folders};
 use crate::model::Stamp;
-use crate::secret::{SecretState, SecretType};
+use crate::secret::{Login, SecretState, SecretType};
 
 fn z(s: &str) -> Zeroizing<String> {
     Zeroizing::new(s.to_owned())
@@ -39,6 +39,7 @@ fn entry(n: usize, title: &str) -> IndexEntry {
         updated: stamp(),
         folder: None,
         apps: vec![],
+        logins: vec![],
     }
 }
 
@@ -197,8 +198,33 @@ fn literal(e: &IndexEntry, query: &str) -> bool {
     let hit = |s: &str| s.to_lowercase().contains(&q);
     hit(&e.title)
         || e.username.as_ref().is_some_and(|u| hit(u))
+        || e.logins.iter().any(|l| hit(&l.value))
         || e.hosts.iter().any(|h| hit(h))
         || e.tags.iter().any(|t| hit(t))
+}
+
+/// Every login is searched, not its label; the one that was found is the one to show.
+#[test]
+fn other_logins_are_searched() {
+    let mut shop = entry(1, "Boutique");
+    shop.username = Some(z("camille"));
+    shop.logins = vec![
+        Login::new("Hélène@exemple.org", Some("adresse")),
+        Login::new("06 12 34 56 78", Some("téléphone")),
+    ];
+    let logins = shop.logins.clone();
+    let find = |q: &str| find(vec![shelf("Personnel", vec![shop.clone()])], q);
+    assert_eq!(find("12 34 boutique"), (vec!["Boutique".into()], false));
+    assert_eq!(find("helene"), (vec!["Boutique".into()], false));
+    assert_eq!(find("helnee"), (vec!["Boutique".into()], true));
+    assert_eq!(find("telephone"), (vec![], false));
+
+    let shown = |q| login_found(q, Some("camille"), logins.iter().map(|l| l.value.as_str()));
+    assert_eq!(shown("helene"), Some("Hélène@exemple.org"));
+    assert_eq!(shown("boutique 06 12"), Some("06 12 34 56 78"));
+    for q in ["", "camille", "boutique", "e"] {
+        assert_eq!(shown(q), None, "{q}");
+    }
 }
 
 /// Plain dynamic programming, to check [`mistakes`].

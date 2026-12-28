@@ -5,6 +5,13 @@ description: Tous les réglages de l'application Hirzla, onglet par onglet (Gén
 
 # Référence des réglages
 
+!!! info "Prochaine version"
+
+    Les onglets deviennent des rubriques, dans une colonne : Général, Raccourcis clavier et Mise à
+    jour pour ce poste ; Sécurité, Importer et exporter (l'ancien onglet Données) et Suppression
+    pour le coffre ; Serveur, Vos appareils, Accords et Organisation pour le partage. Un choix est
+    enregistré aussitôt, sans bouton **Enregistrer les réglages**.
+
 Cette page liste chaque réglage de l'application de poste Hirzla 2.3.0, avec sa valeur par défaut
 et l'endroit où il est gardé. Ouvrez **Réglages** dans le volet de gauche : trois onglets,
 **Général**, **Sécurité** et **Données**, se parcourent à la souris ou avec ++arrow-left++ et

@@ -11,8 +11,8 @@ use hirzla_vault::secret::{
 };
 
 use super::proto::{
-    Outcome, Reader, Target, TransferOp, TransferReply, TransferRequest, MAX_SECRETS,
-    TRANSFER_VERSION,
+    ApprovedReader, Outcome, Reader, Target, TransferOp, TransferReply, TransferRequest,
+    MAX_SECRETS, TRANSFER_VERSION,
 };
 use crate::folders::proto::{FolderReply, FolderRequest, WireFolder};
 use crate::proto::ErrorCode;
@@ -57,6 +57,7 @@ fn transfer(
         secrets: secrets.to_vec(),
         to,
         folder,
+        approved: Vec::new(),
     })? {
         TransferReply::Transferred {
             results,
@@ -78,12 +79,17 @@ fn requests_and_replies_round_trip() {
             secrets: vec![[2; 16], [3; 16]],
             to: [4; 16],
             folder: Some([5; 16]),
+            approved: vec![ApprovedReader {
+                member: [6; 16],
+                fingerprint: "ABCD-EFGH".into(),
+            }],
         },
         TransferRequest::Transfer {
             from: [1; 16],
             secrets: vec![[2; 16]],
             to: [4; 16],
             folder: None,
+            approved: Vec::new(),
         },
         TransferRequest::Preview {
             from: [1; 16],
@@ -155,6 +161,7 @@ fn requests_and_replies_round_trip() {
             Err(ServerCode::ServerRefused(4)),
         ),
         (TransferOp::SecretTransfer, Err(ServerCode::DeviceRevoked)),
+        (TransferOp::SecretTransfer, Err(ServerCode::ReadersChanged)),
         (
             TransferOp::TransferPreview,
             general(ErrorCode::UnsupportedVersion),
@@ -188,7 +195,9 @@ fn malformed_requests_are_refused() {
                 .collect(),
         )
     };
-    let args = |ids: Value| Some(vec![(1, id(1)), (2, ids), (3, id(4))]);
+    let nobody = || Value::Array(Vec::new());
+    let args = |ids: Value| Some(vec![(1, id(1)), (2, ids), (3, id(4)), (5, nobody())]);
+    let unnamed = Value::Array(vec![Value::map(vec![(1, id(6))])]);
     let v = TRANSFER_VERSION;
     assert!(TransferRequest::decode(&frame(v, 210, args(many(MAX_SECRETS)))).is_ok());
     for bad in [
@@ -198,8 +207,23 @@ fn malformed_requests_are_refused() {
         args(id(2)),
         None,
         Some(vec![(1, id(1)), (2, many(1))]),
+        // The approved readers are always said, each with its fingerprint.
+        Some(vec![(1, id(1)), (2, many(1)), (3, id(4))]),
         Some(vec![(1, id(1)), (2, many(1)), (3, id(4)), (5, id(4))]),
-        Some(vec![(1, Value::bytes(&[1; 15])), (2, many(1)), (3, id(4))]),
+        Some(vec![(1, id(1)), (2, many(1)), (3, id(4)), (5, unnamed)]),
+        Some(vec![
+            (1, id(1)),
+            (2, many(1)),
+            (3, id(4)),
+            (5, nobody()),
+            (6, id(4)),
+        ]),
+        Some(vec![
+            (1, Value::bytes(&[1; 15])),
+            (2, many(1)),
+            (3, id(4)),
+            (5, nobody()),
+        ]),
     ] {
         assert_eq!(
             refused(&frame(v, 210, bad)),

@@ -1986,4 +1986,6 @@ mod tests_folders;
 #[cfg(test)]
 mod tests_hardware;
 #[cfg(test)]
+mod tests_logins;
+#[cfg(test)]
 mod tests_transfer;

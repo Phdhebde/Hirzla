@@ -25,7 +25,7 @@ use hirzla_vault::model::Id16;
 use serde::Serialize;
 use zeroize::Zeroizing;
 
-use crate::commands::{found, guard, EntryDto, State};
+use crate::commands::{found, guard, EntryDto, LockerDto, State};
 use crate::error::DesktopError;
 use crate::link::{self, CoreLink, Hardening, LinkConfig};
 
@@ -161,6 +161,8 @@ pub struct VaultMatchesDto {
     vault: String,
     alias: String,
     entries: Vec<EntryDto>,
+    /// The lockers of these secrets, for their names.
+    lockers: Vec<LockerDto>,
     /// The entries are near spellings: nothing matches exactly in this vault.
     suggested: bool,
 }
@@ -474,18 +476,17 @@ impl Vaults {
             if !link.status().is_ok_and(|s| s.state == VaultState::Unlocked) {
                 continue;
             }
-            let answer = found(query.clone(), false, |r| link.call(r));
-            if let Ok((entries, _, suggested)) = answer {
-                let entries: Vec<EntryDto> = entries
-                    .into_iter()
-                    .take(SEARCH_ROWS)
-                    .map(Into::into)
-                    .collect();
+            let answer = found(&query, false, |r| link.call(r));
+            if let Ok((mut entries, mut lockers, suggested)) = answer {
+                entries.truncate(SEARCH_ROWS);
+                lockers.retain(|l| entries.iter().any(|e| e.locker == l.id));
+                let entries: Vec<EntryDto> = entries.into_iter().map(Into::into).collect();
                 if !entries.is_empty() {
                     out.push(VaultMatchesDto {
                         vault: dto.id,
                         alias: dto.alias,
                         entries,
+                        lockers: lockers.into_iter().map(Into::into).collect(),
                         suggested,
                     });
                 }

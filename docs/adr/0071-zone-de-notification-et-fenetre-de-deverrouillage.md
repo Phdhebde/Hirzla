@@ -1,6 +1,7 @@
 # ADR 0071 — Zone de notification et fenêtre de déverrouillage
 
 - Statut : accepté (2026-11-17, décision de Max)
+- Amendé par : ADR 0105 (§ 2 et § 3 : petit format et masquage après une copie)
 - Date : 2026-11-16
 
 ## Contexte

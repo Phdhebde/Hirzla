@@ -1399,12 +1399,11 @@ checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 
 [[package]]
 name = "field-offset"
-version = "0.3.6"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
+checksum = "ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c"
 dependencies = [
  "memoffset",
- "rustc_version",
 ]
 
 [[package]]
@@ -1808,6 +1807,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 
 [[package]]
+name = "global-hotkey"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ef08e1e37be25fe8a8b8b1c45ef91227786d735e909b3fb7e37080caeca69ef"
+dependencies = [
+ "block2",
+ "crossbeam-channel",
+ "keyboard-types",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "once_cell",
+ "thiserror 2.0.21",
+ "windows-sys 0.59.0",
+ "x11rb",
+ "xkeysym",
+]
+
+[[package]]
 name = "gobject-sys"
 version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1968,7 +1986,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-access"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-crypto",
  "hirzla-vault",
@@ -1980,7 +1998,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-audit"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "cbor4ii",
  "hirzla-crypto",
@@ -1991,7 +2009,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-cli"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "arboard",
  "hirzla-core",
@@ -2007,7 +2025,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-core"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "data-encoding",
  "hirzla-access",
@@ -2030,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-crypto"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "aes-gcm",
  "aes-kw",
@@ -2054,10 +2072,11 @@ dependencies = [
 
 [[package]]
 name = "hirzla-desktop"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "arboard",
  "gio",
+ "global-hotkey",
  "hirzla-core",
  "hirzla-crypto",
  "hirzla-i18n",
@@ -2080,14 +2099,14 @@ dependencies = [
 
 [[package]]
 name = "hirzla-i18n"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "hirzla-ios"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
@@ -2102,7 +2121,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-keystore"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "anyhow",
  "core-foundation",
@@ -2123,10 +2142,12 @@ dependencies = [
 
 [[package]]
 name = "hirzla-mobile"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
+ "data-encoding",
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-mobile-vaults",
  "hirzla-screens",
  "hirzla-vault",
@@ -2139,7 +2160,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-mobile-core"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-core",
  "hirzla-keystore",
@@ -2148,7 +2169,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-mobile-vaults"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
@@ -2163,7 +2184,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-native-host"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "data-encoding",
  "hirzla-core",
@@ -2175,7 +2196,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-release-signer"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
@@ -2185,7 +2206,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-screens"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-core",
  "hirzla-i18n",
@@ -2197,7 +2218,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-server"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "hirzla-access",
  "hirzla-audit",
@@ -2214,7 +2235,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-sync"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "base64 0.23.1",
  "hirzla-access",
@@ -2228,7 +2249,7 @@ dependencies = [
 
 [[package]]
 name = "hirzla-vault"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "base64 0.23.1",
  "cbor4ii",
@@ -6312,6 +6333,15 @@ dependencies = [
 
 [[package]]
 name = "windows-sys"
+version = "0.59.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+dependencies = [
+ "windows-targets 0.52.6",
+]
+
+[[package]]
+name = "windows-sys"
 version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
@@ -6614,6 +6644,12 @@ dependencies = [
  "thiserror 2.0.21",
  "time",
 ]
+
+[[package]]
+name = "xkeysym"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "yasna"

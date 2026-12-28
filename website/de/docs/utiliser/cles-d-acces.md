@@ -16,16 +16,17 @@ Sie benötigen die Hirzla-Erweiterung und ihren nativen Host: siehe
 ## Passkey-Modus aktivieren { #activer-le-mode-cles-dacces }
 
 1. Öffnen Sie das Fenster der Erweiterung (Hirzla-Symbol oder ++alt+shift+h++).
-2. Klicken Sie in der Karte **Passkeys**, die „Deaktiviert: Hirzla liest keine Seite.“ anzeigt, auf **Aktivieren**.
+2. Klicken Sie in der Karte **Passkeys**, die „Deaktiviert: Hirzla bietet seine Passkeys nicht auf Websites an.“ anzeigt, auf **Aktivieren**.
 3. Der Browser fragt Sie, ob Sie die Erweiterung auf allen `https`-Websites zulassen: Stimmen Sie
    zu.
 4. Die Karte zeigt „Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.“
    (*Aktiviert: Hirzla bietet seine Passkeys auf https-Websites an.*).
 
 Um die Anmeldeanfragen der Websites zu sehen, muss die Erweiterung ein kleines Skript in jede
-`https`-Seite einfügen (nur im Hauptframe). Deshalb ist der Modus standardmäßig deaktiviert:
-Solange er es ist, liest Hirzla keine Seite. **Deaktivieren** entfernt diese
-Skripte und gibt die Berechtigung an den Browser zurück.
+`https`-Seite einfügen (nur im Hauptframe). Deshalb ist der Modus standardmäßig deaktiviert.
+**Deaktivieren** entfernt diese Skripte. Die Berechtigung geht an den Browser zurück, außer wenn der
+[Hinweis auf Webseiten](navigateur.md#afficher-hirzla-sur-les-pages-de-connexion), der dieselbe
+braucht, aktiviert ist.
 
 Seit Version 2.3.0 wird die Aktivierung auch dann abgeschlossen, wenn die Berechtigungsabfrage
 des Browsers das Fenster der Erweiterung schließt, und der Modus gilt auch für bereits geöffnete

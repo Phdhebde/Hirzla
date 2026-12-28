@@ -53,6 +53,7 @@ l'anglais dans le code.
 | Quorum | `Quorum` | Nombre de propriétaires requis pour retirer un propriétaire plus ancien |
 | Phrase de passe | `Passphrase` | Mots tirés d'une liste, séparés ; mode du générateur (ADR 0068) |
 | Modèle | `Template` | Motif qui fixe la nature de chaque position d'une valeur générée |
+| Profil | `SecretType::Profile` | Secret de type 9 : les coordonnées d'une personne (ADR 0108) |
 | Profil de génération | `Profile` | Réglages nommés du générateur |
 | Empreinte | `Fingerprint` | Résumé court d'une clé publique, comparé hors bande |
 | Nom affiché | `DisplayName` | Nom qu'un membre se donne, signé par sa clé et inscrit au registre ; ne prouve rien (ADR 0069) |

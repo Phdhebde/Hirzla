@@ -28,8 +28,11 @@ const WORDS =
 /** An element id, a selector, a storage key or a mode name: lowercase, no space. */
 const IDENTIFIER = /^[a-z0-9_.:#=\-\[\]]*$/;
 
+/** A list of two-letter codes, such as the countries of ISO 3166-1. */
+const CODES = /^[A-Z]{2}( [A-Z]{2})+$/;
+
 /** @param {string} s */
-const looksFrench = (s) => ACCENT.test(s) || (!IDENTIFIER.test(s) && WORDS.test(s));
+const looksFrench = (s) => ACCENT.test(s) || (!IDENTIFIER.test(s) && !CODES.test(s) && WORDS.test(s));
 
 /** Every string and template piece of a module, with its line. @param {string} file */
 function literals(file) {

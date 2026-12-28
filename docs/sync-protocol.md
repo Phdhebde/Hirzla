@@ -506,6 +506,11 @@ les secrets dont une version de tête est scellée sous une époque qui n'est pl
 
 Un rescellement ne change aucune valeur : deux rescellements concurrents fusionnent sans effet.
 
+Exception : si la fusion des têtes montre plus de 64 autres identifiants (`format.md` § 8.3), la
+recopier à l'identique donnerait une version illisible. L'appareil écrit alors une `SecretPut`
+ordinaire (`reseal = false`) sous l'époque courante, qui retire les identifiants non montrés et
+garde toutes les autres entrées et leurs `Stamp`.
+
 ### 8.5 Dossiers d'un casier (ADR 0076)
 
 Les dossiers (`format.md` § 7.5) voyagent dans les `LockerMetaPut` du casier ; le dossier d'un
@@ -553,6 +558,21 @@ ensemble : il ne les applique pas non plus. Les opérations restent stockées ; 
 jour, il les réexamine (§ 6) et les applique. Tant qu'un poste d'un casier partagé n'est pas
 à jour, il ne voit donc plus les modifications d'un secret lié à une application : la note de
 version le dit.
+
+### 8.7 Autres identifiants d'un secret (ADR 0107)
+
+Les autres identifiants (`format.md` § 8.3, v7) sont l'ensemble `logins` d'une `SecretPut` : un
+ensemble ordinaire, fusionné par la règle S du § 8.2, sans opération ni contrôle nouveau.
+
+`username` est un registre et `logins` un ensemble : leur fusion peut répéter une valeur, ou
+dépasser les 8 éléments qu'un poste accepte d'écrire. Ce n'est pas un refus. Chaque poste montre
+le même état, calculé à partir de l'état fusionné, sans aucune écriture (`format.md` § 8.3). Deux
+changements concurrents de l'identifiant principal peuvent en écarter un de l'état courant ; il
+reste dans l'historique.
+
+Un noyau qui ne lit pas la version 7 rejette (`TypeRule`) la version qui porte `logins` et garde
+la dernière version lisible du secret, dans les conditions du § 8.6 : il ne voit plus ses
+modifications, mot de passe compris, tant qu'il n'est pas à jour.
 
 ## 9. Autorisations, révocation, quarantaine
 

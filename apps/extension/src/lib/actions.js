@@ -93,17 +93,34 @@ function inVault(message, where) {
 }
 
 /**
+ * What the user name field of the page asks for, to propose the right login of a secret that
+ * has several (ADR 0107 § 4). The page is neither changed nor scrolled, and nothing typed in
+ * it is read.
+ * @returns {Promise<'email' | 'tel' | null>}
+ */
+export async function fieldKindForTab(tab) {
+  const origin = tabOrigin(tab);
+  if (!origin) return null;
+  const r = await runInMainFrame(tab.id, origin, 'field');
+  return r.ok && ['email', 'tel'].includes(r.value.kind) ? r.value.kind : null;
+}
+
+/**
  * Fills `entry` into the page of `tab`: first checks that the main frame has a visible
  * password field, then asks the host for the login of the exact origin (the core refuses
- * any other), then fills it in the main frame only.
+ * any other), then fills it in the main frame only. `wanted` is one of the logins of the
+ * entry, as shown to the user; the core refuses a value the secret does not hold.
  */
-export async function fillForTab(tab, entry) {
+export async function fillForTab(tab, entry, wanted = null) {
   const origin = tabOrigin(tab);
   if (!origin) return { ok: false, error: 'unsupported_page' };
   const probe = await runInMainFrame(tab.id, origin, 'inspect');
   if (!probe.ok) return { ok: false, error: probe.reason };
   // The login is asked to the vault that proposed it, never to another one.
-  const login = await ask(inVault({ type: 'fill', origin, locker: entry.locker, id: entry.id }, entry));
+  const message = { type: 'fill', origin, locker: entry.locker, id: entry.id };
+  // The main login is not named: a host of before only knows that one.
+  if (typeof wanted === 'string' && wanted !== entry.username) message.login = wanted;
+  const login = await ask(inVault(message, entry));
   if (!login.ok) return { ok: false, error: login.error };
   if (typeof login.password !== 'string') return { ok: false, error: 'host_error' };
   const done = await runInMainFrame(tab.id, origin, 'fill', {

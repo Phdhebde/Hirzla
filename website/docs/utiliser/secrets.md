@@ -55,8 +55,36 @@ Sous le champ du mot de passe, **Générer** propose une valeur tirée selon un 
 défaut », « Longue durée, 256 bits »…) avec son entropie : **Autre valeur** en tire une
 nouvelle, **Utiliser** la place dans le champ. Voir [Générateur](generateur.md).
 
+### Plusieurs identifiants pour un même compte { #plusieurs-identifiants }
+
+Un site accepte parfois une adresse électronique, un téléphone ou un numéro client avec le même mot
+de passe. Sous **Identifiant**, cliquez sur **Ajouter un identifiant** : chacun peut porter un
+libellé, et la flèche **Utiliser comme principal** l'échange avec le premier. Un secret en garde huit en plus
+du principal.
+
+La fiche les montre tous avec leur bouton **Copier**, et la recherche les trouve.
+
+!!! warning "Mettez d'abord à jour tous vos appareils"
+    Un appareil qui a une version plus ancienne de Hirzla ne voit plus les changements d'un secret
+    à plusieurs identifiants, mot de passe compris, tant qu'il n'est pas à jour. Une version plus
+    ancienne ne peut pas non plus ouvrir le fichier du coffre où vous l'avez créé.
+
 Un secret créé pendant qu'un dossier est affiché est rangé dans ce dossier. Sinon, il va à la
 racine du casier personnel (ou du casier choisi).
+
+### Profils { #profils }
+
+Un profil garde les coordonnées d'une personne : prénom, nom, mail, téléphone, adresse, et au
+besoin civilité, autres prénoms, date de naissance, société et région. **Ajouter › Profil** en crée
+un ; tout est facultatif sauf le titre.
+
+Sur la fiche, chaque ligne a son bouton **Copier**, et **Copier l'adresse postale** copie la rue, le
+code postal et la ville en une fois. Sur Android, un profil s'affiche et se copie ; il se crée et se
+modifie depuis un poste. Hirzla ne remplit pas encore les formulaires d'inscription avec un profil.
+
+!!! warning "Mettez d'abord à jour tous vos appareils"
+    Une version plus ancienne de Hirzla ne peut pas ouvrir le fichier d'un coffre où vous avez créé
+    un profil.
 
 ### Adresses web
 
@@ -139,6 +167,11 @@ premier et au dernier, ++enter++ passe à la fiche.
 Un double-clic sur un secret de la liste ouvre son site dans le navigateur du système : la
 première adresse `http` ou `https` du secret. Sans adresse, l'application l'indique (« Ce secret
 n'a aucune adresse web à ouvrir. »).
+
+!!! info "Prochaine version"
+
+    Un double-clic copie le mot de passe du secret, comme ++enter++ ; **Ouvrir le site**, sur la
+    fiche, ouvre son adresse. Un clic droit sur une ligne ouvre le menu **Plus**.
 
 !!! info "Prochaine version"
 

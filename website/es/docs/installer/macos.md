@@ -93,7 +93,8 @@ bóveda vinculada al Secure Enclave del Mac solo existe en línea de comandos
 (`hirzla methods bind`). Consulte [Bloquear y desbloquear](../utiliser/deverrouillage.md).
 
 !!! warning "Limitación"
-    La escritura automática en otra aplicación no está disponible en macOS.
+    La escritura automática en otra aplicación no está disponible en macOS en la versión 2.5.0.
+    Llega con la próxima: consulte [Escritura automática](../utiliser/saisie-automatique.md).
 
 ## Línea de comandos { #ligne-de-commande }
 

@@ -56,9 +56,38 @@ Unter dem Passwortfeld schlägt **Generieren** einen Wert vor, der nach einem Pr
 („Standard“, *Standard*; „Langfristig, 256 Bit“, *Langfristig, 256 Bit* …), zusammen mit
 seiner Entropie: **Anderer Wert** erzeugt einen neuen, **Verwenden** setzt ihn in das Feld ein. Siehe [Generator](generateur.md).
 
+### Mehrere Benutzernamen für ein Konto { #plusieurs-identifiants }
+
+Manche Websites akzeptieren eine E-Mail-Adresse, eine Telefonnummer oder eine Kundennummer mit
+demselben Passwort. Klicken Sie unter **Benutzername** auf **Benutzernamen hinzufügen**: Jeder kann
+eine Bezeichnung tragen, und der Pfeil **Als Hauptname verwenden** tauscht ihn mit dem ersten. Ein Geheimnis
+behält acht zusätzlich zum Hauptnamen.
+
+Der Eintrag zeigt alle mit ihrer Schaltfläche **Kopieren**, und die Suche findet sie.
+
+!!! warning "Aktualisieren Sie zuerst alle Geräte"
+    Ein Gerät mit einer älteren Version von Hirzla sieht die Änderungen an einem Geheimnis mit
+    mehreren Benutzernamen, Passwort inbegriffen, erst nach der Aktualisierung wieder. Eine ältere
+    Version kann auch die Tresordatei, in der Sie es angelegt haben, nicht öffnen.
+
 Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet in diesem Ordner.
 Andernfalls kommt es in die oberste Ebene des persönlichen Schließfachs (oder des gewählten
 Schließfachs).
+
+### Profile { #profils }
+
+Ein Profil bewahrt die Kontaktdaten einer Person auf: Vorname, Nachname, E-Mail, Telefon, Adresse
+und bei Bedarf Anrede, weitere Vornamen, Geburtsdatum, Firma und Region. **Hinzufügen › Profil**
+legt eines an; außer dem Titel ist alles freiwillig.
+
+In der Detailansicht hat jede Zeile ihre Schaltfläche **Kopieren**, und **Postanschrift kopieren**
+kopiert Straße, Postleitzahl und Ort auf einmal. Auf Android wird ein Profil angezeigt und kopiert;
+erstellt und bearbeitet wird es am Computer. Hirzla füllt Anmeldeformulare noch nicht mit einem
+Profil aus.
+
+!!! warning "Aktualisieren Sie zuerst alle Ihre Geräte"
+    Eine ältere Version von Hirzla kann die Datei eines Tresors, in dem Sie ein Profil erstellt
+    haben, nicht öffnen.
 
 ### Webadressen { #adresses-web }
 

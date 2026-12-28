@@ -17,7 +17,9 @@ l'ADR 0078 ; les clés d'accès (version 14, § 23) par l'ADR 0079 ; la lecture 
 modification des adresses et des étiquettes (version 15, § 24) par l'ADR 0082 ; plusieurs
 coffres par appareil (version 16, § 25) par l'ADR 0085 (accepté) ; les liaisons d'application
 d'un secret (version 21, § 29) par l'ADR 0092 § 3 (accepté) ; le déplacement d'un secret vers un
-autre casier (version 23, § 30) par l'ADR 0103 (accepté).
+autre casier (version 23, § 30) par l'ADR 0103 (accepté) ; les autres identifiants d'un secret
+(version 24, § 31) par l'ADR 0107 (accepté) ; les profils (version 25, § 32) par l'ADR 0108
+(accepté) ; la recherche tolérante (version 26, § 33) par le ticket HIR-90.
 
 Code : `crates/hirzla-core` (`proto`, `transport`, `auth`, `service`, `daemon`, `client`,
 `registry`),
@@ -241,6 +243,7 @@ Les tampons de trame et les textes décodés sont effacés à leur libération d
 | Valeur de champ | `tstr` (≤ 1 Mio ; le coffre applique ses propres limites par champ), `bool` pour le favori |
 | Sélecteur | `{1: casier, 2: secret}` **ou** `{3: titre}` (exactement l'un des deux) |
 | Liaison d'application (v21) | `{1: plateforme uint, 2: identifiant tstr, 3: empreinte bstr(32)}` : l'`AppLink` de `format.md` § 8.3, voir § 29 |
+| Autre identifiant (v24) | `{1: valeur tstr (1 à 1 024 octets), 2?: étiquette tstr (1 à 128 octets)}` : le `Login` de `format.md` § 8.3, voir § 31 |
 | Type de secret | `uint` de `format.md` § 8.1 ; création possible en v1 : 1 mot de passe, 5 note. Les connexions (7, 8) et les clés SSH (2) se créent par la version 6 (§ 17) |
 | Origine (v2) | `tstr` (1 à 2 048 octets) : origine web sérialisée `https://hôte[:port]`, voir § 6.1 |
 
@@ -256,15 +259,15 @@ secret non purgé (corbeille comprise).
 | 2 | `Init` | absent | `{1: mot de passe maître, 2?: {1: m_kib, 2: t, 3: p}}` | — (le coffre est créé **et ouvert**) |
 | 3 | `Unlock` | verrouillé | `{1: mot de passe maître}` | — |
 | 4 | `Lock` | non | — | — |
-| 5 | `List` | ouvert | `{1?: recherche, 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier]}` |
+| 5 | `List` | ouvert | `{1?: recherche, 2?: inclure la corbeille}` ; en v24 aussi `3?: rendre les autres identifiants` (§ 31) | `{1: [entrée], 2: [casier]}` |
 | 6 | `Read` | ouvert | `{1: sélecteur, 2: champ}` | `{1: valeur}` |
 | 7 | `Create` | ouvert | `{1?: casier, 2: type, 3: {champ: valeur}, 4?: [url], 5?: [étiquette]}` | `{1: casier, 2: secret}` |
-| 8 | `Update` | ouvert | `{1: sélecteur, 2?: {champ: valeur}, 3?: [champ à effacer]}` ; en v15 aussi `4?: [url à ajouter], 5?: [url à retirer], 6?: [étiquette à ajouter], 7?: [étiquette à retirer]` (§ 24) ; en v21 aussi `8?: [liaison à ajouter], 9?: [liaison à retirer]` (§ 29) | — |
+| 8 | `Update` | ouvert | `{1: sélecteur, 2?: {champ: valeur}, 3?: [champ à effacer]}` ; en v15 aussi `4?: [url à ajouter], 5?: [url à retirer], 6?: [étiquette à ajouter], 7?: [étiquette à retirer]` (§ 24) ; en v21 aussi `8?: [liaison à ajouter], 9?: [liaison à retirer]` (§ 29) ; en v24 aussi `10?` et `11?` (§ 31) | — |
 | 9 | `Delete` | ouvert | `{1: sélecteur, 2?: purger}` | — |
 | 10 | `Generate` | non | `{1: longueur 8..128, 2: classes}` | `{1: mot de passe}` |
 | 11 | `Shutdown` | non | — | — (le noyau verrouille, répond, puis s'arrête) |
-| 12 | `Match` (v2) | ouvert | `{1: origine}` | `{1: [entrée]}` |
-| 13 | `Fill` (v2) | ouvert | `{1: casier, 2: secret, 3: origine}` | `{1?: identifiant, 2: mot de passe}` |
+| 12 | `Match` (v2) | ouvert | `{1: origine}` ; en v24 aussi `2?` (§ 31) | `{1: [entrée]}` |
+| 13 | `Fill` (v2) | ouvert | `{1: casier, 2: secret, 3: origine}` ; en v24 aussi `4?` (§ 31) | `{1?: identifiant, 2: mot de passe}` |
 | 14 | `GenerateWith` (v7) | non | réglages du générateur (§ 6.2) | `{1: valeur, 2: entropie en millibits, 3?: taille de l'ensemble}` |
 | 15 | `ReadSets` (v15) | ouvert | `{1: sélecteur}` | `{1: [url], 2: [étiquette]}` (§ 24) |
 | 16 | `VaultInfo` (v16) | présent | — | `{1: vault_id, 2?: mode, 3?: serveur}` (§ 25.4) |
@@ -274,7 +277,8 @@ secret non purgé (corbeille comprise).
 | 20 | `MatchApp` (v21) | ouvert | `{1: liaison}` | `{1: [entrée]}` (§ 29) |
 | 21 | `FillApp` (v21) | ouvert | `{1: casier, 2: secret, 3: liaison}` | `{1?: identifiant, 2: mot de passe}` (§ 29) |
 | 22 | `ReadApps` (v21) | ouvert | `{1: sélecteur}` | `{1: [liaison]}` (§ 29) |
-| 23 | `Search` (v23) | ouvert | `{1: recherche, 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier], 3: suggestion bool}` (§ 31) |
+| 23 | `ReadLogins` (v24) | ouvert | `{1: sélecteur}` | `{1?: [autre identifiant]}` (§ 31) |
+| 24 | `Search` (v26) | ouvert | `{1: recherche, 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier], 3: suggestion bool}` (§ 33) |
 
 Détails :
 
@@ -301,7 +305,7 @@ Détails :
 5. **`List`** — données de l'index seulement : `{1: casier, 2: secret, 3: type, 4: titre,
    5?: identifiant, 6: [hôtes], 7: [étiquettes], 8: favori, 9: état}` (état 0 actif,
    1 corbeille), triées par titre sans casse. Recherche ≤ 1 024 octets, selon la même règle
-   que `Search` (§ 31.1), toujours triée par titre et sans suggestion. Casier : `{1: id, 2: nom, 3: personnel}`.
+   que `Search` (§ 33.1), toujours triée par titre et sans suggestion. Casier : `{1: id, 2: nom, 3: personnel}`.
 6. **`Read`** — un seul champ. Champ absent : `NotFound`. Champ d'un type non textuel :
    `Unsupported`.
 7. **`Create`** — au plus 32 champs, 64 URL, 64 étiquettes. Casier personnel par défaut. Le
@@ -523,9 +527,11 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 
 ## 10. Versions
 
-- Version actuelle : **23** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
-- La version 23 ajoute `Search` (23) (§ 31, HIR-90). Profil complet seulement. Un client ne l'envoie que pour chercher ; un noyau plus ancien répond `UnsupportedVersion`, et l'application de poste comme la ligne de commande cherchent alors avec `List`, sans ordre de pertinence ni suggestion.
-- La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour elles et pour `Search` ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
+- Version actuelle : **26** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 26 ajoute `Search` (24) (§ 33, HIR-90). Profil complet seulement. Un client ne l'envoie que pour chercher ; un noyau plus ancien répond `UnsupportedVersion`, et l'application de poste comme la ligne de commande cherchent alors avec `List`, sans ordre de pertinence ni suggestion.
+- La version 25 porte les profils (§ 32, ADR 0108) : opérations 220 à 222, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
+- La version 24 ajoute `ReadLogins` (23) et les clés d'opérations existantes qui portent ou demandent les autres identifiants d'un secret (§ 31, ADR 0107). Un client n'envoie la version 24 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`, et le client garde l'identifiant principal seul.
+- La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
 - La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
 - La version 20 ajoute l'erreur 18 `PasswordTooShort` (§ 7.1, ADR 0097) et aucune opération. Le refus ne dépend pas de la version de la requête : comme les erreurs de la version 18 (§ 27.3), il répond aussi à des opérations plus anciennes (`Init`, version 1 ; `DeviceEnrolFinish`, version 4 ; `ChangePassword` et `RecoveryUnlock`, versions 5 et 9). Un client antérieur l'affiche comme une erreur inconnue ; rien n'est créé ni changé.
 - La version 19 ajoute `SaveTargets` (18) et `CreateIn` (19), et les clés 11 et 12 de `PasskeyCreate` (§ 28, HIR-44). Profils complet et navigateur. Elle ne change rien aux autres opérations ; un client n'envoie la version 19 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`.
@@ -558,10 +564,11 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 | `init` | `Status`, `Init` (mot de passe demandé deux fois) |
 | `unlock` | `Status`, `Unlock`, `Status` |
 | `lock` | `Lock` |
-| `ls [RECHERCHE] [--corbeille]` | `List`, ou `Search` avec une recherche (suggestions sur la sortie d'erreur, § 31.3) |
+| `ls [RECHERCHE] [--corbeille]` | `List`, ou `Search` avec une recherche (suggestions sur la sortie d'erreur, § 33.3) |
 | `get NOM \| --id ID [--champ C] [--stdout]` | `List` (résolution), `Read`, `Status` |
 | `set NOM [--identifiant U] [--url U]… [--tag T]… [--note] [--generer [N]]` | `List`, (`Generate`), `Create` ou `Update` |
 | `set NOM [--url U]… [--tag T]… [--retirer-url U]… [--retirer-tag T]…` (secret existant, v15 ; sans `--identifiant` ni `--generer`, la valeur n'est pas redemandée) | `List`, `ReadSets`, `Update` |
+| `get NOM --champ identifiants`, `set NOM [--autre-identifiant U]… [--retirer-identifiant U]…` (v24, § 31) | `List`, `ReadLogins`, `Update` |
 | `rm NOM \| --id ID [--purger]` | `List`, `Delete` |
 | `gen [TAILLE] [--mode M \| --profil P] [réglages] [--stdout]` | `GenerateWith`, `Status` |
 | `status`, `stop` | `Status` ; `Shutdown` |
@@ -668,6 +675,11 @@ Décisions : ADR 0024. Code : `apps/desktop`.
   la copie du presse-papiers effacée, et le coffre reste ouvert jusqu'à l'un des
   verrouillages du noyau (inactivité, veille, session) ou à « Verrouiller ». Sans zone de
   notification, ou préférence désactivée, fermer la fenêtre arrête l'application.
+- **Recherche rapide** (ADR 0105), désactivée par défaut : un raccourci du système montre la
+  même fenêtre en petit format. Aucun message ne s'ajoute à cette API : elle emploie `List`,
+  `Read` et le déverrouillage existants, et l'affichage seul n'envoie rien de plus qu'une
+  ouverture de la fenêtre. La masquer recharge la page et oublie tout, **sauf la copie du
+  presse-papiers**, qui garde son délai et que le verrouillage et « Quitter » effacent.
 - Saisie dans une autre application (§ 18.1, ADR 0072) : elle lit le champ par `Read`, le tape
   elle-même dans la fenêtre au premier plan, puis envoie `AutoTyped`. La vue web ne reçoit que
   le nom de l'application cible. La liste « Ne plus m'avertir » est dans son fichier de
@@ -967,6 +979,7 @@ casiers partagés, sans changer leurs messages :
 | 92 | `LockerFrozen` | Casier gelé : une révocation annoncée n'a pas été reçue | — |
 | 93 | `InvitationInvalid` | Lien d'invitation mal formé, altéré ou d'une version inconnue | — |
 | 94 | `DeviceRevoked` | Cet appareil a été révoqué depuis un autre appareil du membre ; sa révocation, reçue à `Auth` et vérifiée avec la clé du membre, a fait effacer ses casiers partagés et son rattachement au serveur (ADR 0089, `sync-protocol.md` § 11.3) | — |
+| 95 | `ReadersChanged` | Un membre que l'utilisateur n'a pas accepté gagnerait la lecture des secrets déplacés ; rien n'est écrit (§ 30.2) | — |
 
 **`DeviceRevoked`** (94) — rendu par toute requête qui ouvre une session (`ServerSync` en
 pratique) quand le serveur remet à l'appareil sa propre révocation. Le noyau la vérifie (même
@@ -1604,7 +1617,8 @@ target=<terminal|application>` : ni secret, ni identifiant de secret, ni nom d'a
 
 La frappe elle-même est faite par `hirzla-desktop` (`hirzla_keystore::platform::type_into`),
 après un `Read` par champ : le noyau ne tape rien. Systèmes pris en charge : Windows
-(`SendInput`) et Linux sous X11 (XTEST) ; ni Wayland ni macOS pour l'instant.
+(`SendInput`), macOS (écriture dans le champ, ADR 0072 § 9) et Linux sous X11
+(XTEST) ; pas Wayland.
 
 ### 18.2 Points ouverts
 
@@ -2594,7 +2608,7 @@ chaque coffre, et une barre le fait sur l'écran de déverrouillage : alias, ét
 vient du registre : il est lisible sans déverrouiller (§ 25.1).
 
 **Recherche commune.** Depuis l'accueil de la liste, la recherche interroge, en plus du coffre
-actif, chaque **autre coffre ouvert** dès qu'un texte est saisi : `Search` (§ 31), corbeille
+actif, chaque **autre coffre ouvert** dès qu'un texte est saisi : `Search` (§ 33), corbeille
 exclue, au plus 8 résultats par coffre, dans l'ordre du noyau. Les suggestions d'un coffre
 s'effacent dès qu'un autre a une correspondance exacte. Chaque résultat porte l'alias de son coffre ; le
 choisir rend ce coffre actif puis montre la fiche. Un coffre verrouillé n'est ni interrogé ni
@@ -3239,11 +3253,15 @@ Profil complet seulement. Famille propre, `v = 23`, opérations 210 à 219, erre
 
 | Code | Nom | Coffre | Arguments | Résultat |
 | --- | --- | --- | --- | --- |
-| 210 | `SecretTransfer` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)], 3: casier d'arrivée bstr(16), 4?: dossier d'arrivée bstr(16)}` | `{1: [résultat], 2: liens laissés uint}` |
+| 210 | `SecretTransfer` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)], 3: casier d'arrivée bstr(16), 4?: dossier d'arrivée bstr(16), 5: [lecteur accepté]}` | `{1: [résultat], 2: liens laissés uint}` |
 | 211 | `TransferPreview` | ouvert | `{1: casier de départ bstr(16), 2: [secret bstr(16)]}` | `{1: [arrivée], 2: [bloqué]}` |
 
 La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
 
+- **lecteur accepté** : `{1: membre bstr(16), 2: empreinte tstr}`, un par membre que l'utilisateur
+  a accepté de voir gagner la lecture : la clé 7 de l'arrivée choisie, telle que
+  `TransferPreview` l'a rendue et que l'interface l'a montrée. La liste peut être vide, jamais
+  absente.
 - **résultat** : `{1: secret, 2: issue, 3?: nouvel identifiant, 4?: raison}`, un par secret
   demandé, dans l'ordre de la demande. Issue : `0` déplacé (3 présent, 4 absent) ; `1` copié,
   mais original gardé actif (3 présent) ; `2` refusé, rien n'est écrit pour ce secret (3 absent,
@@ -3268,6 +3286,7 @@ La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
    | Le membre n'écrit pas à l'arrivée (rôle, accès perdu, casier gelé, casier de politique) | `Forbidden` |
    | D'un casier partagé vers un casier du coffre, `export = false` (§ 27) | `PolicyEnforced`, sans détail |
    | Arrivée partagée et synchronisation impossible | l'erreur de la synchronisation |
+   | Après la synchronisation, un membre gagnerait la lecture sans être parmi les lecteurs acceptés, ou avec une autre empreinte | `ReadersChanged` (95) |
 
 2. **Refus d'un secret**, les autres continuent :
 
@@ -3285,8 +3304,8 @@ La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
 4. **Arrivée dans le coffre** : chaque secret est copié puis son original mis à la corbeille,
    l'un après l'autre. Au départ d'un casier partagé, la mise à la corbeille part à la prochaine
    synchronisation, comme toute écriture (§ 15.4) : le déplacement fonctionne hors ligne.
-5. **Arrivée partagée** : le noyau synchronise d'abord, pour juger sur des droits à jour ; un
-   échec refuse la demande. Il écrit ensuite toutes les copies, synchronise une fois, et ne met à
+5. **Arrivée partagée** : le noyau synchronise d'abord, pour juger sur des droits et des membres
+   à jour ; un échec refuse la demande. Il écrit ensuite toutes les copies, synchronise une fois, et ne met à
    la corbeille que les originaux dont la copie est appliquée **et** acceptée par le serveur. Il
    synchronise une dernière fois si un casier partagé a changé depuis ; un échec de cette dernière
    synchronisation ne change pas la réponse, l'écriture partira à la suivante.
@@ -3302,12 +3321,15 @@ La liste des secrets en compte de 1 à 100, sans doublon ; sinon `Malformed`.
 ### 30.3 Règles de `TransferPreview`
 
 `TransferPreview` ne fait aucun accès réseau et n'écrit rien. Elle juge sur ce que ce poste
-sait ; `SecretTransfer` juge à nouveau.
+sait ; `SecretTransfer` juge à nouveau, sur les droits comme sur les lecteurs.
 
 1. Les arrivées sont tous les autres casiers lisibles, dans l'ordre de `SaveTargets` (§ 28),
    y compris ceux qui refusent, avec leur raison (`Forbidden` ou `PolicyEnforced`). Le casier de
    politique n'y figure pas. Casier de départ inconnu : `NotFound`.
-2. L'interface montre les clés 7 et 8 **avant** d'accepter (ADR 0103 § 4). Elle ne dit jamais
+2. L'interface montre les clés 7 et 8 **avant** d'accepter (ADR 0103 § 4), et renvoie la clé 7
+   montrée dans `SecretTransfer`. Sur `ReadersChanged`, elle relit l'aperçu, montre la nouvelle
+   liste et redemande l'accord ; elle ne renvoie jamais d'elle-même une liste que l'utilisateur
+   n'a pas vue. Elle ne dit jamais
    qu'un déplacement retire la connaissance d'un secret : ceux qui l'ont lu le connaissent, et
    l'original reste dans la corbeille du casier de départ.
 
@@ -3324,26 +3346,147 @@ l'appareil ; le noyau n'écrit pas encore ce journal.
   Sans `--casier`, `mv` garde le sens du § 20. Avec le casier où le secret se trouve déjà, `mv`
   range dans le dossier donné, comme sans l'option.
 - Vers une arrivée où des membres gagnent la lecture, la commande les nomme et demande une
-  confirmation ; `--oui` la donne d'avance.
-- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List` ou de `Search`).
+  confirmation ; `--oui` la donne d'avance, pour les membres nommés seulement. Si les membres ont
+  changé entre-temps, elle les nomme et demande à nouveau ; avec `--oui`, elle s'arrête en erreur.
+- `hirzla ls --casier CASIER` ne montre qu'un casier (filtre du client sur la réponse de `List` ou
+  de `Search`).
 
-## 31. Recherche tolérante (version 23)
+## 31. Autres identifiants d'un secret (version 24)
 
-`Search` (23, HIR-90) cherche dans l'index des casiers du coffre et des casiers partagés, rend
+Décision : ADR 0107 (accepté). Format : `format.md` § 8.3 (ensemble `logins`, `Login`, format v7)
+et § 10 (clé 13 de l'index). Ticket : HIR-106. Code : `crates/hirzla-core/src/proto.rs`,
+`service.rs`.
+
+Un secret de type mot de passe garde son **identifiant principal** (champ 10) et peut en porter
+d'autres, pour le même compte : `{1: valeur, 2?: étiquette}`. Une valeur ou une étiquette vide ou
+trop longue, une clé inconnue, une liste vide ou un doublon dans une liste sont `Malformed`.
+
+### 31.1 Opérations
+
+| Code | Nom | Ajout de la version 24 |
+| --- | --- | --- |
+| 5 | `List` | `3?: bool` : rendre les autres identifiants |
+| 8 | `Update` | `10?: [identifiant à ajouter], 11?: [identifiant à retirer]` |
+| 12 | `Match` | `2?: bool` : rendre les autres identifiants |
+| 13 | `Fill` | `4?: tstr` : l'identifiant voulu (1 à 1 024 octets) |
+| 19 | `CreateIn` | `7?: [identifiant]` |
+| 20 | `MatchApp` | `2?: bool`, comme `Match` |
+| 21 | `FillApp` | `4?: tstr`, comme `Fill` |
+| 23 | `ReadLogins` | nouvelle : `{1: sélecteur}` → `{1?: [identifiant]}`, clé absente s'il n'y en a pas |
+
+1. **Entrée de liste** — elle gagne la clé `10?: [identifiant]`, absente s'il n'y en a pas. Le noyau
+   ne la donne que si la requête la demande : un client plus ancien ne la reçoit jamais.
+2. **Ordre et doublons** — partout, les identifiants montrés selon `format.md` § 8.3 : chaque
+   valeur une fois, jamais celle du principal, dans l'ordre canonique.
+3. **Recherche** — `List` cherche aussi dans les valeurs, pas dans les étiquettes, quelle que soit
+   la version de la requête.
+4. **`Match`, `MatchApp`** — mêmes secrets qu'avant. Demander les identifiants n'élargit pas le
+   choix : l'hôte ou l'application doit toujours correspondre exactement.
+5. **`Fill`, `FillApp`** — l'identifiant voulu est comparé, octet pour octet, au principal et aux
+   autres identifiants du secret. S'il n'y est pas : `NotFound`, la même réponse que pour un secret
+   qui ne correspond pas à l'origine. La réponse porte alors cet identifiant à la place du
+   principal. Le noyau n'écrit jamais dans une page une valeur que le secret ne contient pas.
+6. **`Update`** — les clés 10 et 11 s'appliquent dans la même version du secret que les champs.
+   Changer de principal : champ 10 écrit, nouveau principal retiré des autres, ancien ajouté. Le
+   coffre refuse (`InvalidInput`) une valeur déjà présente, celle du principal, plus de 8
+   identifiants ou un autre type de secret. Un retrait demande la valeur **et** l'étiquette rendues
+   par `ReadLogins`. Un identifiant ajouté et retiré dans la même requête : `InvalidInput`.
+   Le premier identifiant écrit monte le fichier du coffre en v7 (`format.md` § 5.3).
+7. **Profils** — complet : tout. Navigateur : `Match` et `Fill` avec leurs nouvelles clés ; `CreateIn`
+   seulement sans la clé 7 ; `ReadLogins` et `Update` refusés (`Unauthorized`).
+8. **Casiers partagés** — mêmes règles, sur la copie du serveur, avec les droits habituels.
+
+### 31.2 Journal
+
+`event=request op=read_logins result=<ok|nom>`, comme les autres opérations générales : jamais un
+identifiant, une étiquette ni leur nombre.
+
+## 32. Profils (version 25)
+
+Décision : ADR 0108 (accepté), étape 1. Format : `format.md` § 8.6 (type de secret 9, format v7).
+Ticket : HIR-112. Code : `crates/hirzla-core/src/profiles`. Codes : opérations **220 à 229** ; aucun
+code d'erreur propre, les codes généraux du § 7 suffisent.
+
+Ces opérations rangent, lisent et modifient un profil. Le **remplissage d'une page** (ADR 0108 § 3)
+n'en fait pas partie : il aura ses propres opérations.
+
+### 32.1 Aiguillage
+
+Mêmes règles qu'au § 17.1 : `v = 25`, sinon `UnsupportedVersion` avec `{2: [25]}` ; code de la plage
+sans opération : `UnknownOperation` ; `Status` n'annonce pas cette version. **Profil complet
+seulement** : le profil navigateur reçoit `Unauthorized`.
+
+### 32.2 Types
+
+**Profil** — map dont les clés sont les numéros de champ de `format.md` : `1?` titre, `2?` notes
+(**écriture seulement**), `3?` favori (`bool`), `60?` à `72?` coordonnées (`tstr`). Toute autre clé :
+`Malformed`.
+
+**Fiche** : `{1: état (0 actif, 1 corbeille), 2: profil sans la clé 2, 3: notes présentes (bool),
+4: [étiquette]}`, étiquettes triées.
+
+### 32.3 Opérations
+
+| Code | Nom | Coffre | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 220 | `ProfileCreate` | ouvert | `{1?: casier, 2: profil, 3?: [étiquette]}` | `{1: casier, 2: secret}` |
+| 221 | `ProfileRead` | ouvert | `{1: casier, 2: secret}` | fiche |
+| 222 | `ProfileUpdate` | ouvert | `{1: casier, 2: secret, 3?: profil, 4?: [clé à effacer]}` | — |
+
+1. **`ProfileCreate`** — titre obligatoire. Casier personnel par défaut ; un casier partagé est permis
+   selon le rôle du membre (§ 15.4). Le premier profil monte le fichier du coffre en v7 (`format.md`
+   § 5.3).
+2. **`ProfileRead`** — `NotFound` si le secret est absent, purgé ou n'est pas un profil. Les notes se
+   lisent par `Read` (6), champ 2.
+3. **`ProfileUpdate`** — au moins un changement ; une même clé ne peut pas être posée et effacée ; le
+   titre et le favori ne s'effacent pas (`InvalidInput`).
+4. **Valeurs** — le coffre applique `format.md` § 8.6, et le noyau refuse un pays inconnu
+   (`InvalidInput`, sans dire quel champ).
+5. **Autres opérations** — `List` rend un profil avec son type (9), son titre et ses étiquettes, sans
+   aucune coordonnée ; la recherche ne porte pas sur elles. `Update`, `Delete`, l'historique, les
+   dossiers et le déplacement valent comme pour tout secret. `Match` et `Fill` ne rendent jamais un
+   profil.
+
+### 32.4 Journal
+
+`event=profile_request op=<nom> result=<ok|nom>`, avec les noms `profile_create`, `profile_read` et
+`profile_update` : jamais une coordonnée, ni la liste de celles que porte un profil.
+
+### 32.5 Ligne de commande et affichage
+
+| Commande | Requêtes |
+| --- | --- |
+| `profil ajouter NOM [--<coordonnée> V]… [--casier C] [--tag T]…` | `List` (résolution de C), `ProfileCreate` |
+| `profil voir NOM \| --id ID` | `List`, `ProfileRead` |
+| `profil modifier NOM \| --id ID [--<coordonnée> V]… [--titre T] [--effacer CHAMP]…` | `List`, `ProfileUpdate` |
+| `get NOM --champ <coordonnée>` | `List`, `ProfileRead` |
+
+- Coordonnées, dans l'ordre des champs 60 à 72 : `civilite`, `prenom`, `autres-prenoms`, `nom`,
+  `naissance`, `societe`, `mail`, `telephone`, `adresse` (répétée, une fois par ligne),
+  `code-postal`, `ville`, `region`, `pays`. `--effacer` accepte aussi `notes`.
+- Les applications écrivent la date et l'adresse postale par `hirzla_core::profiles::display` : la
+  date dans l'ordre jour, mois, année ; l'adresse avec la rue, le code postal et la ville, puis la
+  région, sans le pays.
+
+## 33. Recherche tolérante (version 26)
+
+`Search` (24, HIR-90) cherche dans l'index des casiers du coffre et des casiers partagés, rend
 les secrets **du plus pertinent au moins pertinent** et, quand rien ne correspond, propose des
 orthographes proches.
 
 | Code | Nom | Coffre requis | Arguments | Résultat |
 | --- | --- | --- | --- | --- |
-| 23 | `Search` | ouvert | `{1: recherche tstr (≤ 1 024 octets), 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier], 3: suggestion bool}` |
+| 24 | `Search` | ouvert | `{1: recherche tstr (≤ 1 024 octets), 2?: inclure la corbeille}` | `{1: [entrée], 2: [casier], 3: suggestion bool}` |
 
-`entrée` et `casier` ont la forme de `List` (§ 6, point 5).
+`entrée` et `casier` ont la forme de `List` (§ 6, point 5) ; chaque entrée porte toujours les
+autres identifiants du secret, s'il en a (clé 10, § 31.1), pour que le client montre celui qui a
+été trouvé.
 
-### 31.1 Ce qui correspond
+### 33.1 Ce qui correspond
 
 1. La recherche est découpée aux espaces. Un secret correspond si **chaque mot** se trouve, en
-   entier ou à l'intérieur d'un mot plus long, dans son titre, son identifiant, un de ses
-   hôtes, une de ses étiquettes, le nom de son casier ou le nom d'un des dossiers qui le
+   entier ou à l'intérieur d'un mot plus long, dans son titre, un de ses identifiants
+   (le principal ou un autre, jamais leur étiquette), un de ses hôtes, une de ses étiquettes, le nom de son casier ou le nom d'un des dossiers qui le
    contiennent. L'ordre des mots ne compte pas. Une recherche sans mot rend tout.
 2. Ni la casse ni les accents ne comptent : décomposition NFKD, minuscules, marques
    combinantes retirées ; `ß` vaut `ss`, `œ` vaut `oe`, `æ` vaut `ae`, `ø` vaut `o`, `đ` et `ð`
@@ -3354,7 +3497,7 @@ orthographes proches.
 Une seule fonction porte cette règle (`hirzla_vault::search`), pour `List` et `Search`, pour
 les casiers du coffre et les casiers partagés.
 
-### 31.2 Ordre
+### 33.2 Ordre
 
 Chaque mot prend le meilleur de quatre rangs : début du titre, début d'un mot du titre, milieu
 d'un mot du titre, autre champ (identifiant, hôte, étiquette, casier, dossier). Un secret passe
@@ -3363,9 +3506,9 @@ puis au deuxième. À égalité encore : ordre alphabétique des titres, sans ca
 identifiant. L'ordre ne dépend que de la recherche et de l'index : le noyau ne retient ni
 fréquence, ni secrets récents, ni recherche passée. Le client garde l'ordre reçu.
 
-### 31.3 Suggestions
+### 33.3 Suggestions
 
-Seulement quand **aucun** secret ne correspond selon § 31.1. La recherche est alors découpée
+Seulement quand **aucun** secret ne correspond selon § 33.1. La recherche est alors découpée
 aussi à la ponctuation, et chaque mot peut différer d'un mot du secret, ou de son début, de
 quelques fautes (lettre ajoutée, oubliée, changée, ou deux lettres voisines inversées) :
 
@@ -3375,12 +3518,12 @@ quelques fautes (lettre ajoutée, oubliée, changée, ou deux lettres voisines i
 - 8 lettres et plus : deux fautes.
 
 Seuls les secrets qui ont le moins de fautes au total sont rendus, avec `suggestion` vrai ; à
-égalité, l'ordre du § 31.2. Rien d'assez proche : liste vide et `suggestion` faux.
+égalité, l'ordre du § 33.2. Rien d'assez proche : liste vide et `suggestion` faux.
 
 Un client présente des suggestions **comme telles**, à part des résultats. La ligne de commande
 les écrit sur la sortie d'erreur : un script ne peut pas prendre une suggestion pour un résultat.
 
-### 31.4 Ce qui reste exact
+### 33.4 Ce qui reste exact
 
 `Match`, `Fill`, `MatchApp` et `FillApp` comparent toujours l'hôte ou la liaison exactement, et
 un secret désigné par son titre (`Selector`) l'est par son titre entier. Le profil navigateur ne

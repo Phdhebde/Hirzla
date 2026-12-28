@@ -117,6 +117,13 @@ struct Invitation {
     link: Option<String>,
 }
 
+/// The address of a TOTP the camera read, if any (ADR 0106). No `Debug`: it holds a key.
+#[derive(Deserialize)]
+struct TotpAddress {
+    #[serde(default)]
+    address: Option<Zeroizing<String>>,
+}
+
 #[derive(Serialize)]
 struct Fill<'a> {
     request: u64,
@@ -284,6 +291,25 @@ impl<R: Runtime> Native<R> {
         #[cfg(not(target_os = "android"))]
         {
             let _ = |i: Invitation| i.link;
+            Ok(None)
+        }
+    }
+
+    /// The address of a TOTP the camera read (ADR 0106 § 2): given once, then forgotten by
+    /// the Kotlin layer. **It holds a key**: it never goes to the web view.
+    ///
+    /// # Errors
+    /// [`MobileError::Native`].
+    pub fn totp_take(&self) -> Result<Option<Zeroizing<String>>, MobileError> {
+        #[cfg(target_os = "android")]
+        {
+            self.run("totpTake", ())
+                .map(|t: TotpAddress| t.address)
+                .map_err(|_| MobileError::Native)
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let _ = |t: TotpAddress| t.address;
             Ok(None)
         }
     }

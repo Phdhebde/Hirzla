@@ -91,6 +91,7 @@ fn field_name(n: u64) -> &'static str {
     match NAMES.iter().find(|(f, _)| *f as u64 == n) {
         Some((_, name)) => name,
         None if (Field::RpId as u64..=Field::Discoverable as u64).contains(&n) => "passkey",
+        None if (Field::Honorific as u64..=Field::Country as u64).contains(&n) => "profile",
         None => "other",
     }
 }

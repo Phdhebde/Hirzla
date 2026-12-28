@@ -17,7 +17,35 @@ code is displayed. Available since version 1.1.0.
 3. Paste the key or address into **Two-factor authentication (TOTP)**, then click **Save**.
 4. Give the site the code shown on the details to complete activation.
 
-Hirzla does not read QR codes: always use manual entry.
+On a computer, Hirzla does not read QR codes: use manual entry.
+
+## Reading the QR code with an Android phone { #lire-le-qr-code-avec-android }
+
+This feature arrives with the version after 2.5.0.
+
+1. Open the phone's camera and point it at the QR code shown on the computer.
+2. Tap the link offered, then choose **Hirzla**. If another authenticator application is
+   installed, Android asks which one to open.
+3. Open your vault, then choose the login the code goes on, or **Create a new secret**.
+4. Give the site the code shown to complete activation.
+
+Hirzla forgets the QR code after two minutes if it was not used. If the login already has a code,
+Hirzla asks before replacing it. The notification approvals of Microsoft Authenticator are not TOTP
+codes: Hirzla does not take them over.
+
+## Bringing codes over from Google Authenticator { #reprendre-google-authenticator }
+
+On Android, with the version after 2.5.0.
+
+1. In Google Authenticator, export your accounts: the application shows one or more QR codes.
+2. Scan each QR code with the camera of the phone that has Hirzla, then choose **Hirzla**. A phone
+   cannot point at its own screen: show the QR code on another one.
+3. Tap each account to choose its secret, or **Create all** for a new secret per account left.
+
+!!! warning "An export QR code holds all your keys"
+    If you take a screenshot of it, do not send it through a messaging application or to an online
+    photo library, and delete it afterwards, trash included. Keep Google Authenticator until each
+    code from Hirzla has been accepted once.
 
 ## Creating a standalone TOTP code { #creer-un-code-totp-seul }
 

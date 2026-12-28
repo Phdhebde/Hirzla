@@ -480,6 +480,16 @@ fn local_api_requests_and_replies_print_no_secret() {
             ),
         ),
         (
+            "Reply::Logins",
+            format!(
+                "{:?}",
+                Reply::Logins(vec![hirzla_vault::secret::Login::new(
+                    SENTINEL,
+                    Some(SENTINEL)
+                )])
+            ),
+        ),
+        (
             "SelfRequest::ChangePassword",
             format!(
                 "{:?}",

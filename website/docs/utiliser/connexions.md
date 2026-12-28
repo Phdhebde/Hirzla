@@ -13,7 +13,7 @@ de version l'annoncent avec la 1.1.0).
 
 ## Ranger une clé SSH
 
-1. Cliquez sur **Nouveau secret**, type **Clé SSH**.
+1. Cliquez sur **Ajouter**, puis **Clé SSH**.
 2. Donnez un **Titre**.
 3. « Fichier de la clé privée » : cliquez sur **Choisir…** et désignez votre clé (format OpenSSH,
    qui commence par `-----BEGIN OPENSSH PRIVATE KEY-----`).
@@ -37,7 +37,8 @@ La fiche d'une clé SSH montre la « Clé publique » (bouton **Copier la clé p
 
 ## Créer une connexion SSH
 
-1. Cliquez sur **Nouveau secret**, type **Connexion SSH**.
+1. Cliquez sur **Ajouter**, puis **Connexion SSH, SFTP ou RDP**. SFTP passe par SSH : la même
+   connexion sert aux deux.
 2. Renseignez :
 
     | Champ | Contenu |
@@ -46,6 +47,7 @@ La fiche d'une clé SSH montre la « Clé publique » (bouton **Copier la clé p
     | Hôte (nom ou adresse) | Obligatoire : nom de la machine ou adresse IP |
     | Port | Facultatif, de 1 à 65535 ; 22 par défaut |
     | Identifiant | Le compte sur la machine |
+    | Se connecter avec | Mot de passe, clé SSH ou les deux : seuls les champs utiles s'affichent |
     | Mot de passe | Facultatif ; **Générer** en tire un |
     | Clé SSH du coffre | Une clé SSH déjà rangée dans le coffre |
     | Rebond (connexion SSH par laquelle passer) | Une autre connexion SSH qui sert de bastion |
@@ -112,6 +114,9 @@ le mot de passe au client RDP. Pour vous connecter :
    application…** dans la fenêtre du client ;
 2. comparez l'empreinte affichée par votre client à celle de la fiche ;
 3. pour une connexion par clé, utilisez votre propre fichier de clé.
+
+La fiche d'une connexion SSH donne les commandes `ssh` et `sftp` toutes prêtes, chacune avec son
+bouton **Copier** : collez-la dans votre terminal. Elle ne contient ni le mot de passe ni la clé.
 
 En ligne de commande, `hirzla connexion voir NOM` affiche la commande `ssh` correspondante
 (`ssh -p PORT -J REBOND identifiant@hôte`), à recopier.
