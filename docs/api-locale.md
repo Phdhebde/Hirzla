@@ -18,7 +18,8 @@ modification des adresses et des étiquettes (version 15, § 24) par l'ADR 0082 
 coffres par appareil (version 16, § 25) par l'ADR 0085 (accepté) ; les liaisons d'application
 d'un secret (version 21, § 29) par l'ADR 0092 § 3 (accepté) ; le déplacement d'un secret vers un
 autre casier (version 23, § 30) par l'ADR 0103 (accepté) ; les autres identifiants d'un secret
-(version 24, § 31) par l'ADR 0107 (accepté).
+(version 24, § 31) par l'ADR 0107 (accepté) ; les profils (version 25, § 32) par l'ADR 0108
+(accepté).
 
 Code : `crates/hirzla-core` (`proto`, `transport`, `auth`, `service`, `daemon`, `client`,
 `registry`),
@@ -526,6 +527,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 ## 10. Versions
 
 - Version actuelle : **24** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 25 porte les profils (§ 32, ADR 0108) : opérations 220 à 222, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
 - La version 24 ajoute `ReadLogins` (23) et les clés d'opérations existantes qui portent ou demandent les autres identifiants d'un secret (§ 31, ADR 0107). Un client n'envoie la version 24 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`, et le client garde l'identifiant principal seul.
 - La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
 - La version 21 ajoute `MatchApp` (20), `FillApp` (21), `ReadApps` (22) et les clés 8 et 9 d'`Update` (§ 29, ADR 0092 § 3). Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 21 que pour ces trois opérations et pour un `Update` qui porte l'une de ces clés ; un noyau plus ancien répond `UnsupportedVersion`, et le client ne propose pas d'enregistrer l'application.
@@ -3378,3 +3380,54 @@ trop longue, une clé inconnue, une liste vide ou un doublon dans une liste sont
 
 `event=request op=read_logins result=<ok|nom>`, comme les autres opérations générales : jamais un
 identifiant, une étiquette ni leur nombre.
+
+## 32. Profils (version 25)
+
+Décision : ADR 0108 (accepté), étape 1. Format : `format.md` § 8.6 (type de secret 9, format v7).
+Ticket : HIR-112. Code : `crates/hirzla-core/src/profiles`. Codes : opérations **220 à 229** ; aucun
+code d'erreur propre, les codes généraux du § 7 suffisent.
+
+Ces opérations rangent, lisent et modifient un profil. Le **remplissage d'une page** (ADR 0108 § 3)
+n'en fait pas partie : il aura ses propres opérations.
+
+### 32.1 Aiguillage
+
+Mêmes règles qu'au § 17.1 : `v = 25`, sinon `UnsupportedVersion` avec `{2: [25]}` ; code de la plage
+sans opération : `UnknownOperation` ; `Status` n'annonce pas cette version. **Profil complet
+seulement** : le profil navigateur reçoit `Unauthorized`.
+
+### 32.2 Types
+
+**Profil** — map dont les clés sont les numéros de champ de `format.md` : `1?` titre, `2?` notes
+(**écriture seulement**), `3?` favori (`bool`), `60?` à `72?` coordonnées (`tstr`). Toute autre clé :
+`Malformed`.
+
+**Fiche** : `{1: état (0 actif, 1 corbeille), 2: profil sans la clé 2, 3: notes présentes (bool),
+4: [étiquette]}`, étiquettes triées.
+
+### 32.3 Opérations
+
+| Code | Nom | Coffre | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 220 | `ProfileCreate` | ouvert | `{1?: casier, 2: profil, 3?: [étiquette]}` | `{1: casier, 2: secret}` |
+| 221 | `ProfileRead` | ouvert | `{1: casier, 2: secret}` | fiche |
+| 222 | `ProfileUpdate` | ouvert | `{1: casier, 2: secret, 3?: profil, 4?: [clé à effacer]}` | — |
+
+1. **`ProfileCreate`** — titre obligatoire. Casier personnel par défaut ; un casier partagé est permis
+   selon le rôle du membre (§ 15.4). Le premier profil monte le fichier du coffre en v7 (`format.md`
+   § 5.3).
+2. **`ProfileRead`** — `NotFound` si le secret est absent, purgé ou n'est pas un profil. Les notes se
+   lisent par `Read` (6), champ 2.
+3. **`ProfileUpdate`** — au moins un changement ; une même clé ne peut pas être posée et effacée ; le
+   titre et le favori ne s'effacent pas (`InvalidInput`).
+4. **Valeurs** — le coffre applique `format.md` § 8.6, et le noyau refuse un pays inconnu
+   (`InvalidInput`, sans dire quel champ).
+5. **Autres opérations** — `List` rend un profil avec son type (9), son titre et ses étiquettes, sans
+   aucune coordonnée ; la recherche ne porte pas sur elles. `Update`, `Delete`, l'historique, les
+   dossiers et le déplacement valent comme pour tout secret. `Match` et `Fill` ne rendent jamais un
+   profil.
+
+### 32.4 Journal
+
+`event=profile_request op=<nom> result=<ok|nom>`, avec les noms `profile_create`, `profile_read` et
+`profile_update` : jamais une coordonnée, ni la liste de celles que porte un profil.

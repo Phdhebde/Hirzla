@@ -600,9 +600,13 @@ fn concurrent_link_writes_merge_as_registers() {
 }
 
 #[test]
-fn connection_types_belong_to_format_version_2() {
+fn each_type_belongs_to_its_format_version() {
     for t in SecretType::ALL {
-        let expected = if t.is_connection() { 2 } else { 1 };
+        let expected = match t {
+            SecretType::Profile => 7,
+            t if t.is_connection() => 2,
+            _ => 1,
+        };
         assert_eq!(t.min_format_version(), expected);
     }
     assert_eq!(SecretType::SshConnection.default_port(), Some(22));
@@ -1154,6 +1158,10 @@ fn sample(kind: Kind, f: Field) -> FieldValue {
         }),
         Kind::HostKey => FieldValue::text(&format!("SHA256:{}", "a".repeat(43))),
         Kind::Folder => FieldValue::Folder(Some([4; 16])),
+        Kind::Line(_) => FieldValue::text(&format!("valeur-{n}")),
+        Kind::Address(_) => FieldValue::text(&format!("ligne-{n}\nligne-2")),
+        Kind::Date => FieldValue::text("1988-02-29"),
+        Kind::Country => FieldValue::text("FR"),
     }
 }
 
@@ -1751,4 +1759,113 @@ proptest::proptest! {
 
 fn login_edits() -> impl proptest::strategy::Strategy<Value = Vec<(u8, u8, bool)>> {
     proptest::collection::vec((0u8..3, 0u8..4, proptest::bool::ANY), 0..6)
+}
+
+/// A profile with these fields, besides its title.
+fn profile(fields: &[(Field, &str)]) -> Result<SecretBody, EditError> {
+    apply_edit(
+        None,
+        [7; 16],
+        SecretType::Profile,
+        Vec::new(),
+        SecretEdit {
+            set: [(Field::Title, "Personnel")]
+                .iter()
+                .chain(fields)
+                .map(|(f, v)| (*f, FieldValue::text(v)))
+                .collect(),
+            ..SecretEdit::default()
+        },
+        stamp(1),
+        dot(1),
+        || [9; 16],
+    )
+}
+
+/// § 8.6, ADR 0108: every detail reads back, and none enters the index.
+#[test]
+fn a_profile_reads_back_and_its_details_stay_out_of_the_index() {
+    let details = [
+        (Field::Honorific, "Mme"),
+        (Field::GivenName, "Camille"),
+        (Field::AdditionalName, "Andréa"),
+        (Field::FamilyName, "Durand"),
+        (Field::BirthDate, "2000-02-29"),
+        (Field::Organization, "Atelier Durand"),
+        (Field::Email, "camille@exemple.org"),
+        (Field::Phone, "+33 6 12 34 56 78"),
+        (Field::StreetAddress, "12 rue des Lilas\nBâtiment B"),
+        (Field::PostalCode, "01000"),
+        (Field::Locality, "Bourg-en-Bresse"),
+        (Field::Region, "Ain"),
+        (Field::Country, "FR"),
+    ];
+    assert_eq!(details.map(|(f, _)| f), Field::PROFILE);
+    let b = profile(&details).unwrap();
+    assert!(roundtrip(&b) == b);
+    assert_eq!(b.min_format_version(), PROFILE_FORMAT_VERSION);
+    for f in Field::PROFILE {
+        assert!(is_sensitive(SecretType::Profile, f), "{f:?}");
+        for t in SecretType::ALL {
+            assert_eq!(field_spec(t, f).is_some(), t == SecretType::Profile);
+        }
+    }
+    let entry = IndexEntry::of(&b, Vec::new());
+    assert!(entry.username.is_none() && entry.hosts.is_empty());
+}
+
+/// § 8.6: what is refused on write is refused on read.
+#[test]
+fn a_profile_refuses_malformed_details() {
+    let long = "a".repeat(257);
+    for (f, v) in [
+        (Field::GivenName, ""),
+        (Field::GivenName, long.as_str()),
+        (Field::GivenName, "Ca\nmille"),
+        (Field::Phone, "06\u{7}"),
+        (Field::StreetAddress, ""),
+        (Field::StreetAddress, "12 rue des Lilas\n"),
+        (Field::StreetAddress, "1\r\n2"),
+        (Field::StreetAddress, "1\n2\n3\n4\n5"),
+        (Field::BirthDate, "1900-02-29"),
+        (Field::BirthDate, "2001-04-31"),
+        (Field::BirthDate, "2001-13-01"),
+        (Field::BirthDate, "2001-00-10"),
+        (Field::BirthDate, "2001-01-00"),
+        (Field::BirthDate, "0000-01-01"),
+        (Field::BirthDate, "2001-1-1"),
+        (Field::BirthDate, "+001-01-01"),
+        (Field::BirthDate, "01/02/2001"),
+        (Field::Country, "fr"),
+        (Field::Country, "F"),
+        (Field::Country, "FRA"),
+        (Field::Country, "É"),
+        // Fields of the other types.
+        (Field::Username, "camille"),
+        (Field::Password, "x"),
+    ] {
+        assert!(
+            matches!(profile(&[(f, v)]), Err(EditError::NotAllowed)),
+            "{f:?} {v:?}"
+        );
+        assert!(
+            field_value_from_value(SecretType::Profile, f, &Value::text(v)).is_err(),
+            "{f:?} {v:?}"
+        );
+    }
+    // A country code of a later list is still read: only its form is checked.
+    assert!(profile(&[(Field::Country, "ZZ")]).is_ok());
+}
+
+#[test]
+fn the_list_of_countries_is_sorted_and_complete() {
+    let all: Vec<&[u8]> = COUNTRIES.as_bytes().chunks(2).collect();
+    assert_eq!(all.len(), 249);
+    assert!(all.windows(2).all(|w| w[0] < w[1]));
+    for c in ["FR", "BE", "CH", "DE", "ES", "IT", "GB", "US", "RE"] {
+        assert!(is_known_country(c), "{c}");
+    }
+    for c in ["ZZ", "XK", "UK", "EU", "fr", "", "FRA"] {
+        assert!(!is_known_country(c), "{c}");
+    }
 }

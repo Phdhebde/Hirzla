@@ -32,6 +32,7 @@ use crate::methods::proto::{MethodCode, MethodReply, MethodRequest, METHOD_OPS};
 use crate::methods::service::{run_gesture, MethodRefusal, Prepared};
 use crate::org::proto::{OrgReply, OrgRequest, ORG_OPS};
 use crate::passkey::proto::{PasskeyCode, PasskeyReply, PasskeyRequest, PASSKEY_OPS};
+use crate::profiles::proto::{ProfileReply, ProfileRequest, PROFILE_OPS};
 use crate::proto::{
     peek_op, read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Op, Reply, Request,
 };
@@ -885,6 +886,14 @@ family!(
     ErrorCode::Unauthorized
 );
 family!(
+    Profiles,
+    ProfileRequest,
+    ProfileReply,
+    ErrorCode,
+    ProfileRequest,
+    ErrorCode::Unauthorized
+);
+family!(
     Totp,
     TotpRequest,
     TotpReply,
@@ -1162,6 +1171,9 @@ fn serve_families(
         }
         o if CONNECTION_OPS.contains(&o) => {
             serve_family::<Connections>(c, log, frame, full, |r| lock().handle_connection(r))
+        }
+        o if PROFILE_OPS.contains(&o) => {
+            serve_family::<Profiles>(c, log, frame, full, |r| lock().handle_profile(r))
         }
         o if TOTP_OPS.contains(&o) => {
             serve_family::<Totp>(c, log, frame, full, |r| lock().handle_totp(r))

@@ -1,9 +1,9 @@
 //! Secret versions (`SecretBody`, § 7.3), locker metadata (`LockerBody`, § 7.4), the field
-//! schema of the eight secret types (§ 8), the merge rules (`sync-protocol.md` § 8) and the
+//! schema of the nine secret types (§ 8), the merge rules (`sync-protocol.md` § 8) and the
 //! index entries (§ 10). Types 7 and 8 (SSH and RDP connections) belong to format version 2
 //! (§ 8.5, ADR 0067); the `folder` field and the folders of a locker to version 3 (§ 7.5,
 //! ADR 0076); the application links of a secret to version 5 (§ 8.3, ADR 0092); its other
-//! logins to version 7 (§ 8.3, ADR 0107).
+//! logins to version 7 (§ 8.3, ADR 0107), and so does type 9 (profile, § 8.6, ADR 0108).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -38,11 +38,13 @@ pub enum SecretType {
     SshConnection = 7,
     /// RDP connection (format version 2).
     RdpConnection = 8,
+    /// Profile: the contact details of a person (format version 7).
+    Profile = 9,
 }
 
 impl SecretType {
     /// All types.
-    pub const ALL: [SecretType; 8] = [
+    pub const ALL: [SecretType; 9] = [
         SecretType::Password,
         SecretType::SshKey,
         SecretType::Totp,
@@ -51,12 +53,15 @@ impl SecretType {
         SecretType::File,
         SecretType::SshConnection,
         SecretType::RdpConnection,
+        SecretType::Profile,
     ];
 
     /// The first format version that knows this type (`docs/format.md` § 5.3).
     #[must_use]
     pub fn min_format_version(self) -> u16 {
-        if self.is_connection() {
+        if self == SecretType::Profile {
+            PROFILE_FORMAT_VERSION
+        } else if self.is_connection() {
             2
         } else {
             1
@@ -138,10 +143,36 @@ pub enum Field {
     Jump = 54,
     /// Host key fingerprint of a connection.
     HostKey = 55,
+    /// Form of address of a profile.
+    Honorific = 60,
+    /// First name of a profile.
+    GivenName = 61,
+    /// Other first names of a profile.
+    AdditionalName = 62,
+    /// Family name of a profile.
+    FamilyName = 63,
+    /// Birth date of a profile, `YYYY-MM-DD`.
+    BirthDate = 64,
+    /// Company of a profile.
+    Organization = 65,
+    /// Mail address of a profile.
+    Email = 66,
+    /// Phone number of a profile, as typed.
+    Phone = 67,
+    /// Street address of a profile, 1 to 4 lines.
+    StreetAddress = 68,
+    /// Postal code of a profile.
+    PostalCode = 69,
+    /// City of a profile.
+    Locality = 70,
+    /// Region or state of a profile.
+    Region = 71,
+    /// Country of a profile, ISO 3166-1 alpha-2 code.
+    Country = 72,
 }
 
 impl Field {
-    const ALL: [Field; 24] = [
+    const ALL: [Field; 37] = [
         Field::Title,
         Field::Notes,
         Field::Favorite,
@@ -166,6 +197,36 @@ impl Field {
         Field::SshKeyLink,
         Field::Jump,
         Field::HostKey,
+        Field::Honorific,
+        Field::GivenName,
+        Field::AdditionalName,
+        Field::FamilyName,
+        Field::BirthDate,
+        Field::Organization,
+        Field::Email,
+        Field::Phone,
+        Field::StreetAddress,
+        Field::PostalCode,
+        Field::Locality,
+        Field::Region,
+        Field::Country,
+    ];
+
+    /// The fields that only a profile has (§ 8.6), in the order of their numbers.
+    pub const PROFILE: [Field; 13] = [
+        Field::Honorific,
+        Field::GivenName,
+        Field::AdditionalName,
+        Field::FamilyName,
+        Field::BirthDate,
+        Field::Organization,
+        Field::Email,
+        Field::Phone,
+        Field::StreetAddress,
+        Field::PostalCode,
+        Field::Locality,
+        Field::Region,
+        Field::Country,
     ];
 
     /// The field from its number (§ 8).
@@ -229,6 +290,14 @@ enum Kind {
     HostKey,
     /// Folder: an `ID16`, or `null` for the root of the locker (§ 7.5).
     Folder,
+    /// One line of a profile: not empty, no control character (§ 8.6).
+    Line(usize),
+    /// Street address of a profile: 1 to 4 lines (§ 8.6).
+    Address(usize),
+    /// Calendar date, `YYYY-MM-DD` (§ 8.6).
+    Date,
+    /// Two capital letters (§ 8.6).
+    Country,
 }
 
 /// Longest host of a connection, in bytes.
@@ -264,6 +333,69 @@ pub fn is_valid_host_key(s: &str) -> bool {
             && d.bytes()
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/'))
     })
+}
+
+/// Most lines of the street address of a profile.
+pub const MAX_ADDRESS_LINES: usize = 4;
+/// Length of a calendar date.
+const DATE_LEN: usize = 10;
+
+/// Whether `s` is an acceptable line of a profile (§ 8.6).
+fn is_valid_line(s: &str) -> bool {
+    !s.is_empty() && !s.chars().any(char::is_control)
+}
+
+/// Whether `s` is an acceptable street address (§ 8.6): 1 to 4 lines, none of them empty,
+/// separated by U+000A.
+fn is_valid_address(s: &str) -> bool {
+    s.split('\n').count() <= MAX_ADDRESS_LINES && s.split('\n').all(is_valid_line)
+}
+
+/// Whether `s` is a date of the Gregorian calendar written `YYYY-MM-DD` (§ 8.6).
+#[must_use]
+pub fn is_valid_date(s: &str) -> bool {
+    let b = s.as_bytes();
+    let shape = b.len() == DATE_LEN
+        && b.iter().enumerate().all(|(i, c)| match i {
+            4 | 7 => *c == b'-',
+            _ => c.is_ascii_digit(),
+        });
+    if !shape {
+        return false;
+    }
+    let part = |r: core::ops::Range<usize>| s.get(r).and_then(|t| t.parse::<u16>().ok());
+    let (Some(year), Some(month), Some(day)) = (part(0..4), part(5..7), part(8..10)) else {
+        return false;
+    };
+    let leap = (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    year > 0 && (1..=days).contains(&day)
+}
+
+/// Whether `s` has the form of a country code (§ 8.6). The list of countries changes: a
+/// reader checks the form only, the core checks the list when it writes.
+fn is_country_form(s: &str) -> bool {
+    s.len() == 2 && s.bytes().all(|b| b.is_ascii_uppercase())
+}
+
+/// The countries of ISO 3166-1, two letters each, sorted.
+const COUNTRIES: &str = "ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBVBW\
+BYBZCACCCDCFCGCHCICKCLCMCNCOCRCUCVCWCXCYCZDEDJDKDMDODZECEEEGEHERESETFIFJFKFMFOFRGAGBGDGEGFGGGH\
+GIGLGMGNGPGQGRGSGTGUGWGYHKHMHNHRHTHUIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLI\
+LKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPEPFPG\
+PHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTN\
+TOTRTTTVTWTZUAUGUMUSUYUZVAVCVEVGVIVNVUWFWSYEYTZAZMZW";
+
+/// Whether `s` is a country code of ISO 3166-1 alpha-2 (§ 8.6, rule of the writer).
+#[must_use]
+pub fn is_known_country(s: &str) -> bool {
+    is_country_form(s) && COUNTRIES.as_bytes().chunks(2).any(|c| c == s.as_bytes())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -321,6 +453,20 @@ fn field_spec(t: SecretType, f: Field) -> Option<FieldSpec> {
             sensitive: false,
         }),
         Field::Discoverable if t == T::Passkey => s(Kind::Bool, false),
+        // Contact details never enter the index (ADR 0108 § 1).
+        _ if t != T::Profile => None,
+        Field::Honorific | Field::Phone => s(Kind::Line(64), true),
+        Field::GivenName
+        | Field::AdditionalName
+        | Field::FamilyName
+        | Field::Organization
+        | Field::Locality
+        | Field::Region => s(Kind::Line(256), true),
+        Field::BirthDate => s(Kind::Date, true),
+        Field::Email => s(Kind::Line(1024), true),
+        Field::StreetAddress => s(Kind::Address(1024), true),
+        Field::PostalCode => s(Kind::Line(32), true),
+        Field::Country => s(Kind::Country, true),
         _ => None,
     }
 }
@@ -458,6 +604,9 @@ pub struct AttachmentRef {
 
 /// First format version that knows the other logins of a secret (§ 5.3, § 8.3, ADR 0107).
 pub const LOGINS_FORMAT_VERSION: u16 = 7;
+/// First format version that knows profiles (§ 5.3, § 8.6, ADR 0108): the same as the other
+/// logins, so that devices are updated once.
+pub const PROFILE_FORMAT_VERSION: u16 = LOGINS_FORMAT_VERSION;
 /// Most other logins written in one secret (§ 8.3).
 pub const MAX_LOGINS: usize = 8;
 /// Most visible elements read in the set: concurrent additions may pass [`MAX_LOGINS`].
@@ -791,11 +940,24 @@ fn field_from_value(kind: Kind, v: &Value) -> Result<FieldValue, CborError> {
             }
             FieldValue::Text(Zeroizing::new(t.to_owned()))
         }
+        Kind::Line(max) | Kind::Address(max) => checked_text(kind, max, v)?,
+        Kind::Date => checked_text(kind, DATE_LEN, v)?,
+        Kind::Country => checked_text(kind, 2, v)?,
         Kind::Folder => match v {
             Value::Null => FieldValue::Folder(None),
             f => FieldValue::Folder(Some(fixed::<16>(f)?)),
         },
     })
+}
+
+/// A text of at most `max` bytes under the rules of `kind`.
+fn checked_text(kind: Kind, max: usize, v: &Value) -> Result<FieldValue, CborError> {
+    let t = FieldValue::Text(Zeroizing::new(text_max(v, max)?.to_owned()));
+    if kind_matches(kind, &t) {
+        Ok(t)
+    } else {
+        Err(CborError::Malformed)
+    }
 }
 
 fn kind_matches(kind: Kind, v: &FieldValue) -> bool {
@@ -817,6 +979,10 @@ fn kind_matches(kind: Kind, v: &FieldValue) -> bool {
         (Kind::Link, FieldValue::Link(_)) => true,
         (Kind::HostKey, FieldValue::Text(t)) => is_valid_host_key(t),
         (Kind::Folder, FieldValue::Folder(_)) => true,
+        (Kind::Line(max), FieldValue::Text(t)) => t.len() <= max && is_valid_line(t),
+        (Kind::Address(max), FieldValue::Text(t)) => t.len() <= max && is_valid_address(t),
+        (Kind::Date, FieldValue::Text(t)) => is_valid_date(t),
+        (Kind::Country, FieldValue::Text(t)) => is_country_form(t),
         _ => false,
     }
 }
@@ -1180,7 +1346,7 @@ impl SecretBody {
     }
 
     /// The first format version that can hold this version (`docs/format.md` § 5.3): 7 if its
-    /// sets carry other logins, even all removed (ADR 0107), 6 if it
+    /// sets carry other logins, even all removed (ADR 0107), or for a profile (ADR 0108), 6 if it
     /// carries an attachment with a digest, even removed (ADR 0100), 5 if its sets carry
     /// application links, even all removed (ADR 0092), 3 if it carries a folder (ADR 0076),
     /// else that of its type.
@@ -1191,7 +1357,7 @@ impl SecretBody {
                 .iter()
                 .any(|e| matches!(&e.value, SetValue::Attachment(a) if a.digest.is_some()))
         });
-        if self.sets.contains_key(&SetKind::Logins) {
+        if self.sets.contains_key(&SetKind::Logins) || self.secret_type == SecretType::Profile {
             LOGINS_FORMAT_VERSION
         } else if digest {
             DIGEST_FORMAT_VERSION

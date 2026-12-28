@@ -9,7 +9,7 @@
   épinglé (ADR 0086) vit dans l'annexe du mode Serveur (§ 15, version 6), pas dans le coffre :
   il ne change pas `FORMAT_VERSION`.
 - Documents liés : `docs/crypto.md` (mécanismes), `docs/sync-protocol.md` (sémantique des
-  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092, 0100, 0101, 0107.
+  opérations, fusion, échanges), ADR 0002, 0005, 0006, 0010, 0067, 0076, 0087, 0092, 0100, 0101, 0107, 0108.
 
 La version 2 ajoute les connexions SSH et RDP : types de secret 7 et 8, champs 50 à 55, lien
 de secret (§ 8.1, § 8.3, § 8.5). La version 3 ajoute les dossiers d'un casier : clé 3 de
@@ -19,7 +19,7 @@ version 5 ajoute les liaisons d'application d'un secret : ensemble 5 `apps`, `Ap
 de l'index (§ 8.3, § 10, ADR 0092 § 3). La version 6 ajoute l'empreinte du contenu d'un
 fichier joint : clé 7 d'`AttachmentRef` (§ 8.4, ADR 0100). La version 7 ajoute les autres
 identifiants d'un secret : ensemble 6 `logins`, `Login`, clé 13 de l'index (§ 8.3, § 10,
-ADR 0107). Tout le
+ADR 0107), et les profils : type de secret 9, champs 60 à 72 (§ 8.1, § 8.6, ADR 0108). Tout le
 reste est celui de la version 1. Les étiquettes
 `hirzla/v1/…` (§ 2.5) nomment la génération du schéma cryptographique, qui ne change pas.
 
@@ -687,7 +687,7 @@ Dans cet ordre. Le premier échec arrête l'ouverture.
 Un fichier dont `format_version` est inconnu est refusé, même plus récent. Un `user_version`
 différent du `format_version` de l'en-tête est refusé (`Corrupt`).
 
-**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092, ADR 0100, ADR 0107).** Un lecteur v7
+**Versions lues et montée de version (ADR 0067, ADR 0076, ADR 0087, ADR 0092, ADR 0100, ADR 0107, ADR 0108).** Un lecteur v7
 ouvre les fichiers v1 à v7, et ne réécrit rien à l'ouverture. Un coffre neuf est créé en v3. Un coffre
 reste dans sa version tant qu'aucun objet d'une version plus récente n'y est écrit :
 
@@ -699,12 +699,12 @@ reste dans sa version tant qu'aucun objet d'une version plus récente n'y est é
   éléments ont été retirés ;
 - objet v6 : version de secret dont un élément d'`attachments`, même retiré, porte la clé 7
   `digest` (§ 8.4) ;
-- objet v7 : version de secret dont `sets` porte la clé 6 `logins` (§ 8.3), même si tous ses
-  éléments ont été retirés.
+- objets v7 : version de secret dont `sets` porte la clé 6 `logins` (§ 8.3), même si tous ses
+  éléments ont été retirés ; secret de type 9 (§ 8.1, § 8.6).
 
 Le rédacteur monte le fichier **dans la transaction** qui écrit le premier de ces objets, à la
 version qu'il demande (un dossier écrit dans un coffre v1 le passe directement en v3, une
-liaison d'application en v5, un fichier joint en v6, un second identifiant en v7) : il
+liaison d'application en v5, un fichier joint en v6, un second identifiant ou un profil en v7) : il
 réécrit `header.body` avec le nouveau `format_version`, `header.auth`, et `user_version`, avec
 l'opération elle-même. Il n'y a pas de retour en arrière. Un rédacteur n'écrit jamais un objet
 d'une version plus récente que celle du fichier.
@@ -1062,10 +1062,12 @@ un descendant. Deux frères peuvent porter le même nom.
 | 6 | Fichier joint | `File` |
 | 7 | Connexion SSH | `SshConnection` |
 | 8 | Connexion RDP | `RdpConnection` |
+| 9 | Profil | `Profile` |
 
-Les types 7 et 8 sont propres à la **version 2** (§ 5.3, § 8.5, ADR 0067).
+Les types 7 et 8 sont propres à la **version 2** (§ 5.3, § 8.5, ADR 0067). Le type 9 est propre à
+la **version 7** (§ 5.3, § 8.6, ADR 0108).
 
-Le format **stocke** ces huit types. Le calcul d'un code TOTP et la signature avec une clé
+Le format **stocke** ces neuf types. Le calcul d'un code TOTP et la signature avec une clé
 d'accès ou une clé SSH suivent l'ADR 0010 (accepté) et la section « Mécanismes
 d'interopérabilité » de `docs/crypto.md`. Ces mécanismes sont hors du périmètre post-quantique.
 
@@ -1118,6 +1120,7 @@ Règle de fusion par champ, appliquée selon `sync-protocol.md` § 8 :
 | 7 | 53 | `fields` | `ssh_key` | `SecretLink` (§ 8.5) | R | Non | Cible de type 2 |
 | 7, 8 | 54 | `fields` | `jump` | `SecretLink` (§ 8.5) | R | Non | Cible de type 7 |
 | 7, 8 | 55 | `fields` | `host_key` | `tstr` (empreinte, § 8.5) | R | Non | 50 exactement |
+| 9 | 60 à 72 | `fields` | Coordonnées | `tstr` (§ 8.6) | R | Oui | § 8.6 |
 
 Un champ absent du tableau pour un type est interdit dans ce type. `Note` (5) n'a que les
 champs communs : sa valeur est `notes`.
@@ -1265,6 +1268,35 @@ Un lien est une **référence faible** :
 
 Authentification d'une connexion SSH : `password`, `ssh_key`, les deux, ou aucun (agent ou clé
 hors du coffre). Connexion RDP : `password`.
+
+### 8.6 Profils (v7)
+
+Un profil garde les coordonnées d'une personne (ADR 0108). Tous ses champs propres sont
+facultatifs, de valeur `tstr` et de règle R. Aucun n'entre dans l'index.
+
+| Clé | Nom | Contenu | Limite en octets |
+| --- | --- | --- | --- |
+| 60 | `honorific` | Civilité, texte libre | 64 |
+| 61 | `given_name` | Prénom | 256 |
+| 62 | `additional_name` | Autres prénoms | 256 |
+| 63 | `family_name` | Nom | 256 |
+| 64 | `birth_date` | Date `AAAA-MM-JJ` du calendrier grégorien, année 1 au moins | 10 exactement |
+| 65 | `organization` | Société | 256 |
+| 66 | `email` | Mail | 1 024 |
+| 67 | `phone` | Téléphone, tel que saisi | 64 |
+| 68 | `street_address` | Adresse, 1 à 4 lignes séparées par U+000A | 1 024 |
+| 69 | `postal_code` | Code postal, texte (zéros de tête gardés) | 32 |
+| 70 | `locality` | Ville | 256 |
+| 71 | `region` | Région ou État | 256 |
+| 72 | `country` | Code ISO 3166-1 alpha-2 | 2 exactement |
+
+1. Une valeur vide ou qui porte un caractère de contrôle est refusée, en lecture comme en
+   écriture. `street_address` admet U+000A entre deux lignes, dont aucune n'est vide.
+2. `country` : le lecteur contrôle la forme (deux majuscules ASCII) ; le noyau refuse en plus
+   d'écrire un code absent de la liste ISO 3166-1 qu'il connaît. La liste change avec le temps :
+   un code ajouté plus tard ne rend pas un profil illisible.
+3. Un lecteur antérieur à la v7 rejette (`TypeRule`) un secret de type 9 et ne le montre pas. Les
+   autres secrets du casier restent lisibles.
 
 ## 9. Historique des versions et suppression
 
@@ -1749,7 +1781,8 @@ son propre coffre comme un **nouveau casier**. Le fichier ne porte aucun identif
 clé, aucun horodatage ni aucune signature du coffre de l'expéditeur. Il ne change pas le
 format du coffre et n'a pas d'effet sur `format_version`. Code : `hirzla_vault::export`.
 
-La version 2 (ADR 0107) ajoute la clé 6 `logins` aux `sets` d'un secret. Le rédacteur ne l'écrit
+La version 2 (ADR 0107, ADR 0108) ajoute la clé 6 `logins` aux `sets` d'un secret, et les secrets
+de type 9 (profils). Le rédacteur ne l'écrit
 que si un secret du fichier en porte une ; sinon le fichier reste en version 1. Une version de
 Hirzla qui ne lit que la version 1 refuse un fichier de version 2 au lieu d'en perdre les
 identifiants.

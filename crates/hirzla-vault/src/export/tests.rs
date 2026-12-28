@@ -591,6 +591,29 @@ fn several_logins_make_a_version_2_export() {
     assert_eq!(refusal_of_seal(&key), ExportRefusal::Malformed);
 }
 
+/// § 16.3, ADR 0108: a profile makes a version 2 export too, and reads back.
+#[test]
+fn a_profile_makes_a_version_2_export() {
+    let mut c = content();
+    c.secrets.push(ExportSecret {
+        secret_type: SecretType::Profile,
+        fields: vec![
+            (Field::Title, FieldValue::text("Personnel")),
+            (Field::GivenName, FieldValue::text("Camille")),
+        ],
+        links: Vec::new(),
+        sets: Vec::new(),
+        logins: Vec::new(),
+        custom: Vec::new(),
+        attachments: Vec::new(),
+        folder: Vec::new(),
+    });
+    let bytes = seal(&c, PASSWORD, COST).unwrap();
+    let v = cbor::decode(&bytes).unwrap();
+    assert_eq!(decode_header(&v).unwrap().version, VERSION_LOGINS);
+    assert!(open(&bytes, PASSWORD).unwrap() == c);
+}
+
 fn refusal_of_seal(c: &ExportContent) -> ExportRefusal {
     match seal(c, PASSWORD, COST) {
         Err(VaultError::Export(x)) => x,

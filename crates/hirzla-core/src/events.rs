@@ -16,6 +16,7 @@ use crate::locker_export::proto::ExportOp;
 use crate::methods::proto::MethodOp;
 use crate::org::proto::OrgOp;
 use crate::passkey::proto::PasskeyOp;
+use crate::profiles::proto::ProfileOp;
 use crate::proto::{ErrorCode, Op, Typed};
 use crate::selfmode::proto::SelfOp;
 use crate::server_mode::proto::ServerOp;
@@ -208,6 +209,14 @@ pub enum Event {
         /// Outcome.
         result: &'static str,
     },
+    /// A profile request was answered (`docs/api-locale.md` § 32). `result` is `ok` or the name
+    /// of the error: fixed words only, never which details a profile has.
+    ProfileRequest {
+        /// Operation.
+        op: ProfileOp,
+        /// Outcome.
+        result: &'static str,
+    },
     /// A hardware unlock method request was answered (`docs/api-locale.md` § 21, ADR 0075).
     /// `kind` is `hello`, `enclave`, `fido` or `-`; `result` is `ok` or the name of the error:
     /// fixed words only, never a key name, a credential identifier nor a rank.
@@ -388,6 +397,13 @@ impl Event {
                 write!(
                     out,
                     "event=connection_request op={} result={result}",
+                    op.name()
+                )
+            }
+            Event::ProfileRequest { op, result } => {
+                write!(
+                    out,
+                    "event=profile_request op={} result={result}",
                     op.name()
                 )
             }
@@ -625,6 +641,11 @@ mod tests {
         for op in ConnectionOp::ALL {
             for result in ["ok", "invalid_input", "not_found", "unauthorized"] {
                 events.push(Event::ConnectionRequest { op, result });
+            }
+        }
+        for op in ProfileOp::ALL {
+            for result in ["ok", "invalid_input", "not_found", "unauthorized"] {
+                events.push(Event::ProfileRequest { op, result });
             }
         }
         for op in MethodOp::ALL {

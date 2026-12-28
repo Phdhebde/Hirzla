@@ -35,10 +35,10 @@ use crate::vault::{nfc, seal_padded, unseal_padded};
 
 /// Magic text of an export file.
 pub const MAGIC: &str = "hirzla-export";
-/// Version of an export in which no secret has several logins.
+/// Version of an export with neither a profile nor a secret with several logins.
 pub const VERSION: u64 = 1;
-/// Version of an export with at least one such secret (§ 16.3, ADR 0107): an earlier build
-/// refuses the file instead of dropping them.
+/// Version of an export with at least one of them (§ 16.3, ADR 0107, ADR 0108): an earlier
+/// build refuses the file instead of dropping them.
 pub const VERSION_LOGINS: u64 = 2;
 /// Largest export file, in bytes (256 MiB).
 pub const MAX_FILE: usize = 256 * 1024 * 1024;
@@ -850,7 +850,11 @@ pub fn seal(
     let sizes = check_content(content)?;
     let total_chunks: u64 = sizes.iter().map(|(_, c)| c).sum();
 
-    let version = if content.secrets.iter().any(|s| !s.logins.is_empty()) {
+    let version = if content
+        .secrets
+        .iter()
+        .any(|s| !s.logins.is_empty() || s.secret_type == SecretType::Profile)
+    {
         VERSION_LOGINS
     } else {
         VERSION

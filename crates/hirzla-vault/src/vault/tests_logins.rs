@@ -125,3 +125,31 @@ fn an_exported_locker_keeps_the_logins() {
     let (content, _) = v.export_locker(l).unwrap();
     assert!(content.secrets[0].logins == [phone()]);
 }
+
+/// ADR 0108: a profile belongs to the same version.
+#[test]
+fn a_profile_raises_the_file_to_version_7() {
+    let (_dir, path, mut v) = new_vault();
+    let l = v.personal_locker();
+    let profile = |country: &str| SecretEdit {
+        set: vec![
+            (Field::Title, FieldValue::text("Personnel")),
+            (Field::Country, FieldValue::text(country)),
+        ],
+        ..SecretEdit::default()
+    };
+    assert!(v
+        .create_secret(l, SecretType::Profile, profile("france"))
+        .is_err());
+    assert_eq!(stored_versions(&path), (3, 3));
+    let id = v
+        .create_secret(l, SecretType::Profile, profile("FR"))
+        .unwrap();
+    assert_eq!(stored_versions(&path), (7, 7));
+    v.close();
+    let v = Vault::open(&path, PASSWORD).unwrap();
+    assert_eq!(
+        v.read_secret(l, id).unwrap().secret_type,
+        SecretType::Profile
+    );
+}
