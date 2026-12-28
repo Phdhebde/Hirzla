@@ -524,5 +524,43 @@
         "example": "bank.example"
       }
     }
+  },
+  "save_hint_offered": {
+    "message": "The password you just submitted will be saved for $origin$ only. Save it if you signed in successfully.",
+    "description": "Under the save form, for a login just submitted in the page; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_not_now": {
+    "message": "Not now",
+    "description": "Refuses to save the login just submitted."
+  },
+  "capture_heading": {
+    "message": "Offer to save",
+    "description": "Mode that offers to save the logins typed in pages."
+  },
+  "capture_on": {
+    "message": "On: after you sign in, Hirzla offers to save a login it does not know.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_off": {
+    "message": "Off: Hirzla does not read what you type in pages.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_help": {
+    "message": "When you submit a sign-in form, Hirzla reads the username and the password, then opens this window if it does not know them. The browser will ask you for access to all https sites.",
+    "description": "Before the mode is turned on."
+  },
+  "capture_kept": {
+    "message": "Nothing is saved without your consent: the password is forgotten after two minutes at most.",
+    "description": "What becomes of a password read in a page."
+  },
+  "capture_failed": {
+    "message": "The offer to save could not be turned on.",
+    "description": "After a try to turn the mode on."
   }
 }

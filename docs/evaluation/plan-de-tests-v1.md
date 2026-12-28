@@ -103,6 +103,9 @@ vous avez un compte de test.
       l'enregistrement est proposé d'abord ; **Enregistrer et remplir** enregistre
       l'identifiant, puis met le mot de passe dans les champs « nouveau mot de passe ».
       Un second enregistrement est refusé et rien n'est rempli.
+- [ ] **Proposer d'enregistrer** activé, connexion à un site inconnu du coffre → la fenêtre s'ouvre
+      après la connexion ; **Pas maintenant** n'enregistre rien ; **Enregistrer** l'ajoute. Une nouvelle
+      connexion avec ce compte ne propose plus rien.
 - [ ] Manifeste de l'hôte absent ou identifiant d'extension faux → « L'hôte Hirzla n'est pas
       installé ».
 

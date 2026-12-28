@@ -15,6 +15,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - **Deux raccourcis clavier** (HIR-116, ADR 0110) : `Alt+Maj+F` remplit la page quand un seul
   identifiant est enregistré pour ce site, sinon ouvre la fenêtre pour choisir ; `Alt+Maj+G` ouvre le
   générateur. `Alt+Maj+H` ouvre toujours la fenêtre.
+- **Proposer d'enregistrer un mot de passe saisi** (HIR-118, ADR 0111), désactivé par défaut. Après une
+  connexion avec un identifiant que Hirzla ne connaît pas, sa fenêtre propose de l'enregistrer. Une
+  fois activé, le mode lit l'identifiant et le mot de passe à l'envoi du formulaire et les garde deux
+  minutes au plus, en mémoire.
 
 ## [2.6.0] — 2026-12-28
 

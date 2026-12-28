@@ -114,8 +114,20 @@ compaiono e la credenziale va nell'armadietto personale, nella radice.
 
 - Un nome utente che esiste già per quel sito, con lo stesso nome, non viene mai sostituito:
   «Esiste già una credenziale con questo nome utente per questo sito. La modifichi nell'applicazione.»
-- L'estensione non rileva l'invio di un modulo: non propone nulla di propria iniziativa, è
-  l'utente a fare clic su **Salva la credenziale digitata**.
+- Dopo la versione 2.6.0, l'estensione può anche proporlo di propria iniziativa: vedere sotto.
+
+### Proporlo dopo un accesso { #le-proposer-apres-une-connexion }
+
+**Proponi di salvare** (++alt+p++) è disattivato per impostazione predefinita. Una volta attivato,
+quando si invia un modulo di accesso, Hirzla legge il nome utente e la password. Se non li conosce per
+quel sito, si apre la sua finestra: fare clic su **Salva** se l'accesso è riuscito, altrimenti su **Non
+ora**.
+
+- Nulla viene salvato senza il Suo clic. La password viene dimenticata dopo due minuti al massimo.
+- Un contrassegno «+» resta sull'icona finché la proposta è in attesa.
+- Non viene proposto nulla se la cassaforte è bloccata, nella navigazione privata o quando si cambia
+  una password. Alcuni siti non vengono riconosciuti: salvare allora come indicato sopra.
+- Il browser chiede l'accesso a tutti i siti `https`.
 
 ## Generare una password { #generer-un-mot-de-passe }
 

@@ -114,8 +114,20 @@ in der obersten Ebene.
 
 - Bereits vorhandene Zugangsdaten für diese Website mit demselben Benutzernamen werden nie
   ersetzt: „Für diese Website gibt es bereits Zugangsdaten mit diesem Benutzernamen. Bearbeiten Sie sie in der Anwendung.“
-- Die Erweiterung erkennt das Absenden eines Formulars nicht: Sie schlägt von sich aus nichts
-  vor, Sie klicken selbst auf **Enregistrer l'identifiant saisi**.
+- Nach Version 2.6.0 kann die Erweiterung es auch von sich aus anbieten: siehe unten.
+
+### Nach einer Anmeldung anbieten { #le-proposer-apres-une-connexion }
+
+**Speichern anbieten** (++alt+p++) ist standardmäßig deaktiviert. Ist es aktiviert, liest Hirzla beim
+Absenden eines Anmeldeformulars Benutzername und Passwort. Sind sie für diese Website unbekannt, öffnet
+sich das Fenster: Klicken Sie auf **Speichern**, wenn die Anmeldung erfolgreich war, sonst auf **Nicht
+jetzt**.
+
+- Ohne Ihren Klick wird nichts gespeichert. Das Passwort wird nach höchstens zwei Minuten vergessen.
+- Ein „+“ bleibt am Symbol, solange das Angebot wartet.
+- Nichts wird angeboten, wenn der Tresor gesperrt ist, im privaten Modus oder bei einer
+  Passwortänderung. Manche Websites werden nicht erkannt: Speichern Sie dann wie oben beschrieben.
+- Der Browser fragt nach dem Zugriff auf alle `https`-Websites.
 
 ## Passwort erzeugen { #generer-un-mot-de-passe }
 

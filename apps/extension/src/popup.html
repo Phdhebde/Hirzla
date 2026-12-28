@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="popup.css" />
     <script type="module" src="popup.js"></script>
   </head>
-  <!-- `data-view` names the screen shown: home, save, generator, passkeys or signal. -->
+  <!-- `data-view` names the screen shown: home, save, generator, passkeys, signal or capture. -->
   <body data-view="home">
     <header id="home-bar">
       <span id="brand" class="brand-line"><span class="symbol" aria-hidden="true"></span><span class="brand">HIRZLA</span></span>
@@ -76,6 +76,12 @@
               <span class="label" data-i18n="signal_heading"></span><span id="signal-short" class="value"></span><kbd data-key="S" aria-hidden="true"></kbd>
             </button>
           </li>
+          <li id="capture-row" hidden>
+            <button id="open-capture" type="button" aria-keyshortcuts="Alt+P" class="choice">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M5 19h14" /></svg>
+              <span class="label" data-i18n="capture_heading"></span><span id="capture-short" class="value"></span><kbd data-key="P" aria-hidden="true"></kbd>
+            </button>
+          </li>
           <li id="passkeys-row" hidden>
             <button id="open-passkeys" type="button" aria-keyshortcuts="Alt+K" class="choice">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 11.5 20 4M17 7l2.5 2.5M13 15.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" /></svg>
@@ -120,6 +126,13 @@
         <p id="signal-help" class="hint" data-i18n="signal_help"></p>
         <p class="hint" data-i18n="signal_never"></p>
         <button id="signal-toggle" type="button"></button>
+      </section>
+
+      <section id="capture" class="view" hidden>
+        <p id="capture-state" data-i18n="capture_off"></p>
+        <p id="capture-help" class="hint" data-i18n="capture_help"></p>
+        <p class="hint" data-i18n="capture_kept"></p>
+        <button id="capture-toggle" type="button"></button>
       </section>
 
       <section id="passkeys" class="view" hidden>

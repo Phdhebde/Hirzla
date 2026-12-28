@@ -1,9 +1,9 @@
 # ADR 0110 — Raccourcis clavier de l'extension : remplir et générer
 
-- Statut : proposé (demandé par le mainteneur le 2026-12-28 ; accepté à la fusion)
+- Statut : accepté (2026-12-28, demandé et fusionné par le mainteneur)
 - Date : 2026-12-28
 - Ticket : HIR-116
-- Amende à l'acceptation : ADR 0026 § 1 (« chaque action demande un clic dans cette fenêtre »)
+- Amende : ADR 0026 § 1 (« chaque action demande un clic dans cette fenêtre »)
 
 ## Contexte
 

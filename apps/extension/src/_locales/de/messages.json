@@ -524,5 +524,43 @@
         "example": "bank.example"
       }
     }
+  },
+  "save_hint_offered": {
+    "message": "Das soeben gesendete Passwort wird nur für $origin$ gespeichert. Speichern Sie es, wenn die Anmeldung erfolgreich war.",
+    "description": "Under the save form, for a login just submitted in the page; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_not_now": {
+    "message": "Nicht jetzt",
+    "description": "Refuses to save the login just submitted."
+  },
+  "capture_heading": {
+    "message": "Speichern anbieten",
+    "description": "Mode that offers to save the logins typed in pages."
+  },
+  "capture_on": {
+    "message": "Aktiviert: Nach einer Anmeldung bietet Hirzla an, unbekannte Zugangsdaten zu speichern.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_off": {
+    "message": "Deaktiviert: Hirzla liest nicht, was Sie auf Webseiten eingeben.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_help": {
+    "message": "Wenn Sie ein Anmeldeformular absenden, liest Hirzla Benutzername und Passwort und öffnet dieses Fenster, falls sie unbekannt sind. Der Browser fragt Sie nach dem Zugriff auf alle https-Websites.",
+    "description": "Before the mode is turned on."
+  },
+  "capture_kept": {
+    "message": "Ohne Ihre Zustimmung wird nichts gespeichert: Das Passwort wird nach höchstens zwei Minuten vergessen.",
+    "description": "What becomes of a password read in a page."
+  },
+  "capture_failed": {
+    "message": "Das Speicherangebot konnte nicht aktiviert werden.",
+    "description": "After a try to turn the mode on."
   }
 }

@@ -1,5 +1,5 @@
-// Unit tests of the two modes that put a script in the pages (ADR 0104 § 6; node --test):
-// each has its own state, the permission is shared, and three booleans are all that is stored.
+// Unit tests of the modes that put a script in the pages (ADR 0104 § 6, ADR 0111; node --test):
+// each has its own state, the permission is shared, and four booleans are all that is stored.
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -71,6 +71,7 @@ async function turnOn(mode) {
 for (const [mode, ids, otherIds] of [
   ['signal', SIGNAL, PASSKEYS],
   ['passkeys', PASSKEYS, SIGNAL],
+  ['capture', ['hirzla-capture'], SIGNAL],
 ]) {
   test(`${mode}: goes on and off without the other mode`, async () => {
     const second = mode === 'signal' ? 'passkeys' : 'signal';
@@ -153,25 +154,27 @@ test('update with the signal only: the passkey mode does not appear', async () =
   assert.deepEqual(registered(), SIGNAL);
 });
 
-test('three booleans are all that is ever stored', async () => {
+test('four booleans are all that is ever stored', async () => {
   await m.installed('install');
   await turnOn('signal');
   await turnOn('passkeys');
+  await turnOn('capture');
   await m.markOffered();
   await m.disable('signal');
   granted = false;
   await m.reconcile();
-  assert.deepEqual([...written].sort(), ['offered', 'passkeys', 'signal']);
-  assert.deepEqual([...m.STORED].sort(), ['offered', 'passkeys', 'signal']);
+  assert.deepEqual([...written].sort(), ['capture', 'offered', 'passkeys', 'signal']);
+  assert.deepEqual([...m.STORED].sort(), ['capture', 'offered', 'passkeys', 'signal']);
   for (const v of Object.values(stored)) assert.equal(typeof v, 'boolean');
 });
 
-test('the scripts only run in the top frame of https pages, the signal in the isolated world', () => {
+test('the scripts only run in the top frame of https pages, the signal and the offer in the isolated world', () => {
   for (const s of Object.values(m.MODES).flat()) {
     assert.deepEqual(s.matches, [ORIGIN]);
     assert.equal(s.allFrames, false);
   }
   assert.equal(m.MODES.signal[0].world, undefined);
+  assert.equal(m.MODES.capture[0].world, undefined);
 });
 
 test('the signal is offered from Chrome 127 and Firefox 149, on a computer', () => {
