@@ -1546,11 +1546,13 @@ impl Core {
             kind::PUT_CHUNK => {
                 let c = PutChunk::from_value(&m.body)?;
                 // Only the roles that write (§ 11.5, ADR 0100): the first chunk stored for a
-                // rank is the one served, and a reader holds the key that seals it.
-                let writer = self.lockers.get(&c.locker).is_some_and(|l| {
-                    l.view.role(&member).is_some_and(Role::writes)
-                        && l.view.active(&member, &device)
-                });
+                // rank is the one served, and a reader holds the key that seals it. A device
+                // revoked in the key log (ADR 0066) may still be active in the locker.
+                let writer = !self.revoked_in_log(&member, &device)
+                    && self.lockers.get(&c.locker).is_some_and(|l| {
+                        l.view.role(&member).is_some_and(Role::writes)
+                            && l.view.active(&member, &device)
+                    });
                 if !writer {
                     return err(code::ACCESS);
                 }

@@ -438,6 +438,57 @@ fn a_reader_stores_no_chunk_and_a_held_chunk_is_not_replaced() {
     );
 }
 
+/// A device revoked in the key log only (`PostRevocation`, ADR 0066) is still active in the
+/// locker: its open session stores no chunk any more, as it reads none.
+#[test]
+fn a_device_revoked_in_the_key_log_stores_no_chunk() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = init_data(&tmp.path().join("data"));
+    let pki_dir = tmp.path().join("pki");
+    std::fs::create_dir_all(&pki_dir).unwrap();
+    let server = Server::start(Pki::new(&pki_dir), &data);
+    let (alice, bob) = (TestMember::new(), TestMember::new());
+    server.register(&alice);
+    server.register(&bob);
+    let (a_dev, kept, lost) = (alice.device(), bob.device(), bob.device());
+    server.connect(&kept).bye().unwrap();
+    server.connect(&lost).bye().unwrap();
+
+    let mut ac = server.connect(&a_dev);
+    let mut ra = R::create_locker(Arc::clone(&a_dev), AccessAuthorizer, false, "Équipe").unwrap();
+    let locker = ra.locker_id();
+    let mk = ac.member_keys(&bob.id()).unwrap();
+    assert_eq!(mk.devices.len(), 2);
+    ra.grant_with_proof(
+        bob.keys.clone(),
+        Role::Editor,
+        mk.devices,
+        None,
+        mk.keylog_proof,
+    )
+    .unwrap();
+    let mut ca = 0;
+    ac.sync(&mut ra, &mut ca).unwrap();
+
+    // The session is open before the revocation, and writes.
+    let mut lc = server.connect(&lost);
+    let att = [0xa2; 16];
+    put_ok(&mut lc, &locker, &att, 0, 3);
+    let mut kc = server.connect(&kept);
+    kc.post_revocation(&bob.revoke(&lost.device_id())).unwrap();
+
+    let held = |s: &Server| s.running.with_core(|c| c.chunk_bytes(&locker)).unwrap();
+    let before = held(&server);
+    assert_eq!(
+        refusal(lc.request(kind::PUT_CHUNK, put(&locker, &att, 1, 3))),
+        code::ACCESS
+    );
+    assert_eq!(held(&server), before);
+    // The other device of the member still writes.
+    put_ok(&mut kc, &locker, &att, 1, 3);
+    assert!(held(&server) > before);
+}
+
 /// A second server on the same data directory is refused while the first runs, and starts
 /// once the first has stopped (ADR 0093).
 #[test]
