@@ -344,6 +344,31 @@ hirzla cle-ssh ajouter NOM FICHIER [--publique FICHIER] [--identifiant U] [--phr
 hirzla cle-ssh ajouter "Clé admin" ~/.ssh/id_ed25519 --phrase
 ```
 
+## Profils { #profils }
+
+Un profil garde les coordonnées d'une personne. Voir [Profils](../utiliser/secrets.md#profils).
+
+```text
+hirzla profil ajouter NOM [--civilite T] [--prenom T] [--autres-prenoms T] [--nom T]
+                      [--naissance AAAA-MM-JJ] [--societe T] [--mail M] [--telephone N]
+                      [--adresse LIGNE]… [--code-postal C] [--ville V] [--region R] [--pays CODE]
+                      [--casier CASIER] [--tag T]…
+hirzla profil voir NOM | --id ID
+hirzla profil modifier NOM | --id ID [options d'ajout] [--titre T] [--effacer CHAMP]…
+```
+
+Une adresse sur plusieurs lignes répète `--adresse`. `--pays` attend un code de deux lettres. `modifier`
+accepte les options d'ajout sauf `--casier` et `--tag` ; `--effacer` prend le nom d'une option sans ses
+tirets, ou `notes`. `profil voir` n'affiche pas les notes. `get --champ` délivre une coordonnée sous ce
+même nom.
+
+```sh
+hirzla profil ajouter "Personnel" --prenom Marie --nom Durand --mail marie@exemple.fr \
+  --adresse "12 rue des Lilas" --adresse "Bâtiment B" --code-postal 01000 --ville Bourg-en-Bresse --pays FR
+hirzla get "Personnel" --champ mail
+hirzla profil modifier "Personnel" --ville Lyon --effacer telephone
+```
+
 ## Casiers et dossiers
 
 Un secret appartient à un casier (votre casier personnel `Personnel`, ou un casier partagé en

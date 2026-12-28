@@ -19,6 +19,8 @@ const COMMANDS: &[&str] = &[
     "reveal_field",
     "copy_field",
     "create_login",
+    "profile_card",
+    "copy_profile",
     "totp_code",
     "totp_copy",
     "totp_add",

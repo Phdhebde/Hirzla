@@ -19,6 +19,8 @@
     "allow-reveal-field",
     "allow-copy-field",
     "allow-create-login",
+    "allow-profile-card",
+    "allow-copy-profile",
     "allow-totp-code",
     "allow-totp-copy",
     "allow-totp-add",

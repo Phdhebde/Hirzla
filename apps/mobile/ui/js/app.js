@@ -129,8 +129,9 @@ function tuile(classe, contenu) {
 const TYPES = {
   1: ["password", "cle"], 2: ["ssh_key", "cle"], 3: ["totp", "totp"], 4: ["passkey", "cle"],
   5: ["note", "note"], 6: ["file", "fichier"], 7: ["ssh_connection", "terminal"], 8: ["rdp_connection", "ecran"],
+  9: ["profile", "profil"],
 };
-const [MOT_DE_PASSE, TOTP, NOTE, SSH, RDP] = [1, 3, 5, 7, 8];
+const [MOT_DE_PASSE, TOTP, NOTE, SSH, RDP, PROFIL] = [1, 3, 5, 7, 8, 9];
 
 /** @param {number} type */
 function nomType(type) {
@@ -1264,6 +1265,7 @@ const fiche = new Feuille($("fiche"), trace, () => {
   courant = null;
   masquer();
   arreterTotp();
+  oublierProfil();
 });
 
 // ---- One secret ----------------------------------------------------------------------
@@ -1285,6 +1287,9 @@ SCELLES[NOTE] = {
   voir: () => t("detail.showNote"), cacher: () => t("detail.hideNote"), copier: () => t("detail.copyNote"),
 };
 
+// The notes of a profile; its main button copies the postal address.
+SCELLES[PROFIL] = { ...SCELLES[NOTE], nom: () => t("profile.notes"), copier: () => t("profile.copyAddress") };
+
 /** @param {Entree} e */
 function afficherDetail(e) {
   courant = e;
@@ -1303,8 +1308,9 @@ function afficherDetail(e) {
   const code = e.secret_type === TOTP;
   $("detail-copier-mdp").hidden = !scelle && !code;
   $("detail-copier-texte").textContent = code ? t("detail.copyTotp") : (scelle?.copier() ?? "");
-  $("detail-poste").hidden = !!scelle || code;
-  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !code && !e.username && e.hosts.length === 0);
+  const profil = e.secret_type === PROFIL;
+  $("detail-poste").hidden = !!scelle || code || profil;
+  $("fiche").querySelector(".groupe")?.toggleAttribute("hidden", !scelle && !code && !profil && !e.username && e.hosts.length === 0);
   // Without a folder in its locker or another locker, there is nowhere to move it.
   $("detail-deplacer").hidden = arbre.tous(e.locker).length === 0 && casiers.length < 2;
   masquer();
@@ -1313,6 +1319,63 @@ function afficherDetail(e) {
   void chargerApplications(e);
   arreterTotp();
   if (code || e.secret_type === MOT_DE_PASSE) void chargerTotp(e);
+  oublierProfil();
+  if (profil) void chargerProfil(e);
+}
+
+/** A profile as the core shows it (ADR 0108).
+ * @typedef {{ rows: { detail: string, value: string }[], address: boolean, has_notes: boolean }} Profil */
+
+/** Removes the details from the page. */
+function oublierProfil() {
+  $("detail-profil").replaceChildren();
+  $("detail-profil").hidden = true;
+}
+
+/** The name of a detail, and its value: a country by its name. @param {string} detail @param {string} value */
+function ligneProfil(detail, value) {
+  // i18n-keys: profile.
+  const nom = t(`profile.${detail}`);
+  const ligne = document.createElement("div");
+  ligne.className = "ligne-champ";
+  const texte = document.createElement("div");
+  const libelle = document.createElement("span");
+  libelle.className = "libelle";
+  libelle.textContent = nom;
+  const valeur = document.createElement("span");
+  valeur.className = "valeur";
+  valeur.textContent = detail === "country" ? (new Intl.DisplayNames([locale()], { type: "region" }).of(value) ?? value) : value;
+  texte.append(libelle, valeur);
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "bouton bouton-icone";
+  b.setAttribute("aria-label", t("profile.copy", { name: nom }));
+  b.append(icone("copier"));
+  b.addEventListener("click", () => copierProfil(detail, b));
+  ligne.append(texte, b);
+  return ligne;
+}
+
+/** @param {Entree} e */
+async function chargerProfil(e) {
+  try {
+    /** @type {Profil} */
+    const p = await invoke("profile_card", { target: { locker: e.locker, id: e.id } });
+    // Closed, or another secret opened meanwhile.
+    if (courant !== e) return;
+    $("detail-profil").replaceChildren(...p.rows.map((r) => ligneProfil(r.detail, r.value)));
+    $("detail-profil").hidden = p.rows.length === 0;
+    $("detail-ligne-secret").hidden = !p.has_notes;
+    $("detail-copier-mdp").hidden = !p.address;
+    fiche.mesurer();
+  } catch (err) {
+    annoncer(message(err));
+  }
+}
+
+/** @param {string} partName @param {HTMLElement} b */
+function copierProfil(partName, b) {
+  return copierPar(b, (target) => invoke("copy_profile", { target, partName }));
 }
 
 /** What the core says of a move to another locker (ADR 0103).
@@ -1802,11 +1865,15 @@ $("detail-afficher").addEventListener("click", async () => {
 const copieMinuteurs = new Map();
 
 /** @param {"username" | "password" | "notes" | "totp"} field @param {HTMLElement} b */
-async function copier(field, b) {
+function copier(field, b) {
+  return copierPar(b, (target) => (field === "totp" ? invoke("totp_copy", { target }) : invoke("copy_field", { target, field })));
+}
+
+/** Copies from the open sheet. @param {HTMLElement} b @param {(target: { locker: string, id: string }) => Promise<number>} demande */
+async function copierPar(b, demande) {
   if (!courant) return;
-  const target = { locker: courant.locker, id: courant.id };
   try {
-    const delai = await (field === "totp" ? invoke("totp_copy", { target }) : invoke("copy_field", { target, field }));
+    const delai = await demande({ locker: courant.locker, id: courant.id });
     // The button itself says it worked: a check for a moment, then the copy icon again.
     b.classList.add("copie");
     changerIcone(b, "coche");
@@ -1823,6 +1890,10 @@ async function copier(field, b) {
 
 $("detail-copier-identifiant").addEventListener("click", () => copier("username", $("detail-copier-identifiant")));
 $("detail-copier-mdp").addEventListener("click", () => {
+  if (courant?.secret_type === PROFIL) {
+    void copierProfil("address", $("detail-copier-mdp"));
+    return;
+  }
   const scelle = courant ? SCELLES[courant.secret_type] : undefined;
   if (scelle) void copier(scelle.champ, $("detail-copier-mdp"));
   else if (courant?.secret_type === TOTP) void copier("totp", $("detail-copier-mdp"));

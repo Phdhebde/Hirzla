@@ -79,6 +79,11 @@ fenêtres doivent se distinguer au premier regard.
     changer de choix annonce ce que l'enregistrement retire. Rebond, empreinte et note
     n'apparaissent que sur demande. Sans mot de passe, le bouton principal copie la commande.
 
+24. **Un profil se copie, il ne se révèle pas** (HIR-112, ADR 0108). Ses lignes sont lisibles dès que la
+    fiche s'ouvre : ce sont des coordonnées, pas des mots de passe ; seule la note reste scellée. Le
+    bouton principal copie l'adresse postale entière, sinon le mail. Le formulaire montre d'abord ce
+    que demandent la plupart des sites ; date de naissance, société et région sont sur demande.
+
 **À accorder par les deux mainteneurs avant la fusion dans `dev`** : la décision 17 remplace la 4
 (« … » court et sans raccourcis), la 21 remplace la 9 (six réglages essentiels d'abord), la 18
 change le double clic, qui ouvrait le site.

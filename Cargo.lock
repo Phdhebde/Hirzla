@@ -2127,6 +2127,7 @@ version = "2.5.0"
 dependencies = [
  "hirzla-core",
  "hirzla-crypto",
+ "hirzla-i18n",
  "hirzla-mobile-vaults",
  "hirzla-screens",
  "hirzla-vault",

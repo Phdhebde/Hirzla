@@ -18,6 +18,7 @@ mod messages;
 mod methods;
 mod org;
 mod policy_file;
+mod profiles;
 mod selfmode;
 mod server;
 mod term;
@@ -102,6 +103,7 @@ fn type_name(t: u64) -> String {
         6 => tr!("type.file"),
         7 => tr!("type.ssh"),
         8 => tr!("type.rdp"),
+        9 => tr!("type.profile"),
         _ => "?".into(),
     }
 }
@@ -565,6 +567,11 @@ fn run(args: &Args) -> Result<(), String> {
                 let clear_s = status(&mut c)?.clipboard_clear_s;
                 return deliver(&logins, *stdout, clear_s);
             }
+            if let Some(detail) = field.as_deref().and_then(profiles::detail) {
+                let value = profiles::read_detail(&mut c, &entry, detail)?;
+                let clear_s = status(&mut c)?.clipboard_clear_s;
+                return deliver(&value, *stdout, clear_s);
+            }
             let field = match field {
                 Some(f) => field_by_name(f)?,
                 None if entry.secret_type == SecretType::Note as u64 => Field::Notes,
@@ -670,6 +677,7 @@ fn run(args: &Args) -> Result<(), String> {
         Command::Settings(change) => selfmode::settings(&session, change),
         Command::Recovery(what) => selfmode::recovery(&session, what),
         Command::Connection(command) => connections::run(&session, command),
+        Command::Profile(command) => profiles::run(&session, command),
         Command::SshKeyAdd(command) => connections::add_ssh_key(&session, command),
         Command::Folder(command) => folders::run(&session, command),
         Command::Mv {

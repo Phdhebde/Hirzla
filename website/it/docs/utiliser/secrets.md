@@ -73,6 +73,20 @@ La scheda li mostra tutti con il pulsante **Copia** e la ricerca li trova.
 Un segreto creato mentre è visualizzata una cartella viene archiviato in quella cartella.
 Altrimenti, va nella radice dell'armadietto personale (o dell'armadietto scelto).
 
+### Profili { #profils }
+
+Un profilo conserva i recapiti di una persona: nome, cognome, e-mail, telefono, indirizzo e, se
+serve, titolo di cortesia, altri nomi, data di nascita, azienda e regione. **Aggiungi › Profilo** ne
+crea uno; tutto è facoltativo tranne il titolo.
+
+Nella scheda, ogni riga ha il suo pulsante **Copia**, e **Copia l'indirizzo postale** copia via, CAP
+e città in una volta. Su Android un profilo si visualizza e si copia; si crea e si modifica da un
+computer. Hirzla non compila ancora i moduli di iscrizione con un profilo.
+
+!!! warning "Aggiorni prima tutti i suoi dispositivi"
+    Una versione precedente di Hirzla non può aprire il file di una cassaforte in cui ha creato un
+    profilo.
+
 ### Indirizzi web { #adresses-web }
 
 L'estensione del browser propone un nome utente solo su una pagina `https` il cui host è

@@ -6,8 +6,10 @@
 //! has its own rules (ADR 0108 § 3) and is not written yet.
 //!
 //! - [`proto`]: operations 220 to 222;
-//! - [`service`]: what the core does with them.
+//! - [`service`]: what the core does with them;
+//! - [`display`]: how the clients write a date and a postal address.
 
+pub mod display;
 pub mod proto;
 pub mod service;
 

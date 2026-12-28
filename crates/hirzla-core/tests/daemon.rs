@@ -864,6 +864,50 @@ fn totp_codes_are_refused_to_the_browser_profile() {
     assert!(log.contains("event=totp_request op=totp_code result=unauthorized"));
 }
 
+/// The contact details of a profile are never for the browser: filling a page with them will
+/// have its own operations (`docs/api-locale.md` § 32).
+#[test]
+fn contact_details_are_refused_to_the_browser_profile() {
+    use hirzla_core::profiles::proto::{ProfileFields, ProfileRequest};
+
+    let dir = private_dir();
+    let ep = endpoint(dir.path(), "profile-browser");
+    let me = std::env::current_exe().unwrap();
+    let nobody = dir.path().join("nobody");
+    let _core = start(
+        dir.path(),
+        &ep,
+        &nobody,
+        &["--allow-browser-exe", me.to_str().unwrap()],
+    );
+    let mut c = connect(&ep);
+    let id: hirzla_vault::model::Id16 = [7; 16];
+    let mut fields = ProfileFields::default();
+    assert!(fields.set(Field::Title, Zeroizing::new("Personnel".into())));
+    for r in [
+        ProfileRequest::Create {
+            locker: None,
+            fields: fields.clone(),
+            tags: Vec::new(),
+        },
+        ProfileRequest::Read { locker: id, id },
+        ProfileRequest::Update {
+            locker: id,
+            id,
+            set: fields,
+            clear: Vec::new(),
+        },
+    ] {
+        assert_eq!(
+            c.call_profile(&r).unwrap().err(),
+            Some(ErrorCode::Unauthorized)
+        );
+    }
+    let log = std::fs::read_to_string(dir.path().join("core.log")).unwrap();
+    assert!(log.contains("event=profile_request op=profile_read result=unauthorized"));
+    assert!(!log.contains("Personnel"));
+}
+
 /// Moving a secret, and what a move would do, are for the full profile only
 /// (`docs/api-locale.md` § 30).
 #[test]

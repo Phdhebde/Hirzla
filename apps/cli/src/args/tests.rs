@@ -573,6 +573,76 @@ fn parses_commands() {
 }
 
 #[test]
+fn parses_profile_commands() {
+    assert_eq!(
+        p(&[
+            "profil",
+            "ajouter",
+            "Personnel",
+            "--ville",
+            "Lyon",
+            "--prenom",
+            "Marie",
+            "--adresse",
+            "12 rue des Lilas",
+            "--adresse",
+            "Bâtiment B",
+            "--casier",
+            "Maison",
+            "--tag",
+            "perso",
+        ])
+        .unwrap()
+        .command,
+        Command::Profile(ProfileCommand::Create {
+            name: "Personnel".into(),
+            details: vec![
+                ("prenom", "Marie".into()),
+                ("adresse", "12 rue des Lilas\nBâtiment B".into()),
+                ("ville", "Lyon".into()),
+            ],
+            locker: Some("Maison".into()),
+            tags: vec!["perso".into()],
+        })
+    );
+    assert_eq!(
+        p(&["profil", "voir", "--id", "00ff"]).unwrap().command,
+        Command::Profile(ProfileCommand::Show {
+            name: None,
+            id: Some("00ff".into()),
+        })
+    );
+    assert_eq!(
+        p(&["profil", "modifier", "Personnel", "--effacer", "mail"])
+            .unwrap()
+            .command,
+        Command::Profile(ProfileCommand::Update {
+            name: Some("Personnel".into()),
+            id: None,
+            details: vec![],
+            title: None,
+            clear: vec!["mail".into()],
+        })
+    );
+    for bad in [
+        &["profil"][..],
+        &["profil", "ajouter"],
+        &["profil", "ajouter", "P", "--id", "00ff"],
+        &[
+            "profil", "ajouter", "P", "--mail", "a@b.fr", "--mail", "c@d.fr",
+        ],
+        &["profil", "voir"],
+        &["profil", "voir", "P", "--id", "00ff"],
+        &["profil", "voir", "P", "--mail", "a@b.fr"],
+        &["profil", "modifier", "P"],
+        &["profil", "modifier", "P", "--casier", "C"],
+        &["profil", "supprimer", "P"],
+    ] {
+        assert!(p(bad).is_err(), "{bad:?}");
+    }
+}
+
+#[test]
 fn parses_connection_commands() {
     assert_eq!(
         p(&[

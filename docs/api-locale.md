@@ -3431,3 +3431,19 @@ seulement** : le profil navigateur reçoit `Unauthorized`.
 
 `event=profile_request op=<nom> result=<ok|nom>`, avec les noms `profile_create`, `profile_read` et
 `profile_update` : jamais une coordonnée, ni la liste de celles que porte un profil.
+
+### 32.5 Ligne de commande et affichage
+
+| Commande | Requêtes |
+| --- | --- |
+| `profil ajouter NOM [--<coordonnée> V]… [--casier C] [--tag T]…` | `List` (résolution de C), `ProfileCreate` |
+| `profil voir NOM \| --id ID` | `List`, `ProfileRead` |
+| `profil modifier NOM \| --id ID [--<coordonnée> V]… [--titre T] [--effacer CHAMP]…` | `List`, `ProfileUpdate` |
+| `get NOM --champ <coordonnée>` | `List`, `ProfileRead` |
+
+- Coordonnées, dans l'ordre des champs 60 à 72 : `civilite`, `prenom`, `autres-prenoms`, `nom`,
+  `naissance`, `societe`, `mail`, `telephone`, `adresse` (répétée, une fois par ligne),
+  `code-postal`, `ville`, `region`, `pays`. `--effacer` accepte aussi `notes`.
+- Les applications écrivent la date et l'adresse postale par `hirzla_core::profiles::display` : la
+  date dans l'ordre jour, mois, année ; l'adresse avec la rue, le code postal et la ville, puis la
+  région, sans le pays.

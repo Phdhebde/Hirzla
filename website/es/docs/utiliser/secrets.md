@@ -72,6 +72,20 @@ La ficha los muestra todos con su botón **Copiar** y la búsqueda los encuentra
 Un secreto creado mientras se muestra una carpeta se guarda en esa carpeta. Si no, va a la raíz
 del casillero personal (o del casillero elegido).
 
+### Perfiles { #profils }
+
+Un perfil guarda los datos de una persona: nombre, apellidos, correo, teléfono, dirección y, si hace
+falta, tratamiento, otros nombres, fecha de nacimiento, empresa y región. **Añadir › Perfil** crea
+uno; todo es opcional salvo el título.
+
+En la ficha, cada línea tiene su botón **Copiar**, y **Copiar la dirección postal** copia la calle,
+el código postal y la ciudad de una vez. En Android, un perfil se muestra y se copia; se crea y se
+modifica desde un ordenador. Hirzla todavía no rellena los formularios de registro con un perfil.
+
+!!! warning "Actualice primero todos sus dispositivos"
+    Una versión anterior de Hirzla no puede abrir el archivo de una caja fuerte en la que haya creado
+    un perfil.
+
 ### Direcciones web { #adresses-web }
 
 La extensión de navegador solo ofrece un usuario en una página `https` cuyo host sea

@@ -74,6 +74,21 @@ Ein Geheimnis, das erstellt wird, während ein Ordner angezeigt wird, landet in 
 Andernfalls kommt es in die oberste Ebene des persönlichen Schließfachs (oder des gewählten
 Schließfachs).
 
+### Profile { #profils }
+
+Ein Profil bewahrt die Kontaktdaten einer Person auf: Vorname, Nachname, E-Mail, Telefon, Adresse
+und bei Bedarf Anrede, weitere Vornamen, Geburtsdatum, Firma und Region. **Hinzufügen › Profil**
+legt eines an; außer dem Titel ist alles freiwillig.
+
+In der Detailansicht hat jede Zeile ihre Schaltfläche **Kopieren**, und **Postanschrift kopieren**
+kopiert Straße, Postleitzahl und Ort auf einmal. Auf Android wird ein Profil angezeigt und kopiert;
+erstellt und bearbeitet wird es am Computer. Hirzla füllt Anmeldeformulare noch nicht mit einem
+Profil aus.
+
+!!! warning "Aktualisieren Sie zuerst alle Ihre Geräte"
+    Eine ältere Version von Hirzla kann die Datei eines Tresors, in dem Sie ein Profil erstellt
+    haben, nicht öffnen.
+
 ### Webadressen { #adresses-web }
 
 Die Browsererweiterung schlägt einen Benutzernamen nur auf einer `https`-Seite vor, deren Host

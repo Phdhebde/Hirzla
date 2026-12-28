@@ -28,6 +28,9 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 - **Connexions SSH et SFTP** (HIR-110). « Ajouter » nomme SSH, SFTP et RDP, et propose « Clé SSH ».
   Le formulaire demande avec quoi se connecter (mot de passe, clé SSH ou les deux) et ne montre que
   l'utile. La fiche copie l'hôte et les commandes `ssh` et `sftp` toutes prêtes, sans secret dedans.
+- **Profils** (HIR-112, ADR 0108) : nom, mail, téléphone et adresse d'une personne, à copier ligne par
+  ligne ou l'adresse postale en une fois. Le remplissage des formulaires d'inscription viendra
+  plus tard. Mettez à jour tous vos appareils avant d'en créer un.
 - La mise à la corbeille s'annule, par le message affiché ou par Ctrl+Z. Ctrl+Maj+A permet de
   choisir plusieurs secrets.
 - Les réglages s'ouvrent sur l'essentiel ; « Tous les réglages » affiche le reste.
@@ -41,6 +44,7 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   Hirzla : il propose les identifiants proches, une recherche ou un nouveau secret, et demande
   avant de remplacer un code. La clé n'entre pas dans l'interface web et est oubliée après deux
   minutes. L'export de Google Authenticator n'est pas encore lu.
+- **Profils** (HIR-112) : la fiche les affiche et les copie. Ils se créent depuis un poste.
 - Un message affiché pendant qu'une fiche est ouverte passe au-dessus d'elle : il restait caché.
 
 ### Coffre et ligne de commande
@@ -49,8 +53,10 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   garde son identifiant principal et peut en porter huit autres : mail, téléphone, numéro client.
   `hirzla set NOM --autre-identifiant U` en ajoute un, `hirzla get NOM --champ identifiants` les
   donne tous. La recherche les trouve.
+- **Profils** (HIR-112, ADR 0108), un nouveau type de secret : `hirzla profil ajouter`, `voir` et
+  `modifier`, et `hirzla get NOM --champ mail`.
 - **Mettez à jour tous vos appareils avant de vous en servir.** Le coffre passe au format v7 au
-  premier identifiant ajouté : une version plus ancienne de Hirzla n'ouvre plus ce fichier. Dans un
+  premier identifiant ajouté ou au premier profil : une version plus ancienne de Hirzla n'ouvre plus ce fichier. Dans un
   casier synchronisé, un appareil qui n'est pas à jour ne reçoit plus les changements de ce secret,
   mot de passe compris.
 

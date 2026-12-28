@@ -69,6 +69,19 @@ The record shows them all with their **Copy** button, and the search finds them.
 A secret created while a folder is displayed is stored in that folder. Otherwise, it goes to the
 root of the personal locker (or of the chosen locker).
 
+### Profiles { #profils }
+
+A profile keeps the contact details of a person: first name, last name, email, phone, address and,
+if needed, title, middle names, date of birth, company and region. **Add › Profile** creates one;
+everything is optional except the title.
+
+In the details, each row has its **Copy** button, and **Copy the postal address** copies the street,
+postal code and city at once. On Android, a profile is shown and copied; it is created and edited
+from a computer. Hirzla does not fill sign-up forms with a profile yet.
+
+!!! warning "Update all your devices first"
+    An older version of Hirzla cannot open the file of a vault in which you created a profile.
+
 ### Web addresses { #adresses-web }
 
 The browser extension only offers a login on an `https` page whose host is **exactly** one of the

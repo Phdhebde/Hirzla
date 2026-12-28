@@ -6,9 +6,9 @@
 
 use std::collections::BTreeMap;
 
+use hirzla_core::profiles::display::{local_date, postal_address};
 use hirzla_core::profiles::proto::{ProfileCard, ProfileFields, ProfileReply, ProfileRequest};
 use hirzla_core::proto::{ErrorCode, ErrorReply, MAX_ITEMS, MAX_TEXT};
-use hirzla_i18n::Locale;
 use hirzla_vault::secret::Field;
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -178,50 +178,10 @@ impl From<ProfileCard> for ProfileCardDto {
             locality: get(Field::Locality),
             region: get(Field::Region),
             country: get(Field::Country),
-            address: address(&c.fields),
+            address: postal_address(&c.fields),
             tags: c.tags,
         }
     }
-}
-
-/// A date of the vault (`YYYY-MM-DD`) in the order and with the separator of a language: day
-/// first in the five languages of the application.
-fn local_date(iso: &str, locale: Locale) -> Zeroizing<String> {
-    let separator = if locale == Locale::De { "." } else { "/" };
-    let parts: Vec<&str> = iso.rsplit('-').collect();
-    Zeroizing::new(parts.join(separator))
-}
-
-/// The postal address on several lines: the street, the postal code with the city, the region.
-/// The country is left out: it is written only on a letter sent abroad, and has its own row.
-/// `None` when one part at most is known, which its own row copies.
-fn address(fields: &ProfileFields) -> Option<Zeroizing<String>> {
-    let get = |f: Field| fields.get(f).map(|t| t.as_str());
-    let parts = [
-        get(Field::StreetAddress),
-        get(Field::PostalCode),
-        get(Field::Locality),
-        get(Field::Region),
-    ];
-    if parts.iter().flatten().count() < 2 {
-        return None;
-    }
-    let [street, code, city, region] = parts;
-    let mut out = Zeroizing::new(String::new());
-    for (separator, part) in [
-        ("", street),
-        ("\n", code),
-        (if code.is_some() { " " } else { "\n" }, city),
-        ("\n", region),
-    ] {
-        if let Some(p) = part {
-            if !out.is_empty() {
-                out.push_str(separator);
-            }
-            out.push_str(p);
-        }
-    }
-    Some(out)
 }
 
 /// What the interface can copy of a profile.
@@ -288,7 +248,7 @@ impl AppState {
     pub fn copy_profile(&self, target: &SecretRef, part: ProfilePart) -> Result<u64, DesktopError> {
         let card = self.read_profile(target)?;
         let value = match part {
-            ProfilePart::Address => address(&card.fields),
+            ProfilePart::Address => postal_address(&card.fields),
             ProfilePart::Detail(Detail::BirthDate) => card
                 .fields
                 .get(Field::BirthDate)
@@ -373,45 +333,6 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
     use hirzla_vault::secret::countries;
-
-    fn fields(entries: &[(Field, &str)]) -> ProfileFields {
-        let mut f = ProfileFields::default();
-        for (k, v) in entries {
-            assert!(f.set(*k, Zeroizing::new((*v).to_owned())));
-        }
-        f
-    }
-
-    #[test]
-    fn an_address_is_written_as_on_an_envelope() {
-        let all = [
-            (Field::StreetAddress, "12 rue des Lilas\nBâtiment B"),
-            (Field::PostalCode, "01000"),
-            (Field::Locality, "Bourg-en-Bresse"),
-            (Field::Region, "Ain"),
-            (Field::Country, "FR"),
-        ];
-        let of = |e: &[(Field, &str)]| address(&fields(e)).map(|a| a.to_string());
-        assert_eq!(
-            of(&all).as_deref(),
-            Some("12 rue des Lilas\nBâtiment B\n01000 Bourg-en-Bresse\nAin")
-        );
-        assert_eq!(of(&all[1..3]).as_deref(), Some("01000 Bourg-en-Bresse"));
-        assert_eq!(
-            of(&[all[0], all[2]]).as_deref(),
-            Some("12 rue des Lilas\nBâtiment B\nBourg-en-Bresse")
-        );
-        assert_eq!(of(&all[..1]), None);
-        assert_eq!(of(&all[4..]), None);
-    }
-
-    #[test]
-    fn a_date_is_shown_day_first() {
-        let shown = |l| local_date("1988-02-29", l).to_string();
-        assert_eq!(shown(Locale::Fr), "29/02/1988");
-        assert_eq!(shown(Locale::En), "29/02/1988");
-        assert_eq!(shown(Locale::De), "29.02.1988");
-    }
 
     #[test]
     fn only_known_and_filled_fields_are_accepted() {

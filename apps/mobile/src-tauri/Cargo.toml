@@ -22,6 +22,7 @@ tauri-build = { version = "2.7.4", default-features = false , features = [] }
 [dependencies]
 hirzla-core = { path = "../../../crates/hirzla-core" }
 hirzla-crypto = { path = "../../../crates/hirzla-crypto" }
+hirzla-i18n = { path = "../../../crates/hirzla-i18n" }
 # The organisation screens, the same for every client (ADR 0086).
 hirzla-screens = { path = "../../../crates/hirzla-screens" }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }

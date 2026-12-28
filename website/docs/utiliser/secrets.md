@@ -72,6 +72,20 @@ La fiche les montre tous avec leur bouton **Copier**, et la recherche les trouve
 Un secret créé pendant qu'un dossier est affiché est rangé dans ce dossier. Sinon, il va à la
 racine du casier personnel (ou du casier choisi).
 
+### Profils { #profils }
+
+Un profil garde les coordonnées d'une personne : prénom, nom, mail, téléphone, adresse, et au
+besoin civilité, autres prénoms, date de naissance, société et région. **Ajouter › Profil** en crée
+un ; tout est facultatif sauf le titre.
+
+Sur la fiche, chaque ligne a son bouton **Copier**, et **Copier l'adresse postale** copie la rue, le
+code postal et la ville en une fois. Sur Android, un profil s'affiche et se copie ; il se crée et se
+modifie depuis un poste. Hirzla ne remplit pas encore les formulaires d'inscription avec un profil.
+
+!!! warning "Mettez d'abord à jour tous vos appareils"
+    Une version plus ancienne de Hirzla ne peut pas ouvrir le fichier d'un coffre où vous avez créé
+    un profil.
+
 ### Adresses web
 
 L'extension de navigateur ne propose un identifiant que sur une page `https` dont l'hôte est

@@ -13,6 +13,7 @@ use crate::selfmode::{Recovery, SettingsChange};
 mod connections;
 mod entries;
 mod gen;
+mod profiles;
 mod server;
 mod session;
 mod spec;
@@ -265,6 +266,31 @@ pub enum ConnectionCommand {
     },
 }
 
+/// Details of a profile given on the command line, each under its name (`mail`, `ville`…).
+pub type ProfileDetails = Vec<(&'static str, String)>;
+
+/// `profil ajouter|voir|modifier` (ADR 0108).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProfileCommand {
+    Create {
+        name: String,
+        details: ProfileDetails,
+        locker: Option<String>,
+        tags: Vec<String>,
+    },
+    Show {
+        name: Option<String>,
+        id: Option<String>,
+    },
+    Update {
+        name: Option<String>,
+        id: Option<String>,
+        details: ProfileDetails,
+        title: Option<String>,
+        clear: Vec<String>,
+    },
+}
+
 /// `dossier liste|creer|renommer|deplacer|supprimer` (ADR 0076). A CHEMIN separates names
 /// with `/`; a `#` followed by at least 4 hexadecimal digits designates a folder by id.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -385,6 +411,7 @@ pub enum Command {
     Settings(SettingsChange),
     Recovery(Recovery),
     Connection(ConnectionCommand),
+    Profile(ProfileCommand),
     SshKeyAdd(SshKeyAdd),
     Folder(FolderCommand),
     /// `mv NOM|--id ID DESTINATION` (ADR 0076).
