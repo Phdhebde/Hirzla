@@ -39,7 +39,7 @@ node tests/serve-dist.mjs   # sert dist/ avec les en-têtes de .htaccess (CSP r�
   recherche (réponses déjà dans la page, rien n'est envoyé), le choix du profil et la
   démonstration du serveur aveugle (chiffrement WebCrypto dans le navigateur).
 - La scène 3D (`src/scripts/vault3d.ts`, three.js) ne se charge ni avec un mouvement réduit, ni en
-  économie de données, ni sur un appareil modeste ; sur téléphone, seulement au premier geste.
+  économie de données, ni sur un appareil modeste ou sans carte graphique ; sur téléphone, seulement au premier geste.
   `?sans-3d` montre la version immobile.
 - L'image fixe `src/assets/coffre-scelle.png` est un rendu de la même scène : après un changement
   de la scène, `node scripts/render-poster.mjs` (`PW_CHROMIUM` pour un Chromium déjà installé).

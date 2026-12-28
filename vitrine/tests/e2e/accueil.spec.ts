@@ -65,14 +65,18 @@ test.describe('still version', () => {
   });
 });
 
-/** A software-rendered WebGL context is refused by the page: the check is lifted for this test. */
+/** Software rendering is refused by the page: the checks are lifted for this test. */
 async function allowSoftwareGl(page: Page) {
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: Record<string, unknown>) {
       if (options) delete options['failIfMajorPerformanceCaveat'];
       return get.call(this, type as '2d', options);
-    } as typeof get;
+    } as unknown as typeof get;
+    const ext = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      return name === 'WEBGL_debug_renderer_info' ? null : ext.call(this, name as 'OCULUS_multiview');
+    } as unknown as typeof ext;
     Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 });
     Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });
   });
@@ -107,4 +111,17 @@ test('the animated opening: scene, skip link, and still version on demand', asyn
   await expect(hero).not.toHaveClass(/heros-anime/);
   await expect(page.locator('.scene-3d canvas')).toHaveCount(0);
   w.assertClean();
+});
+
+test('without a graphics card the page stays still', async ({ page }) => {
+  await page.goto('/');
+  const software = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return !!gl && !!info && /swiftshader|llvmpipe/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  });
+  test.skip(!software, 'this machine draws with a graphics card');
+  await page.waitForTimeout(3000); // the opening is set up when the page is idle, 2.5 s at most
+  await expect(page.locator('[data-heros]')).not.toHaveClass(/heros-anime/);
+  await expect(page.locator('img.affiche')).toBeVisible();
 });

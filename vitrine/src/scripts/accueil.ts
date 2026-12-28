@@ -31,6 +31,8 @@ interface NavigatorHints extends Navigator {
 
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
 function canAnimate(): boolean {
   if (new URLSearchParams(location.search).has('sans-3d') || calm.matches) return false;
   if (window.innerHeight < 520) return false; // no room for the pinned stage
@@ -42,6 +44,10 @@ function canAnimate(): boolean {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
+    // Chromium does not report its own software renderer as a caveat: without a graphics card
+    // the scene would freeze the page.
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (info && SOFTWARE_GL.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) return false;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
     return false;
