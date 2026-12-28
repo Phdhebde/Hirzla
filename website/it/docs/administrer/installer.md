@@ -23,15 +23,15 @@ li preparano con gli strumenti del sistema. I percorsi (`/opt/hirzlad`, `/var/li
 3. Decomprima l'archivio e installi i due eseguibili:
 
     ```sh
-    tar xzf hirzlad-2.3.0-linux-x86_64.tar.gz
+    tar xzf hirzlad-2.4.0-linux-x86_64.tar.gz
     sudo install -d -m 0755 /opt/hirzlad
-    sudo install -m 0755 hirzlad-2.3.0-linux-x86_64/hirzlad \
-        hirzlad-2.3.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
+    sudo install -m 0755 hirzlad-2.4.0-linux-x86_64/hirzlad \
+        hirzlad-2.4.0-linux-x86_64/hirzla-audit-verify /opt/hirzlad/
     /opt/hirzlad/hirzlad --version
     ```
 
 L'archivio contiene esattamente `hirzlad`, `hirzla-audit-verify` (verifica del registro di
-audit), `LICENSE` e `NOTICE`. `hirzlad --version` scrive `hirzlad: 2.3.0` sullo standard
+audit), `LICENSE` e `NOTICE`. `hirzlad --version` scrive `hirzlad: 2.4.0` sullo standard
 error.
 
 ## 2. Creare l'utente e la directory dei dati { #2-creer-lutilisateur-et-le-repertoire-de-donnees }
@@ -112,7 +112,7 @@ al numero di parti, viene rifiutata; il numero di parti arriva fino a 255.
 | Autorità di amministrazione | `--admin-client-ca` | Emette i certificati client degli amministratori. Senza un certificato client emesso da essa, la porta di amministrazione rifiuta la connessione. |
 | Certificati degli amministratori | `--certificat`, `--cle` di `hirzlad admin` | Uno per amministratore, con l'utilizzo «autenticazione client». |
 
-Il canale è solo in TLS 1.3, con uno scambio di chiavi ibrido (`X25519MLKEM768`). I certificati
+Il canale è solo in TLS 1.3, con uno scambio di chiavi ibrido (`SecP384r1MLKEM1024`). I certificati
 in sé restano classici (consigliato ECDSA P-384). Il certificato non è l'identità del server:
 le postazioni fissano (pinning) la sua chiave ibrida, la cui impronta figura nel link di invito.
 

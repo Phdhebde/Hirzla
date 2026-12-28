@@ -362,8 +362,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ## Organizzazione { #organisation }
 
 Dalla versione 2.3.0. I comandi `organisation` gestiscono i tipi di account (interno, fornitore
-esterno, macchina) e il criterio dell'organizzazione di un server. L'applicazione desktop non ha
-ancora una schermata per queste funzioni. Vedere
+esterno, macchina) e il criterio dell'organizzazione di un server. Dalla versione 2.4.0,
+l'applicazione per computer ha anche una schermata «Organizzazione», tranne che per creare
+l'armadietto del criterio. Vedere
 [Tipi di account e criterio dell'organizzazione](../equipe/organisation.md).
 
 ```text

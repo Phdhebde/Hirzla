@@ -40,6 +40,7 @@ das vor den Arbeitsplätzen.**
 | 2.1.0 | **Aktualisieren Sie den Server.** Er benachrichtigt ein widerrufenes Gerät, das dann bei seiner nächsten Verbindung seinen Tresor löscht. Ein älterer Server lehnt das Gerät weiterhin ab, ohne es etwas löschen zu lassen. |
 | 2.2.0 | **Aktualisieren Sie den Server.** Korrekturen an Ressourcengrenzen aus einer internen Prüfung (Kontingent für Teilstücke angehängter Dateien, Frame-Größe vor der Authentifizierung, Sperre des Datenverzeichnisses, begrenzte Warteschlange der Verwaltungsereignisse). |
 | 2.3.0 | **Sichern Sie das Datenverzeichnis vor der Aktualisierung** (Wechsel auf Version 6, unumkehrbar, siehe oben). Aktualisieren Sie `hirzla-audit-verify` zusammen mit dem Server. Aktualisieren Sie alle Arbeitsplätze, bevor Sie Regel 11 (Schlüssel `source_maj`) in eine Organisationsrichtlinie aufnehmen: Ein Arbeitsplatz mit 2.2.0 oder älter weigert sich, einen Tresor zu öffnen, dessen Richtlinie sie enthält. |
+| 2.4.0 | **Aktualisieren Sie `hirzla-audit-verify` zusammen mit dem Server**: Ein älteres Werkzeug lehnt ein Protokoll mit den Ereignissen 4 oder 46 ab. Das Audit-Protokoll wechselt ab 64 MiB die Datei: Passen Sie Skripte an, die nur `server.log` lesen, und archivieren Sie die geschlossenen Dateien, die der Server nie löscht. Das Kontingent für angehängte Dateien beträgt nun 1 GiB je Schließfach und 4 GiB für den gesamten Server. |
 
 Lesen Sie vor der Aktualisierung die Hinweise zu jeder Version auf der
 [Seite der Versionen](https://github.com/Phdhebde/Hirzla/releases/latest).
@@ -57,6 +58,9 @@ Werkzeugs lehnt ein Protokoll ab, das einen ihr unbekannten Ereignistyp enthält
   hinzu: Aktualisieren Sie das Werkzeug, bevor Sie ein Richtlinien-Schließfach registrieren,
   einem Konto einen Typ geben oder eine Richtlinie veröffentlichen. Es akzeptiert außerdem die
   an `--known-checkpoint` übergebene Datei von `hirzlad admin point-de-controle` unverändert.
+- Version 2.4.0 fügt die Ereignisse 4 (`authentication_failures_grouped`) und 46
+  (`admin_login_failures_grouped`) hinzu: Ein älteres Werkzeug lehnt ein Protokoll ab, das sie
+  enthält.
 
 ## Vorgehen { #procedure }
 

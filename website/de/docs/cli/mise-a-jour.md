@@ -62,7 +62,7 @@ Version, das System, jede Datei mit ihrer Größe und ihrem SHA-384 und schließ
 auf diesem Arbeitsplatz anwendbar ist.
 
 ```sh
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 ## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
@@ -87,8 +87,8 @@ Vorgehen:
 
 ```sh
 hirzla stop
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
-sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
+sudo hirzla mise-a-jour appliquer hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 Antwort: „Aktualisierung X in D installiert. Starten Sie den Kern und die Anwendung neu.“

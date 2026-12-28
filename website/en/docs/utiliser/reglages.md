@@ -5,7 +5,7 @@ description: Every setting in the Hirzla password manager application, tab by ta
 
 # Settings reference
 
-This page lists each setting of the Hirzla 2.3.0 desktop application, with its default value and
+This page lists each setting of the Hirzla 2.4.0 desktop application, with its default value and
 where it is kept. Open **Settings** in the left-hand pane: three tabs, **General**, **Security** and **Data**, can be browsed with the mouse or
 with ++arrow-left++ and ++arrow-right++. Server mode settings are in the **Server**
 view.

@@ -18,7 +18,7 @@ en su equipo, con una criptografía híbrida clásica y poscuántica (ML-KEM, ML
 sí solo, sin cuenta ni red, o conectado a un servidor `hirzlad` que aloja su organización y que
 no puede leer nada.</p>
 
-[Descargar Hirzla 2.3.0](installer/index.md){ .md-button .md-button--primary }
+[Descargar Hirzla 2.4.0](installer/index.md){ .md-button .md-button--primary }
 [Descubrir Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
@@ -28,7 +28,7 @@ no puede leer nada.</p>
 
 ## Hirzla en resumen { #hirzla-en-bref }
 
-La versión actual es la **2.3.0**, publicada el 13 de diciembre de 2026. Hirzla está escrito en
+La versión actual es la **2.4.0**, publicada el 23 de diciembre de 2026. Hirzla está escrito en
 Rust, su código y sus especificaciones son públicos, y no envía nada a la red mientras usted no
 lo haya conectado a un servidor.
 

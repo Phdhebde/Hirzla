@@ -5,7 +5,7 @@ description: Tutte le impostazioni dell'applicazione Hirzla, scheda per scheda (
 
 # Riferimento delle impostazioni
 
-Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.3.0, con il suo valore
+Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.4.0, con il suo valore
 predefinito e il luogo in cui è conservata. Aprire **Impostazioni** nel riquadro di
 sinistra: tre schede, **Generale**, **Sicurezza** e **Dati**,
 si scorrono con il mouse o con ++arrow-left++ e ++arrow-right++. Le impostazioni della modalità

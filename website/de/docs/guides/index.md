@@ -8,7 +8,7 @@ description: "Anleitungen zu Hirzla: Master-Passwort wählen, von KeePass umstei
 Diese Anleitungen beantworten praktische Fragen, die über eine einzelne Ansicht von Hirzla
 hinausgehen: ein gutes Master-Passwort wählen, von einem anderen Passwort-Manager zu Hirzla
 wechseln, verstehen, warum Post-Quanten-Verschlüsselung schon heute zählt, und Hirzla in einem
-Netzwerk ohne Internetzugang einsetzen. Sie beschreiben die veröffentlichte Version 2.3.0.
+Netzwerk ohne Internetzugang einsetzen. Sie beschreiben die veröffentlichte Version 2.4.0.
 
 | Anleitung | Für wen | Was Sie dort finden |
 | --- | --- | --- |

@@ -10,7 +10,7 @@ It relays and orders operations already encrypted by the workstations, keeps the
 public keys and a signed audit log. It is **blind**: it receives, stores and logs no secret in
 clear and no key capable of decrypting one.
 
-This section is for the server administrator. It describes the published version 2.3.0;
+This section is for the server administrator. It describes the published version 2.4.0;
 anything that only exists on the development branch is flagged.
 
 ## What `hirzlad` does { #ce-que-fait-hirzlad }
@@ -42,7 +42,7 @@ anything that only exists on the development branch is flagged.
 ## Deployment diagram { #schema-de-deploiement }
 
 `hirzlad` listens on two separate TCP ports, both using TLS 1.3 with a hybrid key exchange
-(`X25519MLKEM768`, classical and post-quantum):
+(`SecP384r1MLKEM1024`, classical and post-quantum):
 
 | Who connects | Port | Option | Authentication |
 | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ it in the invitation link.
 | --- | --- |
 | System | Linux x86-64 with the glibc C library. The binary is built on Ubuntu 22.04 and dynamically linked against glibc: use a distribution at least as recent. The exact minimum version is not documented. |
 | File | `hirzlad-<version>-linux-x86_64.tar.gz`, from the [releases page](https://github.com/Phdhebde/Hirzla/releases/latest), [verified](../securite/verifier.md). |
-| Memory | Size it according to the volume stored: at unsealing, `hirzlad` reads its entire state back into memory, including the chunks of attached files. The quota is 4 GiB of operations and 4 GiB of chunks per locker ([Limits](limites.md)). |
+| Memory | Size it according to the volume stored: at unsealing, `hirzlad` reads its entire state back into memory, including the chunks of attached files. The quota is 4 GiB of operations and 1 GiB of chunks per locker ([Limits](limites.md)). |
 | Disk | The volume of the data, plus as much again for the periodic rewrite of the log (`records.log.tmp`, then renaming): allow about twice the size of `records.log`. |
 | Network | One IP address reachable by the workstations, another (or a dedicated interface) for administration. The listen options only accept **literal IP addresses**. |
 | Certificates | One certification authority for the device port, one for administration, in PEM format ([Install](installer.md)). |

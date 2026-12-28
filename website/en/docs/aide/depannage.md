@@ -5,7 +5,7 @@ description: "Troubleshooting the Hirzla password manager: SmartScreen, Gatekeep
 
 # Troubleshooting
 
-This page helps you solve common problems with Hirzla 2.3.0, starting from the exact message
+This page helps you solve common problems with Hirzla 2.4.0, starting from the exact message
 displayed. Messages are quoted as the application shows them in English; the few still quoted in
 French are followed by a translation. Search for the message with ++ctrl+f++ in your browser. Command-line messages are the
 same, with a lower-case first letter and the prefix `hirzla :`.
@@ -33,7 +33,7 @@ The `.pkg` package is not signed by Apple. If macOS refuses to open it:
 3. Run the package again.
 
 You can also install it from the command line:
-`sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /`. Depending on the macOS version,
+`sudo installer -pkg Hirzla_2.4.0_aarch64.pkg -target /`. Depending on the macOS version,
 right-click › **Open** may no longer be enough. See [Install on macOS](../installer/macos.md).
 
 !!! warning "Limitation"
@@ -45,7 +45,7 @@ right-click › **Open** may no longer be enough. See [Install on macOS](../inst
 
 The deb package requires `libudev1`, `libayatana-appindicator3-1`, `libwebkit2gtk-4.1-0` and
 `libgtk-3-0`; glibc 2.34 or later is needed. Install the file with
-`sudo apt install ./Hirzla_2.3.0_amd64.deb` (or `dnf install` for the rpm), which resolves the
+`sudo apt install ./Hirzla_2.4.0_amd64.deb` (or `dnf install` for the rpm), which resolves the
 dependencies. On a distribution that is too old, use the command-line archive.
 See [Install on Linux](../installer/linux.md).
 

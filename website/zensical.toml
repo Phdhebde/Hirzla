@@ -161,8 +161,8 @@ toggle.name = "Passer au thème clair"
 
 # Dernière version publiée : reprise dans les données structurées et dans llms.txt.
 [project.extra]
-version = "2.3.0"
-date_version = "2026-12-13"
+version = "2.4.0"
+date_version = "2026-12-23"
 vitrine = "https://hirzla.fr/"
 alternate = [
   { name = "Français", link = "/", lang = "fr" },

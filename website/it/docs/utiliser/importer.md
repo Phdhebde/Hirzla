@@ -67,7 +67,7 @@ che citava solo i database KDBX 4 protetti dalla sola password.
 | Cronologia delle voci, cestino di KeePass | Non importati, conteggiati nel resoconto |
 
 !!! warning "Limitazione"
-    I file allegati importati vengono conservati nella cassaforte, ma l'applicazione 2.3.0 non è
+    I file allegati importati vengono conservati nella cassaforte, ma l'applicazione 2.4.0 non è
     ancora in grado di mostrarli né di salvarli sul disco. Seguono il segreto in
     un'[esportazione di armadietto](exporter-un-casier.md).
 

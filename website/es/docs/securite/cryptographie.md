@@ -1,11 +1,11 @@
 ---
 title: Criptografía poscuántica
-description: "Criptografía de Hirzla 2.3.0: ML-KEM-1024 y ML-DSA-87 híbridos con P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, y lo que sigue siendo clásico."
+description: "Criptografía de Hirzla 2.4.0: ML-KEM-1024 y ML-DSA-87 híbridos con P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, y lo que sigue siendo clásico."
 ---
 
 # Criptografía poscuántica
 
-Esta página describe la criptografía que Hirzla 2.3.0 utiliza realmente: cada primitiva, su uso,
+Esta página describe la criptografía que Hirzla 2.4.0 utiliza realmente: cada primitiva, su uso,
 su biblioteca y sus limitaciones. En resumen: todo establecimiento de claves y toda firma que
 protegen datos de Hirzla son **híbridos**, una primitiva clásica (P-384) y una primitiva
 poscuántica normalizada (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), y hay que romper ambas para
@@ -119,16 +119,16 @@ sí sola ya no abre una copia del archivo en otro lugar, y el kit de recuperaci�
 | --- | --- |
 | Biblioteca | `rustls` 0.23 con el proveedor AWS-LC |
 | Versión | Solo TLS 1.3 (sin TLS 1.2) |
-| Intercambio de claves | Grupo único `X25519MLKEM768` (X25519 + ML-KEM-768), ningún grupo clásico por sí solo |
+| Intercambio de claves | `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) en primer lugar; `X25519MLKEM768` (X25519 + ML-KEM-768) todavía aceptado; ningún grupo clásico por sí solo |
 | Certificado del servidor | Firma **clásica**, emitida por la autoridad de certificación del sitio |
 | Autenticación real | Clave híbrida del servidor, fijada al vincularse; firmas híbridas del servidor y del dispositivo vinculadas a la sesión TLS mediante el exportador `EXPORTER-hirzla-v1-auth` |
 
-**Desviación asumida**: la suite prevista para el canal es P-384 + ML-KEM-1024
-(`SecP384r1MLKEM1024`), ausente de `rustls` y de `aws-lc-rs`. Por eso el canal usa ML-KEM-768
-(categoría 3 del NIST) y no ML-KEM-1024. Esta desviación se declara en el
-[ADR 0028](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0028-serveur-hirzlad.md) (en
-francés). Está acotada: el contenido que atraviesa este canal ya está cifrado de extremo a
-extremo con ML-KEM-1024 híbrido. El canal solo protege los metadatos.
+**Desde la versión 2.4.0**, un equipo y un servidor actualizados negocian P-384 + ML-KEM-1024
+(`SecP384r1MLKEM1024`), el perfil de la suite de Hirzla. El grupo `X25519MLKEM768`, el único
+disponible hasta la versión 2.3.0, sigue aceptándose para los equipos y servidores que aún no están
+actualizados: una conexión con uno de ellos usa ML-KEM-768 (categoría 3 del NIST). En ambos casos,
+el contenido que atraviesa este canal ya está cifrado de extremo a extremo con ML-KEM-1024 híbrido.
+El canal solo protege los metadatos.
 
 ## Lo que no es poscuántico { #ce-qui-nest-pas-post-quantique }
 

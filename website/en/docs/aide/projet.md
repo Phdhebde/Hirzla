@@ -49,6 +49,7 @@ Product overview: [hirzla.fr](https://hirzla.fr/en/).
 | 2.1.0 | 2026-12-01 | Several vaults per device, four-step onboarding, your devices and erasure on revocation, device-bound vault (macOS) |
 | 2.2.0 | 2026-12-03 | Vault deletion, `hirzlad` resource limits |
 | 2.3.0 | 2026-12-13 | Interface in five languages, updating from the application, organisation policy locker |
+| 2.4.0 | 2026-12-23 | “Organization” screen, TLS with P-384 + ML-KEM-1024, audit log rotation, master password of at least 12 characters |
 
 Version 2.0.0 was never published: its new features arrived with 2.1.0. Details version by
 version are in [Feature status](../decouvrir/fonctions.md).
@@ -81,7 +82,6 @@ nothing is promised.
 !!! warning "Not yet available"
     Specified (ADR 0084, 0086, 0091…) but not yet implemented, or not yet merged.
 
-- « Organisation » screens in the application (ADR 0086).
 - Approval by a second device before each unsealing (ADR 0084, accepted, not yet implemented).
 - Leaving the server when a vault is deleted (ADR 0091, part B).
 - Viewing and adding attached files in the application.

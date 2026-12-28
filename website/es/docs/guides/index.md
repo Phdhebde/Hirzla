@@ -8,7 +8,7 @@ description: "Guías prácticas de Hirzla: elegir una contraseña maestra, dejar
 Estas guías responden a preguntas prácticas que van más allá de una sola pantalla de Hirzla:
 elegir bien la contraseña maestra, pasar de otro gestor de contraseñas a Hirzla, entender por qué
 el cifrado poscuántico importa ya hoy e implementar Hirzla en una red sin acceso a Internet.
-Describen la versión publicada 2.3.0.
+Describen la versión publicada 2.4.0.
 
 | Guía | Para quién | Qué encontrará |
 | --- | --- | --- |

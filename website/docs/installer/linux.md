@@ -35,7 +35,7 @@ Sur RHEL et openSUSE, la disponibilité de WebKitGTK 4.1 et d'`ayatana-appindica
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.3.0_amd64.deb
+    sudo apt install ./Hirzla_2.4.0_amd64.deb
     ```
 
     Le `./` est nécessaire : il indique à `apt` un fichier local.
@@ -43,10 +43,10 @@ Sur RHEL et openSUSE, la disponibilité de WebKitGTK 4.1 et d'`ayatana-appindica
 === "Fedora et distributions rpm"
 
     ```sh
-    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.4.0-1.x86_64.rpm
     ```
 
-    Sous openSUSE : `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. Le paquet n'est pas
+    Sous openSUSE : `sudo zypper install ./Hirzla-2.4.0-1.x86_64.rpm`. Le paquet n'est pas
     signé en GPG : `rpm -K` ne signale que des empreintes, pas de signature.
 
 Le paquet s'appelle `hirzla`. Il pose :
@@ -73,7 +73,7 @@ Le coffre est créé dans `~/.local/share/hirzla/coffre.hirzla` (ou
 ## Archive de la ligne de commande
 
 Pour un serveur, un poste sans interface graphique ou une distribution sans paquet adapté,
-`hirzla-cli-2.3.0-linux-x86_64.tar.gz` contient :
+`hirzla-cli-2.4.0-linux-x86_64.tar.gz` contient :
 
 | Fichier | Rôle |
 | --- | --- |
@@ -89,7 +89,7 @@ Pour un serveur, un poste sans interface graphique ou une distribution sans paqu
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.4.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Gardez `hirzla`, `hirzla-core`, `hirzla-native-host` et `hirzla-clients.manifest` **dans

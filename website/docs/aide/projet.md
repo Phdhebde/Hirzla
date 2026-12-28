@@ -49,6 +49,7 @@ Présentation du produit : [hirzla.fr](https://hirzla.fr).
 | 2.1.0 | 2026-12-01 | Plusieurs coffres par appareil, prise en main en quatre étapes, vos appareils et effacement à la révocation, coffre lié au poste (macOS) |
 | 2.2.0 | 2026-12-03 | Suppression d'un coffre, limites de ressources de `hirzlad` |
 | 2.3.0 | 2026-12-13 | Interface en cinq langues, mise à jour depuis l'application, casier de politique d'organisation |
+| 2.4.0 | 2026-12-23 | Écran « Organisation », TLS en P-384 + ML-KEM-1024, rotation du journal d'audit, mot de passe maître de 12 caractères au moins |
 
 La version 2.0.0 n'a jamais été publiée : ses nouveautés sont arrivées avec la 2.1.0. Le détail
 version par version est dans [État des fonctions](../decouvrir/fonctions.md).
@@ -81,7 +82,6 @@ de date : rien n'est promis.
 !!! warning "Pas encore disponible"
     Spécifié (ADR 0084, 0086, 0091…) mais pas encore codé, ou pas encore fusionné.
 
-- Écrans « Organisation » dans l'application (ADR 0086).
 - Accord d'un second appareil avant chaque descellement (ADR 0084, accepté, pas encore codé).
 - Départ du serveur à la suppression d'un coffre (ADR 0091, partie B).
 - Affichage et ajout de fichiers joints dans l'application.

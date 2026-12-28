@@ -35,7 +35,7 @@ verificata.
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.3.0_amd64.deb
+    sudo apt install ./Hirzla_2.4.0_amd64.deb
     ```
 
     Il `./` è necessario: indica ad `apt` un file locale.
@@ -43,10 +43,10 @@ verificata.
 === "Fedora e distribuzioni rpm"
 
     ```sh
-    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.4.0-1.x86_64.rpm
     ```
 
-    Su openSUSE: `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. Il pacchetto non è firmato
+    Su openSUSE: `sudo zypper install ./Hirzla-2.4.0-1.x86_64.rpm`. Il pacchetto non è firmato
     in GPG: `rpm -K` segnala solo checksum, nessuna firma.
 
 Il pacchetto si chiama `hirzla`. Installa:
@@ -72,7 +72,7 @@ La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 ## Archivio della riga di comando { #archive-de-la-ligne-de-commande }
 
 Per un server, una postazione senza interfaccia grafica o una distribuzione senza un pacchetto
-adatto, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contiene:
+adatto, `hirzla-cli-2.4.0-linux-x86_64.tar.gz` contiene:
 
 | File | Ruolo |
 | --- | --- |
@@ -87,7 +87,7 @@ adatto, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contiene:
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.4.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Tenga `hirzla`, `hirzla-core`, `hirzla-native-host` e `hirzla-clients.manifest` **nella

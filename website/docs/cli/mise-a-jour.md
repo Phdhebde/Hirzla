@@ -60,7 +60,7 @@ intact. », la version, le système, chaque fichier avec sa taille et son SHA-38
 applicable sur ce poste.
 
 ```sh
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 ## `mise-a-jour appliquer`
@@ -85,8 +85,8 @@ Procédure :
 
 ```sh
 hirzla stop
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
-sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
+sudo hirzla mise-a-jour appliquer hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 Réponse : « Mise à jour X installée dans D. Redémarrez le noyau et l'application. »

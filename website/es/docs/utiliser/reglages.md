@@ -5,7 +5,7 @@ description: Todos los ajustes de la aplicación Hirzla, pestaña por pestaña (
 
 # Referencia de los ajustes
 
-Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.3.0, con su valor
+Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.4.0, con su valor
 predeterminado y el lugar donde se guarda. Abra **Ajustes** en el panel
 izquierdo: sus tres pestañas, **General**, **Seguridad** y **Datos**, se recorren con el ratón o con ++arrow-left++ y ++arrow-right++. Los ajustes del modo
 Servidor están en la vista **Servidor**.

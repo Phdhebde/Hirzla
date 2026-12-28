@@ -38,6 +38,7 @@ workstations.**
 | 2.1.0 | **Update the server.** It notifies a revoked device, which then erases its vault at its next connection. An earlier server still refuses the device but does not make it erase anything. |
 | 2.2.0 | **Update the server.** Resource bound fixes from an internal review (quota for chunks of attached files, frame size before authentication, data directory lock, bounded queue of administration events). |
 | 2.3.0 | **Back up the data directory before updating** (move to version 6, irreversible, see above). Update `hirzla-audit-verify` at the same time as the server. Update all workstations before setting rule 11 (key `source_maj`) in an organisation policy: a workstation running 2.2.0 or earlier refuses to unlock a vault whose policy carries it. |
+| 2.4.0 | **Update `hirzla-audit-verify` at the same time as the server**: an earlier tool refuses a log that contains events 4 or 46. The audit log moves to a new file beyond 64 MiB: adapt scripts that only read `server.log`, and archive the closed files, which the server never deletes. The attached file quota becomes 1 GiB per locker and 4 GiB for the whole server. |
 
 Read the notes for each version on the
 [releases page](https://github.com/Phdhebde/Hirzla/releases/latest) before updating.
@@ -54,6 +55,8 @@ a log containing an event type it does not know (`version ou type d'événement 
   tool before registering a policy locker, giving an account a type or publishing a policy. It
   also accepts as is the file from `hirzlad admin point-de-controle` passed to
   `--known-checkpoint`.
+- Version 2.4.0 adds events 4 (`authentication_failures_grouped`) and 46
+  (`admin_login_failures_grouped`): an earlier tool refuses a log that contains them.
 
 ## Procedure { #procedure }
 

@@ -7,7 +7,7 @@ description: Install the Hirzla password manager extension in Firefox, Chrome, E
 
 The Hirzla extension fills in your credentials and offers your passkeys in Firefox (128 and
 later) and in Chromium-based browsers (Chrome, Chromium, Edge, Brave, version 121 and later).
-It is not published in any store: you load it from the `hirzla-extension-2.3.0.zip` file,
+It is not published in any store: you load it from the `hirzla-extension-2.4.0.zip` file,
 then you declare by hand the **native host**, the small `hirzla-native-host` program that
 connects it to the core.
 
@@ -23,7 +23,7 @@ must already be installed on the workstation ([Windows](windows.md), [macOS](mac
 
 ## 1. Load the extension { #1-charger-lextension }
 
-Unzip `hirzla-extension-2.3.0.zip` into a folder that you will keep (for example
+Unzip `hirzla-extension-2.4.0.zip` into a folder that you will keep (for example
 `~/hirzla-extension`). The `manifest.json` file is at the root of this folder.
 
 === "Firefox"

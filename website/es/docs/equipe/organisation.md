@@ -1,6 +1,6 @@
 ---
 title: Tipos de cuenta y política de la organización
-description: "Tipos de cuenta (interna, proveedor externo, máquina) y política firmada de la organización en Hirzla, modo Servidor, por línea de comandos, desde la versión 2.3.0."
+description: "Tipos de cuenta (interna, proveedor externo, máquina) y política firmada de la organización en Hirzla, modo Servidor, desde la versión 2.3.0: reglas, casillero de política, pantallas y comandos."
 ---
 
 # Tipos de cuenta y política de la organización
@@ -9,12 +9,15 @@ Los tipos de cuenta y la política de la organización permiten a los propietari
 organización imponer reglas a las bóvedas vinculadas a su servidor: plazo máximo de bloqueo,
 métodos de desbloqueo permitidos, exportación prohibida, vencimiento de un proveedor externo,
 origen de actualización. Estas funciones (ADR 0086, lote A, en francés) existen desde la versión
-2.3.0, solo por línea de comandos.
+2.3.0 por línea de comandos, y desde la versión 2.4.0 en la aplicación.
 
-La aplicación de escritorio no tiene **ninguna pantalla**
-para estas funciones: solo muestra los mensajes de rechazo que provocan. Proponer una política
-desde la aplicación responde «Une politique d'organisation se propose avec « hirzla
-organisation ».» (*una política de la organización se propone con «hirzla organisation»*).
+La aplicación de escritorio tiene una pantalla **Organización**, en la página Servidor. Muestra el
+tipo de la cuenta, su vencimiento, las reglas aplicadas y la huella del casillero de política, con
+su confirmación. Un ajuste que la organización impone aparece atenuado, con «Impuesto por la
+organización»; su propio ajuste se conserva y vuelve a aplicarse si la regla desaparece. Un
+propietario del casillero de política también fija allí el tipo y el vencimiento de las cuentas,
+retira una cuenta vencida de los casilleros compartidos y propone una política desde un
+formulario. La creación del casillero de política sigue haciéndose por línea de comandos.
 
 ## Tipos de cuenta { #types-de-compte }
 
@@ -122,5 +125,4 @@ anterior con `hirzlad invitation --v1`.
     Especificado (ADR 0084 y ADR 0086, lote B, en francés) pero todavía no programado: los
     dispositivos de aprobación y la aprobación de otro dispositivo antes de cada desellado. Las
     claves `approbation`, `approbateur_distinct` y `grace_max` del archivo se aceptan, pero no
-    se aplican. Las pantallas «Organisation» (*Organización*) de la aplicación tampoco están
-    programadas.
+    se aplican.

@@ -50,6 +50,16 @@ ejecución. Cierre su sesión o reinicie el equipo.
     Los instaladores (MSI, `.pkg`, deb, rpm) no impiden instalar una versión más antigua. El
     núcleo solo comprueba que los ejecutables son los de su propia versión.
 
+!!! danger "2.4.0: actualice todos los equipos de un casillero compartido"
+    El formato de la bóveda pasa a la **versión 6** con el primer archivo adjunto importado, y a la
+    versión 5 con la primera aplicación guardada para un secreto (aplicación Android, fuera de los
+    archivos publicados). Este cambio **no tiene vuelta atrás**: una versión 2.3.0 o anterior ya no
+    abre esa bóveda. Una bóveda sin ninguno de los dos conserva su versión.
+
+    En un casillero compartido, un equipo más antiguo no ve las modificaciones de un secreto que
+    lleva un archivo adjunto o una aplicación de ese tipo. Actualice todos los equipos antes de
+    importar en él archivos adjuntos.
+
 ## Modo Servidor: ¿en qué orden? { #mode-serveur-dans-quel-ordre }
 
 1. **Primero el servidor**, cuando las notas de versión lo indiquen. Fue el caso de la 2.1.0

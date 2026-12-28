@@ -58,7 +58,7 @@ const jsonLd = [
     isPartOf: { '@id': WEBSITE_ID },
     publisher: { '@id': PUBLISHER_ID },
     datePublished: '2026-12-12',
-    dateModified: '2026-12-12',
+    dateModified: '2026-12-23',
     about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
     citation: [FIPS203, FIPS204, RFC9106],
   },
@@ -152,12 +152,12 @@ const jsonLd = [
         Three elements are not covered by the hybrid suite. They are declared in the
         <a href={repoFile('docs/modele-de-menace.md')}>threat model</a> {inFrench} as residual risks or exceptions.
       </p>
-      <h3>The TLS channel in ML-KEM-768</h3>
+      <h3>The TLS channel with an earlier version</h3>
       <p>
-        The connection between a workstation and the <code>hirzlad</code> server uses TLS 1.3 with a hybrid key exchange,
-        <code>X25519MLKEM768</code>, because the published libraries offer no hybrid group pairing P-384 with ML-KEM-1024.
-        This channel is only a first layer: the content it carries is already end-to-end encrypted with hybrid ML-KEM-1024.
-        It protects nothing more than metadata.
+        The connection between a workstation and the <code>hirzlad</code> server uses TLS 1.3 with a hybrid key exchange:
+        <code>SecP384r1MLKEM1024</code> (P-384 and ML-KEM-1024) since version 2.4.0. With a workstation or server running
+        version 2.3.0 or earlier, it uses <code>X25519MLKEM768</code>. This channel is only a first layer: the content it
+        carries is already end-to-end encrypted with hybrid ML-KEM-1024. It protects nothing more than metadata.
       </p>
       <h3>Mechanisms imposed by third parties</h3>
       <p>

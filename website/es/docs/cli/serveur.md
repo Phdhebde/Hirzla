@@ -361,8 +361,9 @@ hirzla appareil revoquer 5e0d1f2a3b4c5d6e7f8091a2b3c4d5e6
 ## Organización { #organisation }
 
 Desde la versión 2.3.0. Los comandos `organisation` gestionan los tipos de cuenta (interna,
-proveedor externo, máquina) y la política de la organización de un servidor. La aplicación de
-escritorio todavía no tiene pantalla para estas funciones. Consulte
+proveedor externo, máquina) y la política de la organización de un servidor. Desde la versión 2.4.0,
+la aplicación de escritorio también tiene una pantalla «Organización», salvo para crear el casillero
+de política. Consulte
 [Tipos de cuenta y política de la organización](../equipe/organisation.md).
 
 ```text

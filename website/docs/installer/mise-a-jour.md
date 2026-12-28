@@ -50,6 +50,16 @@ tourne encore. Fermez votre session ou redémarrez le poste.
     Les installeurs (MSI, `.pkg`, deb, rpm) n'empêchent pas d'installer une version plus
     ancienne. Le noyau vérifie seulement que les exécutables sont ceux de sa propre version.
 
+!!! danger "2.4.0 : mettez à jour tous les postes d'un casier partagé"
+    Le format du coffre passe en **version 6** au premier fichier joint importé, et en version 5
+    à la première application enregistrée pour un secret (application Android, hors des fichiers
+    publiés). Ce passage est **sans retour** : une version 2.3.0 ou antérieure n'ouvre plus ce
+    coffre. Un coffre sans l'un ni l'autre garde sa version.
+
+    Dans un casier partagé, un poste plus ancien ne voit pas les modifications d'un secret qui
+    porte un tel fichier joint ou une telle application. Mettez à jour tous les postes avant d'y
+    importer des fichiers joints.
+
 ## Mode Serveur : dans quel ordre ?
 
 1. **Le serveur d'abord**, quand les notes de version le demandent. C'était le cas pour la

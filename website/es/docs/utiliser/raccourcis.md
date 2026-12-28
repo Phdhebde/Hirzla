@@ -6,7 +6,7 @@ description: "Todos los atajos de teclado de Hirzla: paleta Ctrl+K, búsqueda, n
 # Atajos de teclado
 
 Hirzla se maneja con el teclado. Esta página enumera los atajos de la aplicación de escritorio
-2.3.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
+2.4.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a ++ctrl++.
 
 ## Bóveda desbloqueada { #coffre-ouvert }
 

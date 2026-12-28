@@ -60,7 +60,7 @@ const adversaires = [
 const residuels = [
   ['A workstation compromised at administrator level while the vault is unlocked', 'The attacker reads what the user unlocks. Core isolation and automatic locking narrow the window without closing it.'],
   ['Windows Hello and Touch ID rely on classical cryptography', 'An adversary who had read the method’s public key in the open session, and later had a quantum computer, could open a copy of the vault taken that day. Both methods are disabled by default; FIDO2 keys do not carry this risk.'],
-  ['TLS channel in ML-KEM-768 rather than ML-KEM-1024', 'No hybrid TLS group with P-384 is available in the published libraries. The content remains end-to-end encrypted with hybrid ML-KEM-1024; the channel protects only metadata.'],
+  ['TLS channel in ML-KEM-768 with version 2.3.0 or earlier', 'Since version 2.4.0, the channel uses P-384 and ML-KEM-1024; the earlier hybrid group is still accepted until every workstation and the server are up to date. The content remains end-to-end encrypted with hybrid ML-KEM-1024; the channel protects only metadata.'],
   ['Metadata known to the server', 'Identifiers, padded sizes, connection times, the graph of operations. No content, no locker name, no secret key.'],
   ['Rollback of a local vault', 'No hardware counter wired in. Detected by synchronisation in Server mode.'],
   ['Unlocked memory on macOS, Windows, and Linux without configuration', 'Operating system limits. Secrets are erased after use; the guide calls for an encrypted swap file.'],

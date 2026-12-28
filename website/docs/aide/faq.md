@@ -5,7 +5,7 @@ description: "Questions fréquentes sur Hirzla, gestionnaire de mots de passe op
 
 # Questions fréquentes
 
-Réponses courtes aux questions les plus posées sur Hirzla, version 2.3.0. Chaque réponse renvoie
+Réponses courtes aux questions les plus posées sur Hirzla, version 2.4.0. Chaque réponse renvoie
 à la page qui détaille le sujet.
 
 ## Généralités
@@ -150,7 +150,7 @@ normalisé par le NIST : ML-KEM-1024 et ML-DSA-87, avec P-384. Voir
 ### Tout est-il post-quantique dans Hirzla ?
 
 Non. Windows Hello, Touch ID, les clés d'accès et les codes TOTP utilisent des algorithmes
-classiques imposés par des tiers, et le canal TLS vers le serveur utilise X25519 avec ML-KEM-768.
+classiques imposés par des tiers, et le canal TLS vers le serveur utilise P-384 avec ML-KEM-1024.
 Vos secrets, eux, sont chiffrés de bout en bout en hybride avec ML-KEM-1024 pour le partage, et en
 AES-256 au repos. Voir [Cryptographie post-quantique](../securite/cryptographie.md).
 

@@ -5,7 +5,7 @@ description: "Modèle de menace du gestionnaire de mots de passe Hirzla : actifs
 
 # Modèle de menace et limites
 
-Cette page dit contre qui et contre quoi Hirzla 2.3.0 protège vos secrets, et surtout ce qu'il
+Cette page dit contre qui et contre quoi Hirzla 2.4.0 protège vos secrets, et surtout ce qu'il
 ne protège pas. Le point de départ est pessimiste : le disque, le réseau, le serveur et un
 administrateur isolé sont supposés hostiles, et le trafic d'aujourd'hui est supposé enregistré
 pour être déchiffré plus tard par un ordinateur quantique.
@@ -15,7 +15,7 @@ Le document de référence est
 complété par la [cible de sécurité](https://github.com/Phdhebde/Hirzla/blob/main/docs/cible-de-securite.md).
 Ces deux documents datent du 2026-11-15 et sont en retard sur le code pour quelques points
 (déverrouillage matériel, gel, accords et quarantaine sont livrés depuis). Cette page reflète la
-version 2.3.0.
+version 2.4.0.
 
 ## Ce qui est protégé (les actifs)
 

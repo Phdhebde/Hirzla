@@ -1,6 +1,6 @@
 ---
 title: Tipi di account e criterio dell'organizzazione
-description: "Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione firmato in modalità Server, da riga di comando, dalla versione 2.3.0."
+description: "Tipi di account (interno, fornitore esterno, macchina) e criterio dell'organizzazione firmato in modalità Server, dalla versione 2.3.0: regole, armadietto del criterio, schermate e comandi."
 ---
 
 # Tipi di account e criterio dell'organizzazione
@@ -9,13 +9,15 @@ I tipi di account e il criterio dell'organizzazione consentono ai proprietari di
 un'organizzazione di imporre regole alle casseforti collegate al loro server: tempo massimo di
 blocco, metodi di sblocco ammessi, esportazione vietata, scadenza di un fornitore esterno,
 fonte degli aggiornamenti. Queste funzioni (ADR 0086, lotto A) esistono dalla versione 2.3.0,
-solo da riga di comando.
+da riga di comando, e dalla versione 2.4.0 nell'applicazione.
 
-L'applicazione per computer non ha **alcuna
-schermata** per queste funzioni: mostra solo i messaggi di rifiuto che esse provocano. Proporre
-un criterio dall'applicazione dà come risposta «Une politique d'organisation se propose avec
-« hirzla organisation ».» (*Un criterio dell'organizzazione si propone con «hirzla
-organisation».*).
+L'applicazione per computer ha una schermata **Organizzazione**, nella pagina Server. Mostra il
+tipo dell'account, la sua scadenza, le regole applicate e l'impronta dell'armadietto del criterio,
+con la relativa conferma. Un'impostazione imposta dall'organizzazione è disattivata, con «Imposto
+dall'organizzazione»; la Sua impostazione viene conservata e torna in vigore se la regola decade.
+Un proprietario dell'armadietto del criterio vi stabilisce anche il tipo e la scadenza degli
+account, rimuove un account scaduto dagli armadietti condivisi e propone un criterio da un modulo.
+La creazione dell'armadietto del criterio resta da riga di comando.
 
 ## Tipi di account { #types-de-compte }
 
@@ -126,4 +128,3 @@ Hirzla 2.2.0 o precedente rifiuta. L'amministratore può ancora produrre un link
     Specificati (ADR 0084 e ADR 0086, lotto B) ma non ancora implementati: i dispositivi di
     approvazione e l'approvazione di un altro dispositivo prima di ogni dissigillo. Le chiavi
     `approbation`, `approbateur_distinct` e `grace_max` del file sono accettate ma non applicate.
-    Nemmeno le schermate «Organisation» (*Organizzazione*) dell'applicazione sono implementate.

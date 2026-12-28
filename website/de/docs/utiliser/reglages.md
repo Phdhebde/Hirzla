@@ -5,7 +5,7 @@ description: Alle Einstellungen der Hirzla-Anwendung nach Registerkarte (Allgeme
 
 # Referenz der Einstellungen
 
-Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.3.0 auf, mit ihrem Standardwert
+Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.4.0 auf, mit ihrem Standardwert
 und dem Ort, an dem sie gespeichert wird. Öffnen Sie **Einstellungen** in der linken
 Leiste: Die drei Registerkarten **Allgemein**, **Sicherheit** und
 **Daten** wechseln Sie mit der Maus oder mit ++arrow-left++ und ++arrow-right++. Die

@@ -46,7 +46,7 @@ const jsonLd = [
     isPartOf: { '@id': WEBSITE_ID },
     publisher: { '@id': PUBLISHER_ID },
     datePublished: '2026-12-12',
-    dateModified: '2026-12-12',
+    dateModified: '2026-12-23',
     about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'Hirzla' },
     citation: [FIPS203, FIPS204, RFC9106],
   },
@@ -140,12 +140,13 @@ const jsonLd = [
         Trois éléments ne sont pas couverts par la suite hybride. Ils sont déclarés dans le
         <a href={repoFile('docs/modele-de-menace.md')}>modèle de menace</a> comme risques résiduels ou exceptions.
       </p>
-      <h3>Le canal TLS en ML-KEM-768</h3>
+      <h3>Le canal TLS avec une version antérieure</h3>
       <p>
-        La connexion entre un poste et le serveur <code>hirzlad</code> passe en TLS 1.3 avec un échange de clé hybride,
-        <code>X25519MLKEM768</code>, faute de groupe hybride P-384 avec ML-KEM-1024 dans les bibliothèques publiées. Ce canal
-        n’est qu’une première couche : le contenu qu’il transporte est déjà chiffré de bout en bout en ML-KEM-1024 hybride.
-        Il ne protège plus que des métadonnées.
+        La connexion entre un poste et le serveur <code>hirzlad</code> passe en TLS 1.3 avec un échange de clé hybride :
+        <code>SecP384r1MLKEM1024</code> (P-384 et ML-KEM-1024) depuis la version 2.4.0. Avec un poste ou un serveur en
+        version 2.3.0 ou antérieure, elle se fait en <code>X25519MLKEM768</code>. Ce canal n’est qu’une première couche : le
+        contenu qu’il transporte est déjà chiffré de bout en bout en ML-KEM-1024 hybride. Il ne protège plus que des
+        métadonnées.
       </p>
       <h3>Les mécanismes imposés par des tiers</h3>
       <p>

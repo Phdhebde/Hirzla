@@ -1,6 +1,6 @@
 ---
 title: Types de compte et politique d'organisation
-description: "Types de compte (interne, prestataire, machine) et politique d'organisation signée de Hirzla en mode Serveur, en ligne de commande, depuis la version 2.3.0."
+description: "Types de compte (interne, prestataire, machine) et politique d'organisation signée de Hirzla en mode Serveur, depuis la version 2.3.0 : règles, casier de politique, écrans et commandes."
 ---
 
 # Types de compte et politique d'organisation
@@ -8,12 +8,15 @@ description: "Types de compte (interne, prestataire, machine) et politique d'org
 Les types de compte et la politique d'organisation permettent aux propriétaires d'une
 organisation d'imposer des règles aux coffres reliés à leur serveur : délai de verrouillage
 maximal, méthodes de déverrouillage permises, export interdit, échéance d'un prestataire,
-source de mise à jour. Ces fonctions (ADR 0086, lot A) existent depuis la version 2.3.0, en
-ligne de commande seulement.
+source de mise à jour. Ces fonctions (ADR 0086, lot A) existent depuis la version 2.3.0 en ligne de commande, et depuis la version 2.4.0 dans l'application.
 
-L'application de poste n'a **aucun écran** pour ces fonctions : elle affiche seulement les
-messages de refus qu'elles provoquent. Proposer une politique depuis l'application répond
-« Une politique d'organisation se propose avec « hirzla organisation ». ».
+L'application de poste a un écran **Organisation**, dans la page Serveur. Il montre le type du
+compte, son échéance, les règles appliquées et l'empreinte du casier de politique, avec sa
+confirmation. Un réglage que l'organisation impose est grisé, avec « Imposé par
+l'organisation » ; votre propre réglage est gardé et reprend effet si la règle tombe. Un
+propriétaire du casier de politique y fixe aussi le type et l'échéance des comptes, retire un
+compte échu des casiers partagés et propose une politique depuis un formulaire. La création du
+casier de politique reste en ligne de commande.
 
 ## Types de compte
 
@@ -126,4 +129,4 @@ avec `hirzlad invitation --v1`.
     Spécifié (ADR 0084 et ADR 0086, lot B) mais pas encore codé : les appareils
     d'approbation et l'accord d'un autre appareil avant chaque descellement. Les clés
     `approbation`, `approbateur_distinct` et `grace_max` du fichier sont acceptées mais pas
-    appliquées. Les écrans « Organisation » de l'application ne sont pas codés non plus.
+    appliquées.

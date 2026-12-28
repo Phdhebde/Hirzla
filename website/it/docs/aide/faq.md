@@ -5,7 +5,7 @@ description: "Domande frequenti su Hirzla, gestore di password open source: prez
 
 # Domande frequenti
 
-Risposte brevi alle domande più comuni su Hirzla, versione 2.3.0. Ogni risposta rimanda alla pagina
+Risposte brevi alle domande più comuni su Hirzla, versione 2.4.0. Ogni risposta rimanda alla pagina
 che tratta l'argomento in dettaglio.
 
 ## Informazioni generali { #generalites }
@@ -154,7 +154,7 @@ ML-DSA-87, con P-384. Vedere [Perché il post-quantistico](../guides/post-quanti
 ### In Hirzla è tutto post-quantistico? { #tout-est-il-post-quantique-dans-hirzla }
 
 No. Windows Hello, Touch ID, le passkey e i codici TOTP usano algoritmi classici imposti da terze
-parti, e il canale TLS verso il server usa X25519 con ML-KEM-768. I vostri segreti, invece, sono
+parti, e il canale TLS verso il server usa P-384 con ML-KEM-1024. I vostri segreti, invece, sono
 cifrati end-to-end in modalità ibrida con ML-KEM-1024 per la condivisione, e con AES-256 a riposo.
 Vedere [Crittografia post-quantistica](../securite/cryptographie.md).
 

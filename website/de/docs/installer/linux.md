@@ -35,7 +35,7 @@ nicht überprüft.
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.3.0_amd64.deb
+    sudo apt install ./Hirzla_2.4.0_amd64.deb
     ```
 
     Das `./` ist notwendig: Es zeigt `apt` an, dass es sich um eine lokale Datei handelt.
@@ -43,10 +43,10 @@ nicht überprüft.
 === "Fedora und rpm-Distributionen"
 
     ```sh
-    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.4.0-1.x86_64.rpm
     ```
 
-    Unter openSUSE: `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. Das Paket ist nicht mit
+    Unter openSUSE: `sudo zypper install ./Hirzla-2.4.0-1.x86_64.rpm`. Das Paket ist nicht mit
     GPG signiert: `rpm -K` meldet nur Prüfsummen, keine Signatur.
 
 Das Paket heißt `hirzla`. Es legt Folgendes ab:
@@ -73,7 +73,7 @@ Der Tresor wird unter `~/.local/share/hirzla/coffre.hirzla` angelegt (oder unter
 ## Archiv der Kommandozeile { #archive-de-la-ligne-de-commande }
 
 Für einen Server, einen Rechner ohne grafische Oberfläche oder eine Distribution ohne passendes
-Paket enthält `hirzla-cli-2.3.0-linux-x86_64.tar.gz`:
+Paket enthält `hirzla-cli-2.4.0-linux-x86_64.tar.gz`:
 
 | Datei | Zweck |
 | --- | --- |
@@ -89,7 +89,7 @@ Paket enthält `hirzla-cli-2.3.0-linux-x86_64.tar.gz`:
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.4.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Halten Sie `hirzla`, `hirzla-core`, `hirzla-native-host` und `hirzla-clients.manifest`

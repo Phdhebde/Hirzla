@@ -99,7 +99,7 @@ Un registro sospechoso nunca vuelve a ser sano por sí solo. Véase
     **Intercambio de cabezas entre equipos: parcial.** La especificación prevé que cada equipo
     publique periódicamente su cabeza del registro en una operación `Checkpoint`, para que una
     bifurcación (dos registros distintos mostrados a dos equipos) se pueda demostrar. En la
-    2.3.0, el núcleo **verifica** las cabezas `Checkpoint` que recibe, pero **no emite ninguna**.
+    2.4.0, el núcleo **verifica** las cabezas `Checkpoint` que recibe, pero **no emite ninguna**.
     Por tanto, una vista divergente mostrada de forma duradera a dos equipos que no se comunican
     no se detecta por este medio. Ningún testigo externo cofirma las cabezas.
 

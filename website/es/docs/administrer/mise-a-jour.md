@@ -38,6 +38,7 @@ antes que los equipos.**
 | 2.1.0 | **Actualice el servidor.** Avisa a un dispositivo revocado, que entonces borra su bóveda en su próxima conexión. Un servidor anterior sigue rechazando el dispositivo sin hacerle borrar nada. |
 | 2.2.0 | **Actualice el servidor.** Correcciones de límites de recursos surgidas de una revisión interna (cuota de fragmentos de archivos adjuntos, tamaño de las tramas antes de la autenticación, bloqueo del directorio de datos, cola acotada de eventos de administración). |
 | 2.3.0 | **Haga una copia de seguridad del directorio de datos antes de actualizar** (paso a la versión 6, sin vuelta atrás, véase arriba). Actualice `hirzla-audit-verify` al mismo tiempo que el servidor. Actualice todos los equipos antes de establecer la regla 11 (clave `source_maj`) en una política de la organización: un equipo 2.2.0 o anterior se niega a abrir una bóveda cuya política la contiene. |
+| 2.4.0 | **Actualice `hirzla-audit-verify` al mismo tiempo que el servidor**: una herramienta anterior rechaza un registro que contiene los eventos 4 o 46. El registro de auditoría cambia de archivo a partir de 64 MiB: adapte los scripts que solo leen `server.log` y archive los archivos cerrados, que el servidor nunca elimina. La cuota de archivos adjuntos pasa a 1 GiB por casillero y 4 GiB para todo el servidor. |
 
 Lea las notas de cada versión en la
 [página de versiones](https://github.com/Phdhebde/Hirzla/releases/latest) antes de actualizar.
@@ -55,6 +56,8 @@ la herramienta rechaza un registro que contenga un tipo de evento que no conoce
   actualice la herramienta antes de registrar un casillero de política, asignar un tipo a una
   cuenta o publicar una política. También acepta tal cual el archivo de
   `hirzlad admin point-de-controle` pasado a `--known-checkpoint`.
+- La versión 2.4.0 añade los eventos 4 (`authentication_failures_grouped`) y 46
+  (`admin_login_failures_grouped`): una herramienta anterior rechaza un registro que los contiene.
 
 ## Procedimiento { #procedure }
 

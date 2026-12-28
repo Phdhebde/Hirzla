@@ -49,23 +49,21 @@ fallo `expired`. El catálogo completo está en
 Vigile con prioridad: `admin_login_failed`, `admin_events_dropped`, las ráfagas de
 `authentication_failed` y cualquier `admin_login` inesperado.
 
-!!! info "Próxima versión"
+**Rotación** (ADR 0102, desde la versión 2.4.0). A partir de 64 MiB (opción `--audit-file-max-mib`), el servidor
+cierra `server.log`, lo renombra `audit/server-<fecha>-<identificador>.log` y empieza un nuevo
+`server.log`, cuya primera entrada nombra el anterior y su última cabeza. Las secuencias
+vuelven a empezar en 0. **El servidor nunca elimina un archivo cerrado**: cópielos fuera del
+servidor y elimínelos después según su plazo de conservación.
 
-    **Rotación** (ADR 0102). A partir de 64 MiB (opción `--audit-file-max-mib`), el servidor
-    cierra `server.log`, lo renombra `audit/server-<fecha>-<identificador>.log` y empieza un nuevo
-    `server.log`, cuya primera entrada nombra el anterior y su última cabeza. Las secuencias
-    vuelven a empezar en 0. **El servidor nunca elimina un archivo cerrado**: cópielos fuera del
-    servidor y elimínelos después según su plazo de conservación.
+**Fallos agrupados.** A partir de 8 fallos en 10 minutos para un mismo origen o un mismo
+dispositivo, los siguientes se cuentan en un único evento:
 
-    **Fallos agrupados.** A partir de 8 fallos en 10 minutos para un mismo origen o un mismo
-    dispositivo, los siguientes se cuentan en un único evento:
+| Código | Evento | Qué hacer |
+| --- | --- | --- |
+| 4 | `authentication_failures_grouped` | Con `ip`: limite o bloquee el origen en el cortafuegos, o corrija el equipo. Con `device`: localice ese dispositivo, revocado o caducado. Sin ninguno de los dos: ataque desde más de 256 orígenes, filtre antes del servidor. |
+| 46 | `admin_login_failures_grouped` | Siempre anormal: el puerto de administración solo debe ser accesible desde los equipos de administración. |
 
-    | Código | Evento | Qué hacer |
-    | --- | --- | --- |
-    | 4 | `authentication_failures_grouped` | Con `ip`: limite o bloquee el origen en el cortafuegos, o corrija el equipo. Con `device`: localice ese dispositivo, revocado o caducado. Sin ninguno de los dos: ataque desde más de 256 orígenes, filtre antes del servidor. |
-    | 46 | `admin_login_failures_grouped` | Siempre anormal: el puerto de administración solo debe ser accesible desde los equipos de administración. |
-
-    Vigile también el espacio en disco del directorio de datos.
+Vigile también el espacio en disco del directorio de datos.
 
 !!! warning "Limitación"
     Algunos tipos del catálogo nunca los emite el servidor: `operation_rejected` (11),
@@ -160,14 +158,12 @@ del servidor figura en el registro: un registro truncado o reescrito desde enton
 (`la tête connue de la séquence … est absente`). Conserve los puntos de control sucesivos: la
 opción se puede repetir y cada punto de control anterior debe encontrarse en el registro.
 
-!!! info "Próxima versión"
+`hirzla-audit-verify` acepta varios registros, del más antiguo al más reciente, y verifica que
+cada uno continúa el anterior. Se rechaza la serie si falta un archivo intermedio.
 
-    `hirzla-audit-verify` acepta varios registros, del más antiguo al más reciente, y verifica que
-    cada uno continúa el anterior. Se rechaza la serie si falta un archivo intermedio.
-
-    ```sh
-    hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
-    ```
+```sh
+hirzla-audit-verify --key cle-serveur.bin server-*.log extrait.log
+```
 
 !!! note "Herramienta 2.2.0 o anterior"
     Desde la versión 2.3.0, `--known-checkpoint` acepta tal cual el archivo que escribe

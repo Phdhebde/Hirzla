@@ -5,7 +5,7 @@ description: "Come il gestore di password Hirzla protegge i Suoi segreti: nucleo
 
 # Come Hirzla protegge i Suoi segreti
 
-Questa pagina riassume le protezioni di Hirzla 2.3.0 e rimanda alle pagine di dettaglio. In
+Questa pagina riassume le protezioni di Hirzla 2.4.0 e rimanda alle pagine di dettaglio. In
 breve: i Suoi segreti vengono cifrati e decifrati sulla Sua postazione, da un processo separato
 (il nucleo) che è l'unico a detenere le chiavi. Il server `hirzlad`, in modalità Server, inoltra
 solo dati cifrati e non detiene alcuna chiave in grado di aprirli.

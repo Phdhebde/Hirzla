@@ -57,7 +57,7 @@ const adversaires = [
 const residuels = [
   ['Un poste compromis au niveau administrateur pendant que le coffre est ouvert', 'L’attaquant lit ce que l’utilisateur déverrouille. L’isolation du noyau et le verrouillage automatique réduisent la fenêtre sans la fermer.'],
   ['Windows Hello et Touch ID reposent sur une cryptographie classique', 'Un adversaire qui aurait lu la clé publique de la méthode dans la session ouverte, et disposerait plus tard d’un ordinateur quantique, pourrait ouvrir une copie du coffre prise ce jour-là. Ces deux méthodes sont désactivées par défaut ; les clés FIDO2 n’ont pas ce risque.'],
-  ['Canal TLS en ML-KEM-768 au lieu de ML-KEM-1024', 'Aucun groupe TLS hybride avec P-384 n’est disponible dans les bibliothèques publiées. Le contenu reste chiffré de bout en bout en ML-KEM-1024 hybride ; le canal ne protège que les métadonnées.'],
+  ['Canal TLS en ML-KEM-768 avec une version 2.3.0 ou antérieure', 'Depuis la version 2.4.0, le canal utilise P-384 et ML-KEM-1024 ; l’ancien groupe hybride reste accepté tant que tous les postes et le serveur ne sont pas à jour. Le contenu reste chiffré de bout en bout en ML-KEM-1024 hybride ; le canal ne protège que les métadonnées.'],
   ['Métadonnées connues du serveur', 'Identifiants, tailles bourrées, heures de connexion, graphe des opérations. Aucun contenu, aucun nom de casier, aucune clé de secret.'],
   ['Retour en arrière d’un coffre local', 'Pas de compteur matériel branché. Détecté par la synchronisation en mode Serveur.'],
   ['Mémoire non verrouillée sous macOS, Windows, et Linux sans réglage', 'Limites du système. Les secrets sont effacés après usage ; le guide demande un fichier d’échange chiffré.'],

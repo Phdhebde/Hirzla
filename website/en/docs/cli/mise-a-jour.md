@@ -60,7 +60,7 @@ version, the system, each file with its size and SHA-384, then whether it can be
 workstation.
 
 ```sh
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 ## `mise-a-jour appliquer` { #mise-a-jour-appliquer }
@@ -85,8 +85,8 @@ Procedure:
 
 ```sh
 hirzla stop
-hirzla mise-a-jour verifier hirzla-2.3.0-linux-x86_64.hirzla-maj
-sudo hirzla mise-a-jour appliquer hirzla-2.3.0-linux-x86_64.hirzla-maj
+hirzla mise-a-jour verifier hirzla-2.4.0-linux-x86_64.hirzla-maj
+sudo hirzla mise-a-jour appliquer hirzla-2.4.0-linux-x86_64.hirzla-maj
 ```
 
 Response: “Update X installed in D. Restart the core and the application.”

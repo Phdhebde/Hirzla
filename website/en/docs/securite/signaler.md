@@ -47,7 +47,7 @@ themselves. A way to make them worse or to bypass them is.
 
 ## Supported versions { #versions-prises-en-charge }
 
-Only the **latest published version** receives security fixes: 2.3.0 at present. Update before
+Only the **latest published version** receives security fixes: 2.4.0 at present. Update before
 reporting a problem, and check that it is still present (see
 [Updating](../installer/mise-a-jour.md)).
 

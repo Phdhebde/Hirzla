@@ -52,6 +52,16 @@ ancora in esecuzione. Chiuda la sessione o riavvii la postazione.
     versione più vecchia. Il nucleo verifica soltanto che gli eseguibili siano quelli della sua
     stessa versione.
 
+!!! danger "2.4.0: aggiorni tutte le postazioni di un armadietto condiviso"
+    Il formato della cassaforte passa alla **versione 6** con il primo file allegato importato, e
+    alla versione 5 con la prima applicazione salvata per un segreto (app Android, esclusa dai file
+    pubblicati). Questo passaggio è **senza ritorno**: una versione 2.3.0 o precedente non apre più
+    quella cassaforte. Una cassaforte senza l'uno né l'altra mantiene la propria versione.
+
+    In un armadietto condiviso, una postazione meno recente non vede le modifiche di un segreto che
+    contiene un file allegato o un'applicazione di questo tipo. Aggiorni tutte le postazioni prima
+    di importarvi file allegati.
+
 ## Modalità Server: in quale ordine? { #mode-serveur-dans-quel-ordre }
 
 1. **Prima il server**, quando le note di rilascio lo richiedono. Era il caso della 2.1.0

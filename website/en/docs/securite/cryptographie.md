@@ -1,11 +1,11 @@
 ---
 title: Post-quantum cryptography
-description: "Hirzla 2.3.0 cryptography: hybrid ML-KEM-1024 and ML-DSA-87 with P-384, AES-256-GCM, Argon2id, TLS X25519MLKEM768, and what remains classical."
+description: "Hirzla 2.4.0 cryptography: hybrid ML-KEM-1024 and ML-DSA-87 with P-384, AES-256-GCM, Argon2id, TLS SecP384r1MLKEM1024, and what remains classical."
 ---
 
 # Post-quantum cryptography
 
-This page describes the cryptography actually used by Hirzla 2.3.0: each primitive, its use, its
+This page describes the cryptography actually used by Hirzla 2.4.0: each primitive, its use, its
 library and its limitations. In short: every key establishment and every signature that protect
 Hirzla data are **hybrid**, combining a classical primitive (P-384) and a standardised
 post-quantum primitive (ML-KEM-1024, FIPS 203; ML-DSA-87, FIPS 204), and an attacker must break
@@ -114,16 +114,16 @@ lost. The vault then moves to format 4.
 | --- | --- |
 | Library | `rustls` 0.23 with the AWS-LC provider |
 | Version | TLS 1.3 only (no TLS 1.2) |
-| Key exchange | Single group `X25519MLKEM768` (X25519 + ML-KEM-768), no classical-only group |
+| Key exchange | `SecP384r1MLKEM1024` (P-384 + ML-KEM-1024) first; `X25519MLKEM768` (X25519 + ML-KEM-768) still accepted; no classical-only group |
 | Server certificate | **Classical** signature, issued by the site's certification authority |
 | Actual authentication | Server's hybrid key, pinned when connecting to the server; hybrid signatures of the server and the device bound to the TLS session by the `EXPORTER-hirzla-v1-auth` exporter |
 
-**Acknowledged deviation**: the target suite for the channel is P-384 + ML-KEM-1024
-(`SecP384r1MLKEM1024`), which is absent from `rustls` and `aws-lc-rs`. The channel therefore uses
-ML-KEM-768 (NIST category 3), not ML-KEM-1024. This deviation is declared in
-[ADR 0028](https://github.com/Phdhebde/Hirzla/blob/main/docs/adr/0028-serveur-hirzlad.md) (in
-French). It is bounded: the content crossing this channel is already end-to-end encrypted with
-hybrid ML-KEM-1024. The channel protects only the metadata.
+**Since version 2.4.0**, an up-to-date workstation and server negotiate P-384 + ML-KEM-1024
+(`SecP384r1MLKEM1024`), the profile of Hirzla's suite. The `X25519MLKEM768` group, the only one
+available up to version 2.3.0, is still accepted for workstations and servers that are not yet up
+to date: a connection with one of them uses ML-KEM-768 (NIST category 3). In both cases, the
+content crossing this channel is already end-to-end encrypted with hybrid ML-KEM-1024. The channel
+protects only the metadata.
 
 ## What is not post-quantum { #ce-qui-nest-pas-post-quantique }
 

@@ -6,7 +6,7 @@ description: "Installer le gestionnaire de mots de passe Hirzla sous Windows 10 
 # Installer Hirzla sous Windows
 
 Hirzla s'installe sous Windows 10 et Windows 11, sur processeur x64, avec le fichier
-`Hirzla_2.3.0_x64_fr-FR.msi`. L'installeur n'est pas signé par un certificat Authenticode :
+`Hirzla_2.4.0_x64_fr-FR.msi`. L'installeur n'est pas signé par un certificat Authenticode :
 Windows SmartScreen affiche donc un avertissement, que vous pouvez passer après avoir vérifié
 le fichier.
 
@@ -19,7 +19,7 @@ le fichier.
 
 ## Installer
 
-1. Double-cliquez sur `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Double-cliquez sur `Hirzla_2.4.0_x64_fr-FR.msi`.
 2. Windows affiche « Windows a protégé votre ordinateur ». Cliquez sur **Informations
    complémentaires**, vérifiez que le nom du fichier est celui dont vous avez contrôlé
    l'empreinte, puis cliquez sur **Exécuter quand même**.

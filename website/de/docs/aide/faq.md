@@ -5,7 +5,7 @@ description: "Häufige Fragen zu Hirzla, dem Open-Source-Passwort-Manager: Preis
 
 # Häufige Fragen
 
-Kurze Antworten auf die häufigsten Fragen zu Hirzla, Version 2.3.0. Jede Antwort verweist auf
+Kurze Antworten auf die häufigsten Fragen zu Hirzla, Version 2.4.0. Jede Antwort verweist auf
 die Seite, die das Thema ausführlich behandelt.
 
 ## Allgemeines { #generalites }
@@ -155,7 +155,7 @@ einem vom NIST standardisierten Algorithmus: ML-KEM-1024 und ML-DSA-87, mit P-38
 ### Ist in Hirzla alles postquantensicher? { #tout-est-il-post-quantique-dans-hirzla }
 
 Nein. Windows Hello, Touch ID, Passkeys und TOTP-Codes verwenden klassische Algorithmen, die
-von Dritten vorgegeben sind, und der TLS-Kanal zum Server verwendet X25519 mit ML-KEM-768. Ihre
+von Dritten vorgegeben sind, und der TLS-Kanal zum Server verwendet P-384 mit ML-KEM-1024. Ihre
 Geheimnisse dagegen sind Ende-zu-Ende-verschlüsselt, hybrid mit ML-KEM-1024 für das Teilen und
 mit AES-256 im Ruhezustand. Siehe [Post-Quanten-Kryptografie](../securite/cryptographie.md).
 

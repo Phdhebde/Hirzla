@@ -53,6 +53,16 @@ starten Sie den Rechner neu.
     älteren Version. Der Kern prüft nur, dass die ausführbaren Dateien zu seiner eigenen Version
     gehören.
 
+!!! danger "2.4.0: Aktualisieren Sie alle Arbeitsplätze eines geteilten Schließfachs"
+    Das Tresorformat wechselt mit der ersten importierten angehängten Datei zu **Version 6** und mit
+    der ersten für ein Geheimnis gespeicherten Anwendung zu Version 5 (Android-App, nicht Teil der
+    veröffentlichten Dateien). Dieser Wechsel ist **unumkehrbar**: Version 2.3.0 oder älter öffnet
+    diesen Tresor nicht mehr. Ein Tresor ohne beides behält seine Version.
+
+    In einem geteilten Schließfach sieht ein älterer Arbeitsplatz die Änderungen an einem Geheimnis
+    mit einer solchen angehängten Datei oder Anwendung nicht. Aktualisieren Sie alle Arbeitsplätze,
+    bevor Sie dort angehängte Dateien importieren.
+
 ## Server-Modus: in welcher Reihenfolge? { #mode-serveur-dans-quel-ordre }
 
 1. **Zuerst der Server**, wenn die Versionshinweise es verlangen. Das war bei 2.1.0 der Fall

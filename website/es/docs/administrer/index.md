@@ -10,7 +10,7 @@ autoalojado. Retransmite y ordena operaciones que los equipos ya han cifrado, ma
 de claves públicas y un registro de auditoría firmado. Es **ciego**: no recibe, no almacena ni
 registra ningún secreto en claro ni ninguna clave capaz de descifrarlo.
 
-Esta sección está dirigida al administrador del servidor. Describe la versión publicada 2.3.0;
+Esta sección está dirigida al administrador del servidor. Describe la versión publicada 2.4.0;
 lo que solo existe en la rama de desarrollo se indica expresamente.
 
 ## Lo que hace `hirzlad` { #ce-que-fait-hirzlad }
@@ -42,7 +42,7 @@ lo que solo existe en la rama de desarrollo se indica expresamente.
 ## Esquema de despliegue { #schema-de-deploiement }
 
 `hirzlad` escucha en dos puertos TCP distintos, ambos en TLS 1.3 con un intercambio de claves
-híbrido (`X25519MLKEM768`, clásico y poscuántico):
+híbrido (`SecP384r1MLKEM1024`, clásico y poscuántico):
 
 | Quién se conecta | Puerto | Opción | Autenticación |
 | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ escribirlo en el enlace de invitación.
 | --- | --- |
 | Sistema | Linux x86-64 con la biblioteca C glibc. El binario se compila en Ubuntu 22.04 y se enlaza dinámicamente con la glibc: utilice una distribución al menos igual de reciente. La versión mínima exacta no está documentada. |
 | Archivo | `hirzlad-<version>-linux-x86_64.tar.gz`, desde la [página de versiones](https://github.com/Phdhebde/Hirzla/releases/latest), [verificado](../securite/verifier.md). |
-| Memoria RAM | Dimensiónela según el volumen almacenado: al desellar, `hirzlad` vuelve a cargar todo su estado en memoria, incluidos los fragmentos de archivos adjuntos. La cuota es de 4 GiB de operaciones y 4 GiB de fragmentos por casillero ([Límites](limites.md)). |
+| Memoria RAM | Dimensiónela según el volumen almacenado: al desellar, `hirzlad` vuelve a cargar todo su estado en memoria, incluidos los fragmentos de archivos adjuntos. La cuota es de 4 GiB de operaciones y 1 GiB de fragmentos por casillero ([Límites](limites.md)). |
 | Disco | El volumen de los datos, más otro tanto para la reescritura periódica del registro (`records.log.tmp` y después renombrado): calcule aproximadamente el doble del tamaño de `records.log`. |
 | Red | Una dirección IP accesible para los equipos y otra (o una interfaz dedicada) para la administración. Las opciones de escucha solo aceptan **direcciones IP literales**. |
 | Certificados | Una autoridad de certificación para el puerto de dispositivos y otra para la administración, en formato PEM ([Instalar](installer.md)). |
