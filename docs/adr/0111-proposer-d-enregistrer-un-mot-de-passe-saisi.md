@@ -1,9 +1,9 @@
 # ADR 0111 — Proposer d'enregistrer un mot de passe saisi dans une page
 
-- Statut : proposé
+- Statut : accepté (2026-12-28, décisions du mainteneur)
 - Date : 2026-12-28
 - Ticket : HIR-117
-- Amende à l'acceptation : ADR 0026 § 1 et § 7 (enregistrement sur demande seulement) ; ADR 0104 § 6
+- Amende : ADR 0026 § 1 et § 7 (enregistrement sur demande seulement) ; ADR 0104 § 6
   (un état de plus dans `storage`)
 
 ## Contexte
@@ -35,13 +35,18 @@ enregistré sans un clic.**
 - Il envoie les deux valeurs au script d'arrière-plan, qui prend l'origine dans ce que donne le
   navigateur, jamais dans le message.
 
-Un site qui se connecte sans événement `submit` n'est pas couvert. L'enregistrement sur demande
+Rien n'est lu en navigation privée. Un site qui se connecte sans événement `submit` n'est pas couvert. L'enregistrement sur demande
 reste possible.
 
 ### 2. Ce que garde l'extension
 
 - Le script d'arrière-plan demande `Match` au noyau pour cette origine. Identifiant déjà connu,
   coffre verrouillé ou noyau absent : les valeurs sont abandonnées aussitôt, sans rien afficher.
+- Connexion en deux étapes, où l'identifiant n'est pas dans le formulaire du mot de passe : si un
+  compte existe déjà pour ce site, l'extension ne peut pas savoir si c'est le même. Elle ne propose
+  rien, plutôt que de le faire à chaque connexion.
+- Avec plusieurs coffres, seuls les coffres ouverts sont interrogés : un compte rangé dans un coffre
+  verrouillé peut donc être proposé.
 - Sinon il les garde **en mémoire seulement**, une seule demande à la fois, **deux minutes au plus**.
   Jamais dans `storage`, ni dans un journal. Si le navigateur arrête le script d'arrière-plan avant,
   la proposition est perdue : c'est accepté.
@@ -58,7 +63,9 @@ Hirzla.
   maintenant ».
 - Les règles de l'ADR 0104 § 5 s'appliquent : aucun focus, et 500 ms sans effet, pour qu'un clic
   destiné à la page n'enregistre rien.
-- Si le navigateur refuse d'ouvrir la fenêtre, l'icône porte une pastille « + ».
+- Une pastille « + » sur l'icône reste tant que la proposition attend. Elle suffit si le navigateur
+  refuse d'ouvrir la fenêtre, ou si l'onglet n'est plus celui qu'on regarde. Cliquer sur l'icône
+  montre alors la proposition.
 - Une connexion refusée par le site déclenche aussi la proposition : Hirzla ne peut pas savoir si le
   mot de passe était bon. Le texte le dit : « Enregistrez-le si la connexion a réussi. »
 
@@ -100,18 +107,18 @@ configuration évaluée (ADR 0050).
 `apps/extension/README.md`, `docs/modele-de-menace.md`, `docs/cible-de-securite.md`, pages
 « Navigateur » du site.
 
-## Décisions attendues du mainteneur
+## Décisions du mainteneur (2026-12-28)
 
-1. **Lire le mot de passe à l'envoi**, dans un mode désactivé par défaut. Recommandé : oui. Sans cela,
-   aucune proposition automatique n'est possible.
-2. **Ouvrir la fenêtre d'elle-même**, ou poser seulement une pastille sur l'icône. Recommandé : ouvrir
-   la fenêtre. La pastille est invisible pour le site, mais elle passe facilement inaperçue.
+1. **Lire le mot de passe à l'envoi** : oui, dans un mode désactivé par défaut. Sans cela, aucune
+   proposition automatique n'est possible.
+2. **Ouvrir la fenêtre d'elle-même** : oui. Une pastille seule, invisible pour le site, passe facilement
+   inaperçue.
 
 ## Alternatives écartées
 
 - **Rappeler sans lire** (une étiquette « Enregistrer dans Hirzla » pendant la saisie) : aucune lecture
   automatique, mais l'étiquette s'afficherait aussi pour les comptes connus, et le rappel arrive avant
-  de savoir si la connexion marche. C'est le repli si la décision 1 est refusée.
+  de savoir si la connexion marche. Repli non retenu, la décision 1 étant acceptée.
 - **Un bandeau dans la page** : la page peut le recouvrir, l'imiter ou provoquer le clic.
 - **Lire à chaque frappe** : couvre plus de sites, mais lit aussi ce qui n'est jamais envoyé.
 - **Observer les requêtes réseau** (`webRequest`) : permission sur tout le trafic, et mot de passe à
