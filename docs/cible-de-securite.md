@@ -135,6 +135,8 @@ Propriétés distinctives :
   sécurité évaluées (**écart**, ADR 0050 point 3 ; voir § 3.4). Les clés d'accès (ADR 0079)
   sont codées ; le mode « Clés d'accès » de l'extension est désactivé dans la configuration
   évaluée.
+- Le signal de l'extension dans les pages de connexion (ADR 0104) : hors des fonctions de
+  sécurité évaluées, désactivé par défaut et dans la configuration évaluée.
 - La disponibilité face à un déni de service volontaire (hypothèse H4).
 - Les canaux auxiliaires physiques (hypothèse H3).
 

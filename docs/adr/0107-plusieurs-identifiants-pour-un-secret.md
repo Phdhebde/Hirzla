@@ -107,6 +107,12 @@ La page n'est pas de confiance : elle peut seulement influer sur l'identifiant *
 du même compte. L'extension affiche celui qui sera rempli avant le clic, et l'utilisateur peut en
 prendre un autre.
 
+*Précision (2026-12-26, à la mise en œuvre)* : pour montrer cet identifiant avant le clic,
+l'extension lit le type du champ dès l'ouverture de sa fenêtre, si un secret du site a plusieurs
+identifiants. Elle n'y lit aucune valeur, n'écrit rien et ne fait pas défiler la page. Hors des
+modes facultatifs, c'est la seule injection sans clic dans la fenêtre (ADR 0026 § 1) ; l'ouverture de la fenêtre reste un geste de
+l'utilisateur. L'identifiant rempli est celui affiché, même si la page change son champ entre-temps.
+
 Le type (mail, téléphone) est déduit de la valeur et **n'est pas stocké** : rien à tenir à jour, rien
 de faux à corriger dans le coffre.
 

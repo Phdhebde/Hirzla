@@ -12,7 +12,7 @@
       "strict_min_version": "128.0"
     }
   },
-  "permissions": ["activeTab", "scripting", "nativeMessaging"],
+  "permissions": ["activeTab", "scripting", "nativeMessaging", "storage"],
   "optional_host_permissions": ["https://*/*"],
   "background": {
     "service_worker": "background.js",

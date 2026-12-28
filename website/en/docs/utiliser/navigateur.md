@@ -7,7 +7,7 @@ description: Fill in a password on demand in Firefox, Chrome or Edge with the Hi
 
 The Hirzla extension fills in a login saved in your vault when you ask it to, and only on the
 exact `https` site for which it was saved. It also lets you save the login you have just typed
-into a page, and generate a password. It keeps nothing and never unlocks the vault: the core does
+into a page, and generate a password. It keeps no secret and never unlocks the vault: the core does
 the reading and writing.
 
 To install the extension and its native host, see
@@ -46,6 +46,31 @@ No login for this address: “No login saved for this exact site.” List too lo
   “Coffre : alias” (*Vault: alias*). A locked vault is never queried: the extension says so
   (“Coffre verrouillé : …”, *Vault locked: …*) and does not offer its logins. See
   [Several vaults](plusieurs-coffres.md).
+
+## Showing Hirzla on sign-in pages { #afficher-hirzla-sur-les-pages-de-connexion }
+
+The **signal in pages** shows a “Use Hirzla” label beside the sign-in field you are in. Clicking it
+opens the extension window, where you choose the account. The signal is **off by default**; it
+comes with the next version.
+
+1. The first time it opens, the window offers “Show Hirzla on sign-in pages”. Click **Turn on**.
+   Later, use **Signal in pages** (++alt+s++).
+2. The browser asks you to allow the extension on all `https` sites: accept. The extension needs it
+   to recognise sign-in fields.
+
+- The label is the same whether or not you have an account, with the vault unlocked or locked: the
+  site can deduce nothing from it. Nothing is asked of the vault before your click. The site can,
+  however, know that Hirzla is installed.
+- The cross hides it until the page is next loaded. From the keyboard, ++alt+shift+h++ opens the
+  same window.
+- Opened by the label, the window waits half a second before accepting a choice: a double click or
+  a key still held down fills nothing.
+- If the label says “Click the Hirzla icon”, the browser refused to open the window: use the icon in
+  its toolbar.
+- Chrome, Edge or Brave 127, or Firefox 149, is needed at least.
+
+A malicious page can imitate this label. **Hirzla will never ask for your master password in a web
+page.**
 
 ## Origin rules { #les-regles-de-lorigine }
 

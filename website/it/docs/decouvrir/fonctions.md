@@ -79,6 +79,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Salvare le credenziali digitate in una pagina | Disponibile (v1.0) | Mai sostituzione di credenziali esistenti |
 | Generatore dell'estensione | Disponibile (v1.0) | Solo lunghezza e simboli |
 | Passkey | Disponibile (v1.2) | Disattivate per impostazione predefinita; ES256 o Ed25519 |
+| Segnale «Usa Hirzla» nelle pagine di accesso | Prossima versione | Disattivato per impostazione predefinita; un clic apre la finestra dell'estensione, senza compilare nulla |
 | Credenziali e passkey di ogni cassaforte sbloccata | Disponibile (v2.1, note 2.0) | |
 | Credenziali degli armadietti condivisi proposte per la compilazione | Disponibile (v2.2) | |
 | Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Disponibile (v2.3) | |

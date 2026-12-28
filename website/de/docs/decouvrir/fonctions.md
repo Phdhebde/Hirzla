@@ -79,6 +79,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2
 | In einer Seite eingegebene Zugangsdaten speichern | Verfügbar (v1.0) | Ersetzt nie vorhandene Zugangsdaten |
 | Generator der Erweiterung | Verfügbar (v1.0) | Nur Länge und Sonderzeichen |
 | Passkeys | Verfügbar (v1.2) | Standardmäßig deaktiviert; ES256 oder Ed25519 |
+| Hinweis „Hirzla verwenden“ auf Anmeldeseiten | Nächste Version | Standardmäßig deaktiviert; ein Klick öffnet das Fenster der Erweiterung und füllt nichts aus |
 | Zugangsdaten und Passkeys jedes entsperrten Tresors | Verfügbar (v2.1, Hinweise 2.0) | |
 | Zugangsdaten aus geteilten Schließfächern zum Ausfüllen angeboten | Verfügbar (v2.2) | |
 | Wahl von Schließfach und Ordner beim Speichern (Zugangsdaten und Passkey) | Verfügbar (v2.3) | |
