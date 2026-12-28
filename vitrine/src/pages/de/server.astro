@@ -45,7 +45,7 @@ const page = { '@type': 'WebPage', name: 'Server-Modus von Hirzla: hirzlad', url
 <Base route="serveur" title="Server-Modus: hirzlad, der blinde Server"
   description="hirzlad, der selbst gehostete Server von Hirzla: geteilte Schließfächer, an Schlüssel gebundene Rechte, Quorum, Transparenzprotokoll und Audit-Protokoll."
   crumbs={[{ name: 'Server-Modus', href: href('serveur', lang) }]} jsonLd={[page]}>
-  <PageHeader eyebrow="Für Teams und Organisationen" title="Ein Server, der Ihre Geheimnisse teilt, ohne sie lesen zu können"
+  <PageHeader title="Ein Server, der Ihre Geheimnisse teilt, ohne sie lesen zu können"
     lead="hirzlad ist der selbst gehostete Server von Hirzla. Er synchronisiert die Rechner und teilt Schließfächer zwischen Mitgliedern, mit Rechten nach Rolle und einem Audit-Protokoll. Er ist blind: Er empfängt, speichert und protokolliert kein Geheimnis im Klartext und keinen Schlüssel, mit dem sich eines entschlüsseln ließe.">
     <p class="boutons">
       <a class="bouton bouton-principal" href={docs('/administrer/', lang)}>Den Server installieren</a>
@@ -94,12 +94,12 @@ const page = { '@type': 'WebPage', name: 'Server-Modus von Hirzla: hirzlad', url
     <div class="conteneur">
       <h2 id="t-gouvernance">Eine Governance, die einem einzelnen kompromittierten Konto standhält</h2>
       <div class="grille grille-2">
-        {gouvernance.map(([t, d]) => <div class="carte apparait"><h3>{t}</h3><p class="texte-secondaire">{d}</p></div>)}
+        {gouvernance.map(([t, d]) => <div class="carte"><h3>{t}</h3><p class="texte-secondaire">{d}</p></div>)}
       </div>
     </div>
   </section>
 
-  <section class="section fond-grille" aria-labelledby="t-traces">
+  <section class="section" aria-labelledby="t-traces">
     <div class="conteneur grille grille-2">
       <div>
         <h2 id="t-traces">Transparenzprotokoll und Audit-Protokoll</h2>
@@ -153,7 +153,7 @@ const page = { '@type': 'WebPage', name: 'Server-Modus von Hirzla: hirzlad', url
           <tbody>{prerequis.map(([k, v = '']) => <tr><th scope="row">{k}</th><td>{k === 'Datei' ? <><code>{v.split(',')[0]}</code>,{v.split(',').slice(1).join(',')}</> : v}</td></tr>)}</tbody>
         </table>
       </div>
-      <div class="grille grille-2 deployer">
+      <div class="deployer">
         <div id="telecharger-hirzlad"><CarteTelechargement target={server} /></div>
         <div class="carte">
           <h3>Administrationsanleitungen</h3>
@@ -181,6 +181,6 @@ const page = { '@type': 'WebPage', name: 'Server-Modus von Hirzla: hirzlad', url
   .liste-points { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
   .tableau { margin-block: 1.5rem; }
   h3 { margin-top: 1.5rem; }
-  .deployer { margin-top: 2rem; align-items: start; }
+  .deployer { margin-top: 2rem; }
   .deployer h3 { margin-top: 0; }
 </style>

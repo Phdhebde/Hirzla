@@ -10,10 +10,9 @@ import { t } from '../i18n/ui';
 const others = availableLangs().filter((l) => l !== 'fr' && exists('home', l));
 ---
 <Base title="Page introuvable" description="Cette page n’existe pas ou a été déplacée." noindex>
-  <section class="section sans-trait erreur fond-grille">
+  <section class="section scene-sombre erreur">
     <div class="conteneur-texte centre">
       <Logo size={72} class="erreur-logo" />
-      <p class="surtitre">Erreur 404</p>
       <h1 data-erreur="404">Cette page n’existe pas.</h1>
       <p class="chapeau" data-erreur-texte>Elle a peut-être été déplacée. Vos secrets, eux, sont toujours scellés.</p>
       <p class="boutons"><a class="bouton bouton-principal" href="/">Revenir à l’accueil</a><a class="bouton bouton-contour" href="/telecharger/">Télécharger Hirzla</a></p>

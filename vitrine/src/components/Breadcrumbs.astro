@@ -5,8 +5,8 @@ import { t } from '../i18n/ui';
 interface Props { crumbs: Crumb[]; lang: Lang }
 const { crumbs, lang } = Astro.props;
 ---
-<nav class="fil conteneur" aria-label={t(lang).breadcrumbLabel}>
-  <ol>
+<nav class="fil scene-sombre" aria-label={t(lang).breadcrumbLabel}>
+  <ol class="conteneur">
     {crumbs.map((c, i) => (
       <li>
         {i < crumbs.length - 1
@@ -17,9 +17,9 @@ const { crumbs, lang } = Astro.props;
   </ol>
 </nav>
 <style>
-  .fil { padding-top: 1.25rem; font-size: 0.88rem; color: var(--hz-texte-secondaire); }
-  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
-  li + li::before { content: "/"; margin-right: 0.5rem; color: var(--hz-bordure); }
+  .fil { padding-top: 1.25rem; font-size: 0.95rem; }
+  ol { list-style: none; margin-block: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+  li + li::before { content: "/"; margin-right: 0.5rem; color: var(--hz-bord-controle); }
   a { color: var(--hz-texte-secondaire); text-decoration: none; }
   a:hover { color: var(--hz-texte); text-decoration: underline; }
   [aria-current] { color: var(--hz-texte); }

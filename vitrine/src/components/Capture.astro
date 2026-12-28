@@ -30,15 +30,3 @@ const common = { alt, fallbackFormat: 'webp' as const, widths: [640, 1024, 1600]
   <Picture src={dark} {...common} formats={['avif', 'webp']} class="capture-sombre" pictureAttributes={{ class: 'capture-sombre' }} />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
-<style>
-  .capture { margin: 0; }
-  .capture :global(img) { width: 100%; height: auto; border-radius: var(--hz-rayon); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55), 0 0 0 1px var(--hz-bordure); }
-  figcaption { margin-top: 0.75rem; color: var(--hz-texte-secondaire); font-size: 0.9rem; }
-  .capture :global(.capture-clair) { display: none; }
-  @media (prefers-color-scheme: light) {
-    :global(html:not([data-theme="dark"])) .capture :global(.capture-clair) { display: block; }
-    :global(html:not([data-theme="dark"])) .capture :global(.capture-sombre) { display: none; }
-  }
-  :global(html[data-theme="light"]) .capture :global(.capture-clair) { display: block; }
-  :global(html[data-theme="light"]) .capture :global(.capture-sombre) { display: none; }
-</style>

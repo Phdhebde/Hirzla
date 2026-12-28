@@ -1,6 +1,6 @@
 /**
  * Site-wide enhancements. Everything works without this script: it only adds the theme
- * switch, closes open menus, and reveals sections as they enter the viewport.
+ * switch, closes open menus, plays the diagrams once in view and handles copy buttons.
  * The only stored value is the theme choice (localStorage "hirzla-theme").
  */
 import { strings } from '../i18n/client';
@@ -44,7 +44,10 @@ function initMenus(): void {
   const menus = [...document.querySelectorAll<HTMLDetailsElement>('details[data-menu]')];
   document.addEventListener('click', (e) => {
     for (const d of menus) {
-      if (d.open && !d.contains(e.target as Node)) d.open = false;
+      if (!d.open || d.contains(e.target as Node)) continue;
+      // On a phone the language and theme switches show while the menu is open: using them keeps it.
+      if (d.classList.contains('menu-mobile') && (e.target as Element).closest('[data-langues], [data-bascule-theme]')) continue;
+      d.open = false;
     }
   });
   document.addEventListener('keydown', (e) => {
@@ -56,27 +59,6 @@ function initMenus(): void {
       }
     }
   });
-}
-
-function initReveal(): void {
-  if (CSS.supports('animation-timeline: view()')) return; // pure CSS path
-  const items = document.querySelectorAll<HTMLElement>('.apparait');
-  if (!('IntersectionObserver' in window)) {
-    items.forEach((el) => el.classList.add('visible'));
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const en of entries) {
-        if (en.isIntersecting) {
-          en.target.classList.add('visible');
-          io.unobserve(en.target);
-        }
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-  );
-  items.forEach((el) => io.observe(el));
 }
 
 /** Plays a one-shot animation when an element scrolls into view (never loops). */
@@ -129,7 +111,6 @@ function initCopy(): void {
 
 initThemeSwitch();
 initMenus();
-initReveal();
 initPlayOnView();
 initCopy();
 

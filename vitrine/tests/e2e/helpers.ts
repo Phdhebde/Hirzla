@@ -47,3 +47,9 @@ export async function watch(page: Page) {
     assertClean: () => expect(problems, problems.join('\n')).toEqual([]),
   };
 }
+
+/** On a phone the language and theme switches sit in the opened menu. */
+export async function openTools(page: Page): Promise<void> {
+  const menu = page.locator('.menu-mobile');
+  if ((await menu.isVisible()) && (await menu.getAttribute('open')) === null) await menu.locator(':scope > summary').click();
+}

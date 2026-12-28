@@ -21,7 +21,7 @@ const list = {
 ---
 <Base title={x.title} description={x.description} route="guides"
   crumbs={[{ name: t(lang).guide.crumb, href: path('guides', lang) }]} jsonLd={[list]}>
-  <PageHeader eyebrow={x.eyebrow} title={x.title} lead={x.lead} />
+  <PageHeader title={x.title} lead={x.lead} />
   <section class="section sans-trait">
     <div class="conteneur grille grille-2">
       {guides.map((g) => (

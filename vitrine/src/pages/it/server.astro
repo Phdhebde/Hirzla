@@ -46,7 +46,7 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
 <Base route="serveur" title="Server self-hosted per password: hirzlad"
   description="hirzlad, il server self-hosted e cieco di Hirzla: armadietti condivisi, diritti legati a chiavi, quorum, registro di trasparenza e registro di audit."
   crumbs={[{ name: 'Modalità Server', href: href('serveur', lang) }]} jsonLd={[page]}>
-  <PageHeader eyebrow="Per team e organizzazioni" title="Un server che condivide i vostri segreti senza poterli leggere"
+  <PageHeader title="Un server che condivide i vostri segreti senza poterli leggere"
     lead="hirzlad è il server self-hosted di Hirzla. Sincronizza le postazioni e condivide armadietti tra membri, con diritti per ruolo e un registro di audit. È cieco: non riceve, non memorizza e non registra alcun segreto in chiaro né alcuna chiave in grado di decifrarne uno.">
     <p class="boutons">
       <a class="bouton bouton-principal" href={docs('/administrer/', lang)}>Installare il server</a>
@@ -94,12 +94,12 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
     <div class="conteneur">
       <h2 id="t-gouvernance">Una governance che resiste a un singolo account compromesso</h2>
       <div class="grille grille-2">
-        {gouvernance.map(([t, d]) => <div class="carte apparait"><h3>{t}</h3><p class="texte-secondaire">{d}</p></div>)}
+        {gouvernance.map(([t, d]) => <div class="carte"><h3>{t}</h3><p class="texte-secondaire">{d}</p></div>)}
       </div>
     </div>
   </section>
 
-  <section class="section fond-grille" aria-labelledby="t-traces">
+  <section class="section" aria-labelledby="t-traces">
     <div class="conteneur grille grille-2">
       <div>
         <h2 id="t-traces">Registro di trasparenza e registro di audit</h2>
@@ -151,7 +151,7 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
           <tbody>{prerequis.map(([k, v = '']) => <tr><th scope="row">{k}</th><td>{k === FICHIER ? <><code>{v.split(',')[0]}</code>,{v.split(',').slice(1).join(',')}</> : v}</td></tr>)}</tbody>
         </table>
       </div>
-      <div class="grille grille-2 deployer">
+      <div class="deployer">
         <div id="telecharger-hirzlad"><CarteTelechargement target={server} /></div>
         <div class="carte">
           <h3>Guide all’amministrazione</h3>
@@ -179,6 +179,6 @@ const page = { '@type': 'WebPage', name: 'Modalità Server di Hirzla: hirzlad', 
   .liste-points { padding-left: 1.2rem; display: grid; gap: 0.6rem; }
   .tableau { margin-block: 1.5rem; }
   h3 { margin-top: 1.5rem; }
-  .deployer { margin-top: 2rem; align-items: start; }
+  .deployer { margin-top: 2rem; }
   .deployer h3 { margin-top: 0; }
 </style>

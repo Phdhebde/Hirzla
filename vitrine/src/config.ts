@@ -26,7 +26,8 @@ export const CONTACT_EMAIL = 'contact@hirzla.fr';
 
 /**
  * true once SignPath Foundation has accepted the project and signs the Windows files.
- * Until then the code signing policy says the application is pending.
+ * The application was declined on 2026-12-13: until a new one is
+ * accepted, the site only says that the Windows files are not signed yet.
  */
 export const SIGNPATH_ACTIVE = false;
 

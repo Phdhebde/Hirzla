@@ -23,7 +23,7 @@ const links = LANGS.filter((l) => available.has(l))
 ---
 {links.length > 1 && (variant === 'header' ? (
   <details class="langues" data-menu data-langues>
-    <summary class="bouton bouton-gris bouton-petit">
+    <summary>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>
       <span aria-hidden="true">{LANG_INFO[lang].html.toUpperCase()}</span>
       <span class="visually-hidden">{fill(ui.languageCurrent, { name: LANG_INFO[lang].name })}</span>
@@ -53,21 +53,26 @@ const links = LANGS.filter((l) => available.has(l))
 ))}
 <style>
   .langues { position: relative; }
-  .langues > summary { list-style: none; padding-inline: 0.6rem; gap: 0.35rem; font: 500 0.85rem/1 var(--hz-font-titre); }
+  .langues > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding-inline: 0.7rem;
+    border-radius: var(--hz-rayon); font: 500 0.95rem/1 var(--hz-font-titre);
+  }
+  .langues > summary:hover { background: var(--hz-survol); }
+  .langues > summary svg { width: 1.2rem; height: 1.2rem; }
   .langues > summary::-webkit-details-marker { display: none; }
   .langues-liste {
     position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 60; min-width: 11rem;
-    background: var(--hz-fond); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon);
+    background: var(--hz-fonte); border: 1px solid var(--hz-bordure); border-radius: var(--hz-rayon-bloc);
     padding: 0.4rem; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
   }
   ul { list-style: none; margin: 0; padding: 0; }
   .langues-liste a {
-    display: block; padding: 0.55rem 0.8rem; border-radius: 10px; color: var(--hz-texte);
+    display: block; padding: 0.55rem 0.8rem; border-radius: var(--hz-rayon); color: var(--hz-texte);
     text-decoration: none; font: 500 0.95rem/1.2 var(--hz-font-titre);
   }
   .langues-liste a:hover { background: var(--hz-survol); }
-  .langues-liste a[aria-current] { background: var(--hz-surface-2); }
+  .langues-liste a[aria-current] { background: var(--hz-surface-3); }
   .langues-pied ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-  .langues-pied a { color: var(--hz-texte-secondaire); }
+  .langues-pied a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--hz-texte-secondaire); }
   .langues-pied a[aria-current] { color: var(--hz-texte); text-decoration: none; }
 </style>

@@ -1,0 +1,217 @@
+---
+/**
+ * Home page, the same in every language (texts: src/data/accueil/<lang>.ts).
+ *
+ * The markup below is a complete, still page: the opening image, the four moments of the story
+ * as plain text, the application, then the sections. When the device can afford it,
+ * src/scripts/accueil.ts adds the class `heros-anime` to the opening, which becomes a tall
+ * section with a pinned stage driven by the scroll, and loads the 3D scene.
+ */
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Capture from '../Capture.astro';
+import poster from '../../assets/coffre-scelle.png';
+import '../../styles/accueil.css';
+import { HOME } from '../../data/accueil';
+import type { Dest } from '../../data/accueil/types';
+import { release, findAsset, targetsFor, formatDate, formatSize } from '../../lib/release';
+import { softwareApplication } from '../../lib/schema';
+import { allGuides, guideAlternates } from '../../lib/guides';
+import { CONTACT_EMAIL, docs } from '../../config';
+import { langFromPath } from '../../i18n/langs';
+import { href, type RouteKey } from '../../i18n/routes';
+
+const lang = langFromPath(Astro.url.pathname);
+const h = HOME[lang];
+const guides = await allGuides();
+
+/** Address of a destination in the language of the page. */
+function link(to: Dest): string {
+  if (to.startsWith('g:')) {
+    const g = guides.find((x) => x.id === to.slice(2));
+    if (!g) throw new Error(`[accueil] unknown guide "${to}"`);
+    const urls = guideAlternates(g, guides);
+    return urls[lang] ?? urls.fr!;
+  }
+  const [key, anchor] = to.split('#');
+  return href(key as RouteKey, lang) + (anchor ? `#${anchor}` : '');
+}
+
+const targets = targetsFor(lang);
+const size = (id: string): string => {
+  const target = targets.find((x) => x.id === id);
+  const asset = target && findAsset(target.pattern);
+  return asset ? `, ${formatSize(asset.size, lang)}` : '';
+};
+const systems = [
+  { id: 'windows', name: 'Windows', text: h.end.windows + size('windows') },
+  { id: 'macos', name: 'macOS', text: h.end.macos + size('macos') },
+  { id: 'deb', name: 'Linux', text: h.end.linux + size('deb') },
+];
+// Moments of the scroll (start, end), in the order of `story`.
+const moments = ['0.115,0.205', '0.235,0.325', '0.335,0.42', '0.50,0.625'];
+const l = h.layers;
+---
+<Base route="home" title={h.title} fullTitle description={h.description} jsonLd={[softwareApplication(lang)]}>
+  <section class="ouverture" data-heros aria-labelledby="titre-accueil">
+    <div class="ouverture-colle" data-colle>
+      <div class="scene-3d" data-scene>
+        <Picture src={poster} alt={h.posterAlt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 560, 760, 1100]} quality={45}
+          sizes="(max-width: 51.25rem) 36vh, 100vh" loading="eager" fetchpriority="high" class="affiche" />
+      </div>
+      <p class="visually-hidden">{h.sceneText}</p>
+
+      <div class="temps heros scene-sombre" data-temps="0,0.085">
+        <div class="conteneur">
+          <h1 id="titre-accueil">{h.h1}</h1>
+          <p class="heros-chapeau">{h.lead}</p>
+          <div class="boutons">
+            <a class="bouton bouton-principal" href={href('telecharger', lang)} data-telecharger>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+              <span data-libelle>{h.download}</span>
+            </a>
+            <a class="bouton bouton-contour heros-securite" href={href('securite', lang)}>{h.security}</a>
+          </div>
+          <div class="cherche">
+            <div data-cherche hidden>
+              <label for="cherche">{h.search.label}</label>
+              <div class="cherche-champ">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input id="cherche" type="search" autocomplete="off" enterkeyhint="search" placeholder={h.search.placeholder} data-question />
+              </div>
+              <p class="visually-hidden" role="status" data-compte data-une={h.search.count(1)} data-deux={h.search.count(2)} data-trois={h.search.count(3)}></p>
+              <div class="reponses" data-reponses hidden>
+                <ul>
+                  {h.answers.map((a) => (
+                    <li hidden data-mots={a.words}><a href={link(a.to)}><strong>{a.q}</strong><span>{a.a}</span><em>{a.go}</em></a></li>
+                  ))}
+                </ul>
+                <p data-aucune hidden>{h.search.none} <a href={docs('/', lang)}>{h.search.docs}</a> {h.search.or} <a href={`mailto:${CONTACT_EMAIL}`}>{h.search.write}</a>.</p>
+              </div>
+            </div>
+            <ul class="raccourcis">{h.routes.map((r) => <li><a href={link(r.to)}>{r.label}</a></li>)}</ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="recits scene-sombre">
+        {h.story.map((s, i) => (
+          <div class:list={['temps recit', { 'recit-droite': i < 3 }]} data-temps={moments[i]}>
+            <div class="conteneur"><div class="recit-texte"><h2>{s.t}</h2><p>{s.d}</p></div></div>
+          </div>
+        ))}
+        <div class="temps les-deux" data-temps="0.675,0.825">
+          <div class="conteneur les-deux-titre"><h2><span>{h.both[0]} </span><span>{h.both[1]}</span></h2></div>
+          <div class="essai">
+            <p data-verdict aria-live="polite" data-seule={h.verdict.one} data-toutes={h.verdict.two}>{h.verdict.scroll}</p>
+            <div class="boutons" data-casser hidden>
+              <button type="button" class="bouton bouton-contour" aria-pressed="false" data-couche="0" data-casse={l.breakC} data-repare={l.repairC}>{l.breakC}</button>
+              <button type="button" class="bouton bouton-contour" aria-pressed="false" data-couche="1" data-casse={l.breakP} data-repare={l.repairP}>{l.breakP}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="etats scene-sombre" data-etats>
+        <div class="conteneur">
+          <p data-etat="0"><i></i>{l.classical} <b data-tient={l.holds} data-cede={l.broken}>{l.holds}</b></p>
+          <p data-etat="1"><i></i>{l.pq} <b data-tient={l.holds} data-cede={l.broken}>{l.holds}</b></p>
+          <p data-etat="2"><i></i>{l.secret} <b data-tient={l.sealed} data-cede={l.readable}>{l.sealed}</b></p>
+          <a href="#application" data-passer>{h.skip}</a>
+        </div>
+      </div>
+
+      <div class="fenetre" data-fenetre>
+        <div class="conteneur" id="application">
+          <div class="fenetre-texte"><h2>{h.app.t}</h2><p>{h.app.d}</p></div>
+          <div class="fenetre-capture"><Capture name="liste-et-fiche" alt={h.app.alt} sizes="(min-width: 52rem) 70vw, 125vw" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fond-plein" id="commencer" aria-labelledby="titre-commencer">
+    <div class="conteneur deux-parts" data-profils>
+      <div>
+        <h2 id="titre-commencer">{h.start.t}</h2>
+        <div class="profils" data-choix hidden>
+          {h.start.who.map((w, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`profil-${i}`}>{w.name}</button>)}
+        </div>
+      </div>
+      <div>
+        {h.start.who.map((w, i) => (
+          <div class="profil" id={`profil-${i}`} data-profil>
+            <h3 data-nom-profil>{w.name}</h3>
+            <ol class="etapes">{w.steps.map((s) => <li><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}</ol>
+            <p><a class="bouton bouton-principal" href={link(w.to)}>{w.go}</a></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section scene-sombre aveugle" aria-labelledby="titre-aveugle">
+    <div class="conteneur">
+      <h2 id="titre-aveugle">{h.blind.t}</h2>
+      <div data-aveugle hidden>
+        <p class="chapeau">{h.blind.d}</p>
+        <div class="demo">
+          <div class="demo-poste">
+            <label for="secret">{h.blind.you}</label>
+            <textarea id="secret" maxlength="160" spellcheck="false" autocomplete="off" data-secret>{h.blind.example}</textarea>
+            <p>{h.blind.youNote}</p>
+          </div>
+          <div class="demo-serveur">
+            <h3>{h.blind.server}</h3>
+            <p class="mono demo-bloc" aria-hidden="true" data-bloc></p>
+            <p data-note data-fictif={h.blind.noteFake}>{h.blind.note}</p>
+          </div>
+        </div>
+      </div>
+      <div class="grille grille-3 faits">
+        {h.blind.facts.map((f) => <div><h3>{f.t}</h3><p>{f.d}</p></div>)}
+      </div>
+      <p class="boutons"><a class="bouton bouton-contour" href={href('serveur', lang)}>{h.blind.go}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-preuves">
+    <div class="conteneur">
+      <div class="deux-parts">
+        <h2 id="titre-preuves">{h.proof.t}</h2>
+        <p class="chapeau">{h.proof.d}</p>
+      </div>
+      <div class="deux-parts preuves">
+        <div><h3>{h.proof.missing}</h3><ul class="manques">{h.proof.missingList.map((x) => <li>{x}</li>)}</ul></div>
+        <div>
+          <h3>{h.proof.check}</h3>
+          <dl class="controles">{h.proof.checks.map((c) => <div><dt>{c.t}</dt><dd>{c.d}</dd></div>)}</dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="titre-reponses">
+    <div class="conteneur">
+      <h2 id="titre-reponses">{h.faq.t}</h2>
+      <div class="qr">{h.faq.items.map((x) => <div><h3>{x.q}</h3><p>{x.a}</p></div>)}</div>
+      <p><a href={href('faq', lang)}>{h.faq.go}</a></p>
+    </div>
+  </section>
+
+  <section class="section scene-sombre" aria-labelledby="titre-fin">
+    <div class="conteneur">
+      <h2 id="titre-fin">{h.end.t}</h2>
+      <p class="chapeau">{h.end.d(release.version, formatDate(release.publishedAt, lang))}</p>
+      <ul class="systemes">
+        {systems.map((s) => (
+          <li><a href={`${href('telecharger', lang)}#${s.id}`}>
+            <strong>{s.name}<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></strong>
+            <span>{s.text}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <script>import '../../scripts/accueil';</script>
+</Base>

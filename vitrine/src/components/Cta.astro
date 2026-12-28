@@ -1,5 +1,5 @@
 ---
-/** Closing call to action: one primary pill per zone (Fonte / Givre), the rest outlined. */
+/** Closing call to action: the dark band that leads to the footer. */
 import { langFromPath } from '../i18n/langs';
 import { href } from '../i18n/routes';
 import { t } from '../i18n/ui';
@@ -14,11 +14,11 @@ const {
   secondary = { href: href('securite', lang), label: c.secondary },
 } = Astro.props;
 ---
-<section class="cta section">
+<section class="cta scene-sombre">
   <div class="conteneur cta-boite">
     <div>
       <h2>{title}</h2>
-      <p class="texte-secondaire">{text}</p>
+      <p class="chapeau">{text}</p>
     </div>
     <div class="boutons">
       <a class="bouton bouton-principal" href={primary.href}>{primary.label}</a>
@@ -27,7 +27,8 @@ const {
   </div>
 </section>
 <style>
+  .cta { padding-block: clamp(4rem, 8vw, 7.5rem); }
   .cta-boite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; }
-  h2 { margin-bottom: 0.35rem; }
+  h2 { margin-bottom: 1rem; max-width: 18ch; }
   p { margin: 0; }
 </style>

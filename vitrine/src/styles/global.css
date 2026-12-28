@@ -18,7 +18,7 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("../assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
     U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
     U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
@@ -65,19 +65,19 @@
   color-scheme: dark;
   --hz-fond: var(--hz-fonte);
   --hz-surface: var(--hz-fonte);
-  --hz-surface-2: #23292D;
+  --hz-surface-2: #22282C;
   --hz-surface-3: #2A3135;
   --hz-survol: #262C30;
   --hz-texte: var(--hz-givre);
   --hz-texte-secondaire: var(--hz-brume);
   --hz-bordure: #30373C;
   --hz-lien: var(--hz-braise);
+  --hz-bord-controle: #6D7A82;
   --hz-principal: var(--hz-givre);
   --hz-principal-texte: var(--hz-fonte);
   --hz-principal-survol: #FFFFFF;
   --hz-focus: var(--hz-givre);
   --hz-repere: var(--hz-glacier);
-  --hz-grille: rgb(143 179 194 / 0.10);
   --hz-scelle: #8FD6B1;  --hz-scelle-fond: #1E3A2E;
   --hz-ouvert: #F5B08A;  --hz-ouvert-fond: #45291A;
   --hz-alerte: #F3A6A1;  --hz-alerte-fond: #4A2220;
@@ -88,19 +88,19 @@
     color-scheme: light;
     --hz-fond: #FFFFFF;
     --hz-surface: #FFFFFF;
-    --hz-surface-2: #F4F5F6;
+    --hz-surface-2: var(--hz-givre);
     --hz-surface-3: #ECEFF1;
     --hz-survol: #F0F2F3;
     --hz-texte: var(--hz-fonte);
     --hz-texte-secondaire: var(--hz-acier);
-    --hz-bordure: #E6E9EB;
+    --hz-bordure: var(--hz-trait);
     --hz-lien: var(--hz-braise-foncee);
+    --hz-bord-controle: #7E8A91;
     --hz-principal: var(--hz-fonte);
     --hz-principal-texte: var(--hz-givre);
     --hz-principal-survol: #000000;
     --hz-focus: var(--hz-fonte);
     --hz-repere: #3F6F82;
-    --hz-grille: rgb(63 111 130 / 0.10);
     --hz-scelle: #1F6245;  --hz-scelle-fond: #E3F1EA;
     --hz-ouvert: #8A3A12;  --hz-ouvert-fond: #FDEBDD;
     --hz-alerte: #9B2520;  --hz-alerte-fond: #FBE4E2;
@@ -110,55 +110,58 @@
   color-scheme: light;
   --hz-fond: #FFFFFF;
   --hz-surface: #FFFFFF;
-  --hz-surface-2: #F4F5F6;
+  --hz-surface-2: var(--hz-givre);
   --hz-surface-3: #ECEFF1;
   --hz-survol: #F0F2F3;
   --hz-texte: var(--hz-fonte);
   --hz-texte-secondaire: var(--hz-acier);
-  --hz-bordure: #E6E9EB;
+  --hz-bordure: var(--hz-trait);
   --hz-lien: var(--hz-braise-foncee);
+  --hz-bord-controle: #7E8A91;
   --hz-principal: var(--hz-fonte);
   --hz-principal-texte: var(--hz-givre);
   --hz-principal-survol: #000000;
   --hz-focus: var(--hz-fonte);
   --hz-repere: #3F6F82;
-  --hz-grille: rgb(63 111 130 / 0.10);
   --hz-scelle: #1F6245;  --hz-scelle-fond: #E3F1EA;
   --hz-ouvert: #8A3A12;  --hz-ouvert-fond: #FDEBDD;
   --hz-alerte: #9B2520;  --hz-alerte-fond: #FBE4E2;
 }
 
-/* A stage keeps the Fonte background in both themes (hero, 3D scene). */
+/* Dark bands keep the Fonte background in both themes: header, page tops, home opening, footer. */
 .scene-sombre {
   color-scheme: dark;
   --hz-fond: var(--hz-fonte);
-  --hz-surface-2: #23292D;
+  --hz-surface-2: #22282C;
+  --hz-surface-3: #2A3135;
+  --hz-survol: #262C30;
   --hz-texte: var(--hz-givre);
   --hz-texte-secondaire: var(--hz-brume);
-  --hz-bordure: #30373C;
+  --hz-bordure: #3B454B;
   --hz-lien: var(--hz-braise);
+  --hz-bord-controle: #6D7A82;
   --hz-principal: var(--hz-givre);
   --hz-principal-texte: var(--hz-fonte);
   --hz-principal-survol: #FFFFFF;
   --hz-focus: var(--hz-givre);
   --hz-repere: var(--hz-glacier);
-  --hz-grille: rgb(143 179 194 / 0.10);
   --hz-scelle: #8FD6B1;  --hz-scelle-fond: #1E3A2E;
   --hz-ouvert: #F5B08A;  --hz-ouvert-fond: #45291A;
+  --hz-alerte: #F3A6A1;  --hz-alerte-fond: #4A2220;
   background: var(--hz-fonte);
   color: var(--hz-givre);
 }
 
 :root {
-  --hz-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hz-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --hz-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --hz-ease-tiroir: cubic-bezier(0.32, 0.72, 0, 1);
-  --hz-rayon: 12px;
-  --hz-rayon-dialogue: 20px;
-  --hz-largeur: 1180px;
+  --hz-rayon: 5px;          /* controls */
+  --hz-rayon-bloc: 9px;     /* screenshots, filled blocks */
+  --hz-largeur: 82rem;
   --hz-largeur-texte: 72ch;
-  --hz-marge: clamp(1rem, 4vw, 2.5rem);
-  --hz-entete: 4rem;
+  --hz-marge: clamp(1.25rem, 4.6vw, 4.5rem);
+  --hz-entete: 4.5rem;
 }
 
 /* ---- Base --------------------------------------------------------------------------- */
@@ -193,16 +196,22 @@ img { height: auto; }
 h1, h2, h3, h4 {
   font-family: var(--hz-font-titre);
   font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   margin: 0 0 0.6em;
   text-wrap: balance;
 }
-h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 4rem); letter-spacing: -0.03em; }
-h2 { font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem); letter-spacing: -0.02em; }
-h3 { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); }
-h4 { font-size: 1.05rem; }
+h1 { font-size: clamp(2.375rem, 1.3rem + 4.4vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
+h2 { font-size: clamp(2rem, 1.35rem + 2.5vw, 3.5rem); line-height: 1.04; letter-spacing: -0.035em; }
+h3 { font-size: clamp(1.3rem, 1.15rem + 0.55vw, 1.6rem); line-height: 1.2; }
+h4 { font-size: 1.1rem; }
 p, ul, ol, dl, table, pre, blockquote, figure { margin: 0 0 1.1em; }
+/* A word longer than a phone's line breaks instead of being cut (long German compounds). */
+h1, h2, h3, h4, p, li, dt, dd { overflow-wrap: break-word; }
+@media (max-width: 40rem) {
+  :is(h1, h2, h3):lang(de) { hyphens: auto; hyphenate-limit-chars: 14 6 5; }
+  h1:lang(de) { font-size: clamp(1.9rem, 9.6vw, 3rem); }
+}
 p { text-wrap: pretty; }
 strong { font-weight: 600; }
 
@@ -211,23 +220,25 @@ a:hover { text-decoration-thickness: 2px; }
 
 code, kbd, samp, pre { font-family: var(--hz-font-mono); font-size: 0.9em; }
 :not(pre) > code {
-  background: var(--hz-surface-2);
+  background: var(--hz-surface-3);
   padding: 0.1em 0.38em;
-  border-radius: 6px;
+  border-radius: 3px;
   overflow-wrap: anywhere;
 }
 pre {
-  background: var(--hz-surface-2);
-  padding: 1rem 1.15rem;
+  background: #0F1315;
+  color: var(--hz-givre);
+  padding: 1.1rem 1.25rem;
   border-radius: var(--hz-rayon);
   overflow-x: auto;
   line-height: 1.55;
   font-size: 0.875rem;
   tab-size: 2;
 }
-pre code { background: none; padding: 0; }
+/* In a link the grey tile would lower the contrast of the link colour. */
+pre code, a code { background: none; padding: 0; }
 hr { border: 0; border-top: 1px solid var(--hz-bordure); margin: 2.5rem 0; }
-::selection { background: var(--hz-surface-3, #2C3338); color: inherit; }
+::selection { background: var(--hz-braise); color: var(--hz-fonte); }
 
 :focus-visible {
   outline: 2px solid var(--hz-focus);
@@ -245,37 +256,26 @@ hr { border: 0; border-top: 1px solid var(--hz-bordure); margin: 2.5rem 0; }
 .lien-evitement {
   position: absolute; left: 1rem; top: -100px; z-index: 100;
   background: var(--hz-principal); color: var(--hz-principal-texte);
-  padding: 0.6rem 1.1rem; border-radius: 999px; text-decoration: none; font-weight: 500;
+  padding: 0.6rem 1.1rem; border-radius: var(--hz-rayon); text-decoration: none; font-weight: 500;
 }
 .lien-evitement:focus { top: 0.75rem; }
 
 /* ---- Layout ------------------------------------------------------------------------- */
 .conteneur { width: min(100% - 2 * var(--hz-marge), var(--hz-largeur)); margin-inline: auto; }
 .conteneur-texte { width: min(100% - 2 * var(--hz-marge), 46rem); margin-inline: auto; }
-.section { padding-block: clamp(3.5rem, 8vw, 7rem); }
+.section { padding-block: clamp(4rem, 8vw, 7.5rem); }
 .section-serree { padding-block: clamp(2.5rem, 5vw, 4rem); }
-.section + .section { border-top: 1px solid var(--hz-bordure); }
-.section.sans-trait { border-top: 0; }
+/* Sections alternate two flat backgrounds: no rule, no card needed to tell them apart. */
+main > .section:nth-of-type(even):not(.scene-sombre, .fond-plein) { background: var(--hz-surface-2); }
 .chapeau {
-  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.3rem);
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3rem);
   color: var(--hz-texte-secondaire);
   max-width: 44rem;
   line-height: 1.55;
 }
-.surtitre {
-  font-family: var(--hz-font-titre);
-  font-size: 0.95rem;
-  color: var(--hz-texte-secondaire);
-  margin-bottom: 0.75rem;
-  display: inline-flex; align-items: center; gap: 0.5rem;
-}
-.surtitre::before {
-  content: ""; width: 0.55rem; height: 0.55rem; background: var(--hz-repere);
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-}
-.grille { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); }
-.grille-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-.grille-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.grille { display: grid; gap: clamp(1rem, 2.5vw, 2rem) clamp(1.5rem, 4vw, 3.5rem); }
+.grille-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+.grille-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .grille-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .pile > * + * { margin-top: 1rem; }
 .texte-secondaire { color: var(--hz-texte-secondaire); }
@@ -285,8 +285,24 @@ hr { border: 0; border-top: 1px solid var(--hz-bordure); margin: 2.5rem 0; }
 
 /* Long-form text (legal pages, guides). */
 .prose { max-width: var(--hz-largeur-texte); }
-.prose h2 { margin-top: 2.6rem; font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); }
+.prose a { overflow-wrap: anywhere; }
+.prose h2 { margin-top: 4rem; font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem); line-height: 1.1; }
+.prose > h2:first-child { margin-top: 0; }
+.conteneur + .conteneur.prose:has(> h2:first-child) { margin-top: 4rem; }
 .prose h3 { margin-top: 2rem; }
+/* Text pages on a wide screen: headings on the left, text on the right, on the page grid. */
+@media (min-width: 64rem) {
+  .conteneur.prose, .en-regard { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .conteneur.prose { max-width: none; }
+  .conteneur.prose > *, .en-regard > * { grid-column: 2; min-width: 0; }
+  .conteneur.prose > h2, .en-regard > h2 { grid-column: 1; }
+  .conteneur.prose > h2 { grid-row: span 2; font-size: clamp(1.6rem, 2.3vw, 2.1rem); }
+  .conteneur.prose > h2 + * { margin-top: 4rem; }
+  .conteneur.prose > h2:first-child + * { margin-top: 0; }
+  .conteneur.prose > :is(p, ul, ol, h3) { max-width: var(--hz-largeur-texte); }
+  /* The heading of a long list stays in view beside it. */
+  .en-regard > h2 { grid-row: 1 / span 60; position: sticky; top: calc(var(--hz-entete) + 2rem); }
+}
 .prose li + li { margin-top: 0.35em; }
 .prose ul, .prose ol { padding-left: 1.3rem; }
 .prose blockquote {
@@ -295,48 +311,43 @@ hr { border: 0; border-top: 1px solid var(--hz-bordure); margin: 2.5rem 0; }
 }
 .prose img { border-radius: var(--hz-rayon); }
 
-/* ---- Buttons: pills ---------------------------------------------------------------- */
+/* ---- Buttons: square corners, never orange ------------------------------------------ */
 .boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
-  min-height: 2.9rem; padding: 0.65rem 1.35rem;
-  border-radius: 999px; border: 1.5px solid transparent;
+  min-height: 3.25rem; padding: 0.65rem 1.5rem;
+  border-radius: var(--hz-rayon); border: 1px solid transparent;
   font: 500 1rem/1.2 var(--hz-font-titre);
   text-decoration: none; cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
     transform 160ms var(--hz-ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-.bouton:active { transform: scale(0.97); }
+.bouton:active { transform: scale(0.98); }
 .bouton-principal { background: var(--hz-principal); color: var(--hz-principal-texte); }
 .bouton-principal:hover { background: var(--hz-principal-survol); }
-.bouton-contour { border-color: currentColor; color: var(--hz-texte); background: transparent; }
-.bouton-contour:hover { background: var(--hz-survol); }
-.bouton-gris { background: var(--hz-surface-2); color: var(--hz-texte); }
+.bouton-contour { border-color: var(--hz-bord-controle); color: var(--hz-texte); background: transparent; }
+.bouton-contour:hover { border-color: var(--hz-texte); }
+.bouton-gris { background: var(--hz-surface-3); color: var(--hz-texte); }
 .bouton-gris:hover { background: var(--hz-survol); border-color: var(--hz-bordure); }
-.bouton-petit { min-height: 2.25rem; padding: 0.35rem 0.95rem; font-size: 0.9rem; }
+.bouton-petit { min-height: 2.75rem; padding: 0.35rem 0.95rem; font-size: 0.9rem; }
 .bouton svg { width: 1.1em; height: 1.1em; flex: none; }
 .bouton[disabled], .bouton[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 
 /* ---- Cards, tags, states ----------------------------------------------------------- */
+/* A "carte" is an open block under a rule, not a box. */
 .carte {
-  background: var(--hz-surface-2);
-  border-radius: var(--hz-rayon);
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-top: 1px solid var(--hz-bordure);
+  padding: 1.5rem 0 0.75rem;
   position: relative;
 }
-.carte h3 { margin-bottom: 0.45rem; }
+.carte h3 { margin-bottom: 0.5rem; }
 .carte p:last-child { margin-bottom: 0; }
-.carte-lien { text-decoration: none; color: inherit; display: block; transition: background-color 150ms ease; }
-.carte-lien:hover { background: var(--hz-survol); }
-.carte-lien:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; }
+.carte-lien { text-decoration: none; color: inherit; display: block; transition: border-color 200ms ease; }
+.carte-lien:hover { border-top-color: var(--hz-braise); }
+.carte-lien:hover :is(h2, h3) { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 
-.etiquette {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.2rem 0.7rem; border-radius: 999px;
-  background: var(--hz-surface-3, var(--hz-surface-2)); color: var(--hz-texte-secondaire);
-  font: 500 0.82rem/1.4 var(--hz-font-titre);
-}
+.etiquette { font: 500 0.95rem/1.4 var(--hz-font-titre); color: var(--hz-texte-secondaire); }
 .etat { display: inline-flex; align-items: center; gap: 0.45rem; font: 500 0.9rem/1.2 var(--hz-font-titre); }
 .etat::before { content: ""; width: 0.6rem; height: 0.6rem; flex: none; }
 .etat-scelle { color: var(--hz-scelle); }
@@ -347,42 +358,23 @@ hr { border: 0; border-top: 1px solid var(--hz-bordure); margin: 2.5rem 0; }
 .etat-alerte::before { background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); } /* triangle */
 
 .encadre {
-  border-radius: var(--hz-rayon);
-  padding: 1rem 1.2rem;
+  border-radius: var(--hz-rayon-bloc);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
   background: var(--hz-surface-2);
-  border-left: 3px solid var(--hz-repere);
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
 }
+main > .section:nth-of-type(even):not(.fond-plein) .encadre:not(.encadre-alerte) { background: var(--hz-fond); }
 .encadre > :last-child { margin-bottom: 0; }
-.encadre-alerte { border-left-color: var(--hz-alerte); background: var(--hz-alerte-fond); }
+.encadre-alerte { background: var(--hz-alerte-fond); }
 .encadre-alerte, .encadre-alerte a { color: var(--hz-texte); }
 
 /* ---- Tables ------------------------------------------------------------------------ */
 .tableau { width: 100%; overflow-x: auto; margin-bottom: 1.5rem; }
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-th, td { text-align: left; vertical-align: top; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--hz-bordure); }
-thead th { font: 500 0.88rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); border-bottom-width: 2px; }
-tbody th { font-weight: 500; }
+table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 1.1rem 1.5rem 1.1rem 0; border-bottom: 1px solid var(--hz-bordure); }
+thead th { font: 500 0.88rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); padding-block: 0.75rem; }
+tbody th { font: 500 1.1rem/1.35 var(--hz-font-titre); letter-spacing: -0.01em; }
 caption { text-align: left; color: var(--hz-texte-secondaire); font-size: 0.9rem; padding-bottom: 0.6rem; }
-
-/* ---- Fine grid backdrop (Glacier) -------------------------------------------------- */
-.fond-grille {
-  background-image:
-    linear-gradient(var(--hz-grille) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hz-grille) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
-}
-
-/* ---- Reveal on scroll (progressive: content visible without JS or motion) ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .js .apparait { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--hz-ease-out), transform 700ms var(--hz-ease-out); }
-  .js .apparait.visible { opacity: 1; transform: none; }
-  @supports (animation-timeline: view()) {
-    .js .apparait { opacity: 1; transform: none; transition: none; animation: hz-entree linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
-  }
-}
-@keyframes hz-entree { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -394,10 +386,22 @@ caption { text-align: left; color: var(--hz-texte-secondaire); font-size: 0.9rem
 }
 
 @media print {
-  .entete, .pied, .scene-3d, .bascule-theme { display: none !important; }
+  .entete, .pied, .bascule-theme { display: none !important; }
   body { background: #fff; color: #000; }
 }
 
 /* Controls that need JavaScript: present from the first paint when it runs (the "js" class
    is set before paint by scripts/theme-init.js), absent otherwise. No layout shift either way. */
 html:not(.js) :is([data-bascule-theme], [data-copie], [data-copie-cible], [data-verifier-version], [data-rejouer]) { display: none !important; }
+
+/* ---- Screenshots (Capture.astro): here rather than in the component, to save the home page a file. */
+.capture { margin: 0; }
+.capture img { width: 100%; height: auto; border-radius: var(--hz-rayon-bloc); border: 1px solid var(--hz-bordure); }
+.capture figcaption { margin-top: 0.75rem; color: var(--hz-texte-secondaire); font-size: 0.9rem; }
+.capture .capture-clair { display: none; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .capture .capture-clair { display: block; }
+  html:not([data-theme="dark"]) .capture .capture-sombre { display: none; }
+}
+html[data-theme="light"] .capture .capture-clair { display: block; }
+html[data-theme="light"] .capture .capture-sombre { display: none; }

@@ -56,7 +56,6 @@ const termSet = {
   jsonLd={[termSet]}
 >
   <PageHeader
-    eyebrow="Glossario"
     title="Glossario delle password e della cifratura"
     lead="Questo glossario definisce in una, due o tre frasi i termini della sicurezza delle password e della crittografia post-quantistica, poi precisa, quando è utile, come ciascuno si applica in Hirzla."
   />
@@ -73,9 +72,9 @@ const termSet = {
   </section>
 
   <section class="section glossaire">
-    <div class="conteneur-texte">
+    <div class="conteneur">
       {groups.map((g) => (
-        <div class="groupe">
+        <div class="groupe en-regard">
           <h2 id={`lettre-${g.letter.toLowerCase()}`} class="lettre">{g.letter}</h2>
           <dl>
             {g.entries.map((e) => (
@@ -107,7 +106,7 @@ const termSet = {
   </section>
 
   <section class="section-serree">
-    <div class="conteneur-texte">
+    <div class="conteneur">
       <p class="texte-secondaire">
         Il vocabolario proprio dell’applicazione è definito anche nel
         <a href={docs('/aide/glossaire/', lang)}>glossario della documentazione</a>, e il glossario completo, con i nomi
@@ -125,15 +124,15 @@ const termSet = {
   .lettres { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
   .lettres a {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 2.5rem; min-height: 2.5rem; border-radius: 999px;
+    min-width: 2.75rem; min-height: 2.75rem; border-radius: var(--hz-rayon);
     background: var(--hz-surface-2); color: var(--hz-texte); text-decoration: none; font-weight: 500;
   }
   .lettres a:hover, .lettres a:focus-visible { background: var(--hz-survol); }
   .groupe + .groupe { margin-top: 2.5rem; }
-  .lettre { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); margin-bottom: 0.5rem; scroll-margin-top: 5rem; }
+  .lettre { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; margin-bottom: 0.5rem; scroll-margin-top: 6rem; }
   dl { margin: 0; }
-  .entree { padding-block: 1.1rem; border-top: 1px solid var(--hz-bordure); }
-  dt { font-weight: 600; font-size: 1.1rem; scroll-margin-top: 5rem; }
+  .entree { padding-block: 1.5rem; border-top: 1px solid var(--hz-bordure); }
+  dt { font: 500 1.35rem/1.3 var(--hz-font-titre); scroll-margin-top: 5rem; }
   .aka { font-weight: 400; font-size: 0.95rem; }
   .ancre { color: inherit; text-decoration: none; }
   .ancre:hover, .ancre:focus-visible { text-decoration: underline; }

@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { openTools } from './helpers';
 
 test('light and dark themes, automatic by default', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(await bg()).toBe('rgb(255, 255, 255)');
+  await openTools(page);
   await page.locator('[data-bascule-theme]').click(); // light
   await page.locator('[data-bascule-theme]').click(); // dark
   expect(await bg()).toBe('rgb(27, 32, 35)');

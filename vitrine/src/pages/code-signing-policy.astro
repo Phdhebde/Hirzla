@@ -7,19 +7,19 @@ const workflow = `${REPO_URL}/blob/main/.github/workflows/livraison.yml`;
 ---
 <Base route="codeSigning" title="Code signing policy" description="How Hirzla’s Windows files are signed: what is signed, by which workflow, who approves, and the other ways to verify a download."
   crumbs={[{ name: 'Code signing policy', href: '/code-signing-policy/' }]}>
-  <header class="tete conteneur">
-    <p class="surtitre">Hirzla</p>
+  <header class="tete scene-sombre"><div class="conteneur">
     <h1>Code signing policy</h1>
     {SIGNPATH_ACTIVE ? (
       <p class="chapeau">Free code signing provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
     ) : (
       <p class="chapeau">
-        Status: <strong>application pending.</strong> Hirzla has applied for free code signing by the
-        SignPath Foundation. Until the application is accepted, the Windows installer is not
-        Authenticode-signed. Verify every download with the checks listed below.
+        Status: <strong>not signed yet.</strong> The Windows files do not carry an Authenticode
+        signature. This policy describes the signing process built into the release workflow, which
+        applies once a certificate is available. Until then, verify every download with the checks
+        listed below.
       </p>
     )}
-  </header>
+  </div></header>
 
   <div class="section sans-trait">
     <div class="conteneur prose">
@@ -28,7 +28,7 @@ const workflow = `${REPO_URL}/blob/main/.github/workflows/livraison.yml`;
         <p>
           {SIGNPATH_ACTIVE
             ? 'Les installeurs et exécutables Windows de Hirzla sont signés gratuitement par SignPath.io, avec un certificat de la SignPath Foundation.'
-            : 'Une demande de signature gratuite auprès de la SignPath Foundation est en cours : les fichiers Windows ne sont pas encore signés par un certificat Authenticode.'}
+            : 'Les fichiers Windows ne sont pas encore signés par un certificat Authenticode. Cette politique décrit la signature prévue dans le flux de livraison, qui s’appliquera dès qu’un certificat sera disponible.'}
           {' '}Seuls les fichiers Windows du produit sont concernés. Chaque signature passe par le flux de
           livraison public du dépôt, déclenché par une étiquette de version, dans un environnement
           GitHub protégé, après approbation manuelle de l’éditeur. Le logiciel ne transmet aucune
@@ -112,6 +112,8 @@ const workflow = `${REPO_URL}/blob/main/.github/workflows/livraison.yml`;
   </div>
 </Base>
 <style>
-  .tete { padding-block: 1.5rem 0.5rem; }
+  .tete { padding-block: clamp(2.5rem, 5vw, 5rem) clamp(3rem, 6vw, 5.5rem); }
+  .tete h1 { margin-bottom: 1.75rem; }
+  .tete .chapeau { color: #C9D1D5; }
   .encadre h2 { margin-top: 0; font-size: 1.2rem; }
 </style>
