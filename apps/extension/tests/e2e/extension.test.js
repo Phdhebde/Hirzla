@@ -973,7 +973,7 @@ test('signal: proposed once, above the logins', async () => {
   await second.locator('#signal-toggle').click();
   await second.locator('#signal-help').waitFor({ state: 'hidden' });
   assert.equal(await signals(site, '#pass'), true, 'in the tab already open');
-  assert.deepEqual(await store(() => chrome.storage.local.get()), { signal: true, passkeys: false, capture: false, offered: true });
+  assert.deepEqual(await store(() => chrome.storage.local.get()), { signal: true, passkeys: false, offered: true });
   await second.close();
   await site.close();
 });
@@ -1091,14 +1091,14 @@ const captureMode = (on) =>
 
 const TYPED = 'Mot-de-passe-tape-91b';
 
-/** Types a login and sends it, with real keys and a real click. */
+/** Types a login and sends it with Enter, a real key: the label of the signal may cover the button. */
 async function submitLogin(page, user, password = TYPED) {
   await page.bringToFront();
   await page.locator('#user').fill(user);
-  await page.locator('#pass').click();
+  await page.locator('#pass').focus();
   await page.waitForTimeout(150);
   await page.locator('#pass').fill(password);
-  await page.locator('button[type=submit]').click();
+  await page.keyboard.press('Enter');
 }
 
 /** The offer in the real popup, or null when none came in time. */
@@ -1170,6 +1170,33 @@ test('offer: a login unknown to the vault is offered, and saved only by a click'
   assert.deepEqual(await action('fillForTab', filled.url, entry), { ok: true });
   assert.deepEqual(await values(filled.page), { user: 'lea', pass: TYPED });
   await filled.page.close();
+  await page.close();
+});
+
+test('offer: a user name under the label of the signal is still read', async () => {
+  await signalMode(true);
+  const { page } = await openSignalled('https://new.test/login', '#pass');
+  // The label drawn over the user name, as on a narrow page.
+  await page.locator('#user').evaluate((user) => {
+    const pass = document.querySelector('#pass');
+    for (const [el, top] of [[user, 60], [pass, 100]]) el.style.cssText = `position:fixed;left:0;top:${top}px;width:98vw;height:30px`;
+  });
+  await signals(page, '#pass');
+  await page.waitForTimeout(100);
+  const covered = await page.locator('#user').evaluate((user) => {
+    const r = user.getBoundingClientRect();
+    const label = document.querySelector('div[popover]').getBoundingClientRect();
+    // The centre of the field is where it is looked at.
+    user.style.width = `${2 * (label.left + label.width / 2)}px`;
+    return document.elementFromPoint(label.left + label.width / 2, r.top + r.height / 2)?.matches('div[popover]');
+  });
+  assert.equal(covered, true);
+  await page.locator('#user').evaluate((e) => (e.value = 'under'));
+  await page.locator('#pass').evaluate((e, v) => (e.value = v), TYPED);
+  await page.keyboard.press('Enter');
+  assert.equal((await offered())?.user, 'under');
+  await clickOffer('save-cancel');
+  await signalMode(false);
   await page.close();
 });
 

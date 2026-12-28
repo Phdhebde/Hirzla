@@ -36,7 +36,10 @@
     const r = el.getBoundingClientRect();
     if (r.width < MIN_SIZE || r.height < MIN_SIZE) return false;
     if (r.right + window.scrollX <= 0 || r.bottom + window.scrollY <= 0) return false;
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    // The label of `signal.js` may be drawn over a field beside its own: it hides nothing.
+    const [hit = null] = document
+      .elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      .filter((e) => e !== globalThis.hirzlaLabel);
     return hit === null || hit === el || hit.closest('label')?.control === el;
   }
 
