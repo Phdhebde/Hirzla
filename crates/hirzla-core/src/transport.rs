@@ -58,6 +58,13 @@ pub enum TransportError {
     Io(#[from] io::Error),
 }
 
+/// 8 bytes of the system generator, in hexadecimal.
+fn random_tag() -> Result<String, TransportError> {
+    hirzla_crypto::util::random_array::<8>()
+        .map(|bytes| crate::registry::hex(&bytes))
+        .map_err(|_| TransportError::Io(io::ErrorKind::Other.into()))
+}
+
 #[cfg(windows)]
 const PIPE_PREFIX: &str = r"\\.\pipe\";
 
@@ -129,9 +136,7 @@ impl Endpoint {
     /// [`TransportError::Io`] if the user cannot be identified (Windows) or the generator
     /// fails.
     pub fn provisional() -> Result<Endpoint, TransportError> {
-        let tag = hirzla_crypto::util::random_array::<8>()
-            .map(|bytes| crate::registry::hex(&bytes))
-            .map_err(|_| TransportError::Io(io::ErrorKind::Other.into()))?;
+        let tag = random_tag()?;
         let default = Endpoint::default_for_user()?;
         #[cfg(unix)]
         {
@@ -144,6 +149,46 @@ impl Endpoint {
             Ok(Endpoint {
                 name: format!("{}-new-{tag}", default.name),
             })
+        }
+    }
+
+    /// Where the desktop application listens as an SSH agent for one connection
+    /// (`docs/api-locale.md` § 33.6): `agent-<random>.sock` next to the default socket on Unix,
+    /// `\\.\pipe\hirzla-agent-<SID>-<random>` on Windows. Not a door to the core.
+    ///
+    /// # Errors
+    /// [`TransportError::Io`] if the user cannot be identified (Windows) or the generator
+    /// fails.
+    pub fn for_ssh_agent() -> Result<Endpoint, TransportError> {
+        let tag = random_tag()?;
+        #[cfg(unix)]
+        {
+            let default = Endpoint::default_for_user()?;
+            Ok(Endpoint {
+                path: default.path.with_file_name(format!("agent-{tag}.sock")),
+            })
+        }
+        #[cfg(windows)]
+        {
+            let sid = platform::current_user_sid()?;
+            Ok(Endpoint {
+                name: format!("{PIPE_PREFIX}hirzla-agent-{sid}-{tag}"),
+            })
+        }
+    }
+
+    /// The file named like the socket with another extension, in the same private directory;
+    /// `None` on Windows, where a pipe has no directory.
+    #[must_use]
+    pub fn file_beside(&self, extension: &str) -> Option<PathBuf> {
+        #[cfg(unix)]
+        {
+            Some(self.path.with_extension(extension))
+        }
+        #[cfg(windows)]
+        {
+            let _ = extension;
+            None
         }
     }
 

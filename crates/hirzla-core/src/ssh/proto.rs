@@ -32,6 +32,30 @@ crate::proto::wire::wire_enum! {
         SshIdentities = 230 => "ssh_identities",
         /// Sign one user authentication request.
         SshSign = 231 => "ssh_sign",
+        /// Tell the log what became of a request made to the agent.
+        SshConsent = 232 => "ssh_consent",
+    }
+}
+
+crate::proto::wire::wire_enum! {
+    /// What became of a request made to the SSH agent (§ 33.3, point 7). For the log only.
+    pub enum ConsentOutcome {
+        /// Granted by « Ouvrir ».
+        Opened = 1 => "opened",
+        /// Granted in the window.
+        Allowed = 2 => "allowed",
+        /// Granted by a consent given earlier for this key and this machine.
+        Remembered = 3 => "remembered",
+        /// Refused in the window.
+        Refused = 4 => "refused",
+        /// No answer in time.
+        Expired = 5 => "expired",
+        /// The host key is not the one of the connection.
+        HostChanged = 6 => "host_changed",
+        /// The agent was forwarded to another machine.
+        Forwarded = 7 => "forwarded",
+        /// The session was not bound to a host, or the host did not sign it.
+        NotBound = 8 => "not_bound",
     }
 }
 
@@ -53,6 +77,8 @@ pub enum SshRequest {
         /// The data to sign: a user authentication request.
         request: Vec<u8>,
     },
+    /// Tell the log what became of a request made to the agent.
+    Consent(ConsentOutcome),
 }
 
 impl std::fmt::Debug for SshRequest {
@@ -95,6 +121,8 @@ pub enum SshReply {
     Identities(Vec<SshIdentity>),
     /// A signature, in the SSH wire format.
     Signature(Vec<u8>),
+    /// Logged.
+    Done,
 }
 
 impl std::fmt::Debug for SshReply {
@@ -103,6 +131,7 @@ impl std::fmt::Debug for SshReply {
         f.write_str(match self {
             SshReply::Identities(_) => "SshReply::Identities",
             SshReply::Signature(_) => "SshReply::Signature",
+            SshReply::Done => "SshReply::Done",
         })
     }
 }
@@ -145,6 +174,7 @@ impl SshRequest {
         match self {
             SshRequest::Identities => SshOp::SshIdentities,
             SshRequest::Sign { .. } => SshOp::SshSign,
+            SshRequest::Consent(_) => SshOp::SshConsent,
         }
     }
 
@@ -164,6 +194,7 @@ impl SshRequest {
                 (4, Value::bytes(host_key)),
                 (5, Value::bytes(request)),
             ])),
+            SshRequest::Consent(o) => Some(Value::map(vec![(1, Value::Uint(*o as u64))])),
         }
     }
 
@@ -196,6 +227,13 @@ impl SshRequest {
                     host_key: m(f.req(4).and_then(|v| blob_from(v, MAX_HOST_KEY)))?,
                     request: m(f.req(5).and_then(|v| blob_from(v, MAX_AUTH_REQUEST)))?,
                 })
+            }
+            SshOp::SshConsent => {
+                let f = m(Fields::new(args.ok_or(ErrorCode::Malformed)?, &[1]))?;
+                let n = m(f.req(1).and_then(|v| uint_in(v, 1..=8)))?;
+                ConsentOutcome::from_u64(n)
+                    .map(SshRequest::Consent)
+                    .ok_or(ErrorCode::Malformed)
             }
         })
     }
@@ -241,14 +279,13 @@ fn identity_from(v: &Value) -> Result<SshIdentity, cbor::CborError> {
 }
 
 impl SshReply {
-    fn body(&self) -> Value {
-        Value::map(vec![(
-            1,
-            match self {
-                SshReply::Identities(l) => Value::Array(l.iter().map(identity_value).collect()),
-                SshReply::Signature(s) => Value::bytes(s),
-            },
-        )])
+    fn body(&self) -> Option<Value> {
+        let value = match self {
+            SshReply::Identities(l) => Value::Array(l.iter().map(identity_value).collect()),
+            SshReply::Signature(s) => Value::bytes(s),
+            SshReply::Done => return None,
+        };
+        Some(Value::map(vec![(1, value)]))
     }
 
     /// Encodes a reply (success or refusal) to request `id`.
@@ -262,7 +299,7 @@ impl SshReply {
         wire::encode_general_reply(
             SSH_VERSION,
             id,
-            result.as_ref().map(|r| Some(r.body())).map_err(|c| *c),
+            result.as_ref().map(SshReply::body).map_err(|c| *c),
         )
     }
 
@@ -287,6 +324,10 @@ impl SshReply {
             if version != SSH_VERSION {
                 return Err(ErrorCode::Malformed);
             }
+            if op == SshOp::SshConsent {
+                r.empty()?;
+                return Ok((id, Ok(SshReply::Done)));
+            }
             let b = Fields::new(r.body()?, &[1]).map_err(bad)?;
             let v = b.req(1).map_err(bad)?;
             let reply = match op {
@@ -296,6 +337,7 @@ impl SshReply {
                         .map_err(bad)?,
                 ),
                 SshOp::SshSign => SshReply::Signature(blob_from(v, MAX_BLOB).map_err(bad)?),
+                SshOp::SshConsent => SshReply::Done,
             };
             Ok((id, Ok(reply)))
         })

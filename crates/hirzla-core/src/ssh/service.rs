@@ -134,6 +134,11 @@ pub fn serve<G: DerefMut<Target = Core>>(
 ) -> Result<SshReply, ErrorCode> {
     let op = request.op();
     let result = match request {
+        // One line, in any state of the vault: a refusal may come from its lock.
+        SshRequest::Consent(outcome) => {
+            lock().log.record(Event::SshConsent { outcome });
+            return Ok(SshReply::Done);
+        }
         SshRequest::Identities => lock().ssh_identities().map(SshReply::Identities),
         SshRequest::Sign {
             locker,

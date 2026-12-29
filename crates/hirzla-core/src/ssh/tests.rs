@@ -13,8 +13,8 @@ use hirzla_vault::model::Id16;
 use zeroize::Zeroizing;
 
 use super::proto::{
-    is_ssh_request, IdentityState, SshIdentity, SshOp, SshReply, SshRequest, MAX_HOST_KEY,
-    SSH_VERSION,
+    is_ssh_request, ConsentOutcome, IdentityState, SshIdentity, SshOp, SshReply, SshRequest,
+    MAX_HOST_KEY, SSH_VERSION,
 };
 use super::service::serve;
 use crate::connections::proto::{ConnectionReply, ConnectionRequest};
@@ -83,6 +83,7 @@ fn requests_and_replies_round_trip() {
     for r in [
         SshRequest::Identities,
         sign(([1; 16], [2; 16]), vec![3; MAX_AUTH_REQUEST]),
+        SshRequest::Consent(ConsentOutcome::HostChanged),
     ] {
         let frame = r.encode(7).unwrap();
         assert!(is_ssh_request(&frame));
@@ -109,6 +110,7 @@ fn requests_and_replies_round_trip() {
             ]),
         ),
         (SshOp::SshSign, SshReply::Signature(vec![9; 64])),
+        (SshOp::SshConsent, SshReply::Done),
     ] {
         let frame = SshReply::encode(9, &Ok(reply.clone())).unwrap();
         let (id, back) = SshReply::decode(op, &frame).unwrap();
@@ -154,7 +156,7 @@ fn decoding_is_strict() {
         ),
         (
             "operation",
-            frame(SSH_VERSION, 232, None),
+            frame(SSH_VERSION, 233, None),
             ErrorCode::UnknownOperation,
         ),
         (
@@ -360,4 +362,34 @@ fn only_a_signature_is_an_activity() {
     assert_eq!(c.borrow().last_activity, old);
     call(&c, sign(key, auth(&file, &SESSION, HOST))).unwrap();
     assert!(c.borrow().last_activity > old);
+}
+
+#[test]
+fn an_outcome_is_one_log_line_and_no_activity() {
+    let outcome = |n: u64| {
+        let v = Value::map(vec![
+            (1, Value::Uint(SSH_VERSION)),
+            (2, Value::Uint(5)),
+            (3, Value::Uint(232)),
+            (4, Value::map(vec![(1, Value::Uint(n))])),
+        ]);
+        SshRequest::decode(&cbor::encode(&v).unwrap())
+    };
+    for n in [0, 9] {
+        assert_eq!(outcome(n).err(), Some((5, ErrorCode::Malformed)));
+    }
+    let dir = tempdir();
+    let (core, sink) = open_core(dir.path());
+    let core = RefCell::new(core);
+    let quiet = core.borrow().last_activity;
+    for o in ConsentOutcome::ALL {
+        assert!(outcome(o as u64).unwrap().1 == SshRequest::Consent(o));
+        assert!(call(&core, SshRequest::Consent(o)).unwrap() == SshReply::Done);
+    }
+    assert_eq!(core.borrow().last_activity, quiet);
+    // A refusal may be due to the lock itself.
+    core.borrow_mut().lock(LockReason::Request);
+    let locked = SshRequest::Consent(ConsentOutcome::Refused);
+    assert!(call(&core, locked).unwrap() == SshReply::Done);
+    assert_eq!(sink.text().matches("event=ssh_consent outcome=").count(), 9);
 }
