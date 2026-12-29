@@ -6,7 +6,7 @@ description: "Installer le gestionnaire de mots de passe Hirzla sur un Mac Apple
 # Installer Hirzla sous macOS
 
 Hirzla s'installe sur un Mac **Apple Silicon** (M1 et suivants) sous macOS 11 ou plus récent,
-avec le paquet `Hirzla_2.3.0_aarch64.pkg` ou par Homebrew. Le paquet n'est pas signé par un
+avec le paquet `Hirzla_2.6.0_aarch64.pkg` ou par Homebrew. Le paquet n'est pas signé par un
 compte Apple Developer : Gatekeeper refuse donc de l'ouvrir au premier essai, et il faut
 l'autoriser dans les Réglages Système.
 
@@ -17,7 +17,7 @@ l'autoriser dans les Réglages Système.
 
 ## Avec le paquet `.pkg`
 
-1. Téléchargez `Hirzla_2.3.0_aarch64.pkg` et `SHA256SUMS`, puis vérifiez l'empreinte
+1. Téléchargez `Hirzla_2.6.0_aarch64.pkg` et `SHA256SUMS`, puis vérifiez l'empreinte
    ([Télécharger](index.md#verifier-le-fichier-telecharge)).
 2. Double-cliquez sur le paquet. macOS indique qu'il ne peut pas vérifier le développeur.
    Cliquez sur **OK**, et non sur **Placer dans la corbeille**.
@@ -34,7 +34,7 @@ l'avertissement : utilisez les Réglages Système comme ci-dessus.
 Vous pouvez aussi installer le paquet depuis le Terminal, ce qui évite l'avertissement :
 
 ```sh
-sudo installer -pkg Hirzla_2.3.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.6.0_aarch64.pkg -target /
 ```
 
 !!! warning "Limite"
@@ -79,8 +79,8 @@ par le paquet.
 L'application démarre le noyau, puis affiche l'écran **Bienvenue dans Hirzla**. Cliquez sur
 **Créer mon coffre** et choisissez votre mot de passe maître.
 
-![Étape « Choisissez votre mot de passe maître » de la création du coffre, avec les critères « Au moins 12 caractères » et « Les deux saisies sont identiques »](../assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Étape « Choisissez votre mot de passe maître » de la création du coffre, avec les critères « Au moins 12 caractères » et « Les deux saisies sont identiques »](../assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Étape 1 sur 2 : écran « Choisissez votre mot de passe maître »](../assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Étape 1 sur 2 : écran « Choisissez votre mot de passe maître »](../assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 La suite est décrite dans [Premiers pas](../utiliser/index.md).
 
@@ -92,9 +92,9 @@ il est désactivé par défaut et s'autorise après un avertissement. Le coffre 
 Enclave du Mac existe en ligne de commande seulement (`hirzla methods bind`). Voir
 [Verrouiller et déverrouiller](../utiliser/deverrouillage.md).
 
-!!! warning "Limite"
-    La saisie automatique dans une autre application n'est pas disponible sous macOS dans la
-    version 2.5.0. Elle arrive avec la prochaine : voir
+!!! info "macOS"
+    La saisie automatique dans une autre application existe sous macOS depuis la version 2.6.0.
+    macOS vous demande votre accord : voir
     [Saisie automatique](../utiliser/saisie-automatique.md).
 
 ## Ligne de commande

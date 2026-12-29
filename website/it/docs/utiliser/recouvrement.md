@@ -31,12 +31,13 @@ e impone una nuova password principale. Disponibile dalla versione 1.0.0 (ADR 00
 
 ## Creare il kit { #creer-le-kit }
 
-Il percorso di creazione della cassaforte lo propone al passaggio «Preveda la dimenticanza della password principale», con **Crea il kit di recupero…**: 3 frammenti, di cui 2 necessari.
+Una volta creata la cassaforte, la pagina **Kit di recupero** della barra laterale lo propone, con
+**Crea il kit**: 3 frammenti, di cui 2 necessari.
 
-![Passaggio Prévoyez l'oubli du mot de passe maître del primo avvio](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Passaggio Prévoyez l'oubli du mot de passe maître del primo avvio](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pagina del kit di recupero prima della creazione](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Pagina del kit di recupero prima della creazione](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Per scegliere i numeri, o se si è fatto clic su «Più tardi, dalle impostazioni»:
+Per scegliere i numeri, o se si è fatto clic su «Più tardi»:
 
 1. Aprire **Impostazioni › Sicurezza › Kit di recupero**.
 2. Impostare **Parts à créer** (*Frammenti da creare*, n) e **Parts nécessaires** (*Frammenti

@@ -18,17 +18,17 @@ encrypted vault on your workstation, using hybrid classical and post-quantum cry
 (ML-KEM, ML-DSA). It works on its own, with no account and no network, or connected to a
 `hirzlad` server that your organisation hosts and that cannot read anything.</p>
 
-[Download Hirzla 2.3.0](installer/index.md){ .md-button .md-button--primary }
+[Download Hirzla 2.6.0](installer/index.md){ .md-button .md-button--primary }
 [Discover Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
 
-![Hirzla main window: the list of secrets on the left and a sealed password entry on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Hirzla main window: the list of secrets on the left and a sealed password entry on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Personal locker: sidebar, folders and secrets in the middle, details of a password on the right](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Personal locker: sidebar, folders and secrets in the middle, details of a password on the right](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla at a glance { #hirzla-en-bref }
 
-The current version is **2.3.0**, released on 13 December 2026. Hirzla is written in Rust,
+The current version is **2.6.0**, released on 28 December 2026. Hirzla is written in Rust,
 its code and specifications are public, and it sends nothing over the network until you
 connect it to a server.
 

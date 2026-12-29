@@ -35,7 +35,7 @@ verificata.
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.3.0_amd64.deb
+    sudo apt install ./Hirzla_2.6.0_amd64.deb
     ```
 
     Il `./` è necessario: indica ad `apt` un file locale.
@@ -43,10 +43,10 @@ verificata.
 === "Fedora e distribuzioni rpm"
 
     ```sh
-    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.6.0-1.x86_64.rpm
     ```
 
-    Su openSUSE: `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. Il pacchetto non è firmato
+    Su openSUSE: `sudo zypper install ./Hirzla-2.6.0-1.x86_64.rpm`. Il pacchetto non è firmato
     in GPG: `rpm -K` segnala solo checksum, nessuna firma.
 
 Il pacchetto si chiama `hirzla`. Installa:
@@ -63,8 +63,8 @@ dell'estensione e non installa alcun servizio.
 Avvii **Hirzla** dal menu delle applicazioni, oppure `hirzla-desktop` in un terminale. Compare
 la schermata **Benvenuto in Hirzla**: faccia clic su **Crea la mia cassaforte** e segua [Primi passi](../utiliser/index.md).
 
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` se questa variabile è definita).
@@ -72,7 +72,7 @@ La cassaforte viene creata in `~/.local/share/hirzla/coffre.hirzla` (oppure
 ## Archivio della riga di comando { #archive-de-la-ligne-de-commande }
 
 Per un server, una postazione senza interfaccia grafica o una distribuzione senza un pacchetto
-adatto, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contiene:
+adatto, `hirzla-cli-2.6.0-linux-x86_64.tar.gz` contiene:
 
 | File | Ruolo |
 | --- | --- |
@@ -87,7 +87,7 @@ adatto, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contiene:
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.6.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Tenga `hirzla`, `hirzla-core`, `hirzla-native-host` e `hirzla-clients.manifest` **nella

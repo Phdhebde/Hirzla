@@ -189,7 +189,7 @@ desbloqueada.
 escritorio sin área de notificación (GNOME sin extensión, por ejemplo), cerrar la ventana bloquea
 la bóveda y cierra Hirzla siempre.
 
-!!! info "Próxima versión"
+!!! info "Desde la versión 2.6.0"
 
     Con la [búsqueda rápida](raccourcis.md#depuis-une-autre-application), ocultar la ventana
     pequeña conserva la contraseña copiada hasta que termine su plazo, para que pueda pegarla.

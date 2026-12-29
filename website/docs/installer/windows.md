@@ -6,7 +6,7 @@ description: "Installer le gestionnaire de mots de passe Hirzla sous Windows 10 
 # Installer Hirzla sous Windows
 
 Hirzla s'installe sous Windows 10 et Windows 11, sur processeur x64, avec le fichier
-`Hirzla_2.3.0_x64_fr-FR.msi`. L'installeur n'est pas signé par un certificat Authenticode :
+`Hirzla_2.6.0_x64_fr-FR.msi`. L'installeur n'est pas signé par un certificat Authenticode :
 Windows SmartScreen affiche donc un avertissement, que vous pouvez passer après avoir vérifié
 le fichier.
 
@@ -19,7 +19,7 @@ le fichier.
 
 ## Installer
 
-1. Double-cliquez sur `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Double-cliquez sur `Hirzla_2.6.0_x64_fr-FR.msi`.
 2. Windows affiche « Windows a protégé votre ordinateur ». Cliquez sur **Informations
    complémentaires**, vérifiez que le nom du fichier est celui dont vous avez contrôlé
    l'empreinte, puis cliquez sur **Exécuter quand même**.
@@ -48,8 +48,8 @@ L'application démarre le noyau, puis affiche l'écran **Bienvenue dans Hirzla**
 **Créer mon coffre** et choisissez votre mot de passe maître. Le coffre est créé dans
 `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Écran « Bienvenue dans Hirzla » au premier lancement, avec le bouton « Créer mon coffre »](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Écran « Un seul mot de passe à retenir » avec les boutons Créer mon coffre et J'ai déjà un coffre](../assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Écran « Un seul mot de passe à retenir » avec les boutons Créer mon coffre et J'ai déjà un coffre](../assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 La suite est décrite dans [Premiers pas](../utiliser/index.md).
 

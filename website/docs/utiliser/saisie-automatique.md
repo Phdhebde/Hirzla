@@ -1,6 +1,6 @@
 ---
 title: Saisie automatique dans les applications
-description: Faire taper un identifiant ou un mot de passe par Hirzla dans une autre application, sous Windows ou Linux X11, sans jamais appuyer sur Entrée.
+description: Faire taper un identifiant ou un mot de passe par Hirzla dans une autre application, sous Windows, macOS ou Linux X11, sans jamais appuyer sur Entrée.
 ---
 
 # Saisie automatique dans les applications
@@ -11,7 +11,7 @@ connexion. La valeur ne passe pas par le presse-papiers. Hirzla vous nomme d'abo
 l'application qui va la recevoir, et n'appuie jamais sur Entrée.
 
 Fonction disponible depuis la version 1.0.0 (ADR 0072), sous **Windows** et sous **Linux en
-session X11**.
+session X11**, et sous **macOS** depuis la version 2.6.0.
 
 ## Systèmes pris en charge
 
@@ -20,12 +20,12 @@ session X11**.
 | Windows | Oui |
 | Linux, session X11 | Oui, si le serveur X a l'extension XTEST |
 | Linux, session Wayland | Non, même avec XWayland : une session Wayland cache ses fenêtres aux programmes X |
-| macOS | Prochaine version, avec votre accord, demandé par macOS |
+| macOS | Oui, depuis la version 2.6.0, avec votre accord, demandé par macOS |
 
 Sur un système non pris en charge, le bouton **Saisir dans une application…** n'apparaît pas
 sur la fiche du secret.
 
-!!! info "Prochaine version"
+!!! info "Depuis la version 2.6.0"
     **macOS** : Hirzla écrit la valeur dans le champ, sans passer par le clavier. Un mot de passe
     ne va que dans un champ de mot de passe ; s'il n'y en a pas, rien n'est saisi. La première
     fois, macOS vous demande si Hirzla peut agir sur l'application : à partir de macOS 27.3 pour

@@ -6,7 +6,7 @@ description: "Installare il gestore di password Hirzla su Windows 10 e 11 (x64) 
 # Installare Hirzla su Windows
 
 Hirzla si installa su Windows 10 e Windows 11, con processore x64, tramite il file
-`Hirzla_2.3.0_x64_fr-FR.msi`. Il programma di installazione non è firmato con un certificato
+`Hirzla_2.6.0_x64_fr-FR.msi`. Il programma di installazione non è firmato con un certificato
 Authenticode: Windows SmartScreen mostra quindi un avviso, che può superare dopo aver
 verificato il file.
 
@@ -19,7 +19,7 @@ verificato il file.
 
 ## Installare { #installer }
 
-1. Faccia doppio clic su `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Faccia doppio clic su `Hirzla_2.6.0_x64_fr-FR.msi`.
 2. Windows mostra «Windows ha protetto il PC». Faccia clic su **Ulteriori informazioni**,
    verifichi che il nome del file sia quello di cui ha controllato il checksum, poi faccia
    clic su **Esegui comunque**.
@@ -48,8 +48,8 @@ L'applicazione avvia il nucleo, poi mostra la schermata **Benvenuto in Hirzla**.
 scelga la Sua password principale. La cassaforte viene creata in
 `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Schermata «Benvenuto in Hirzla» al primo avvio, con il pulsante «Crea la mia cassaforte»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schermata «Una sola password da ricordare» con i pulsanti Crea la mia cassaforte e Ho già una cassaforte](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Il seguito è descritto in [Primi passi](../utiliser/index.md).
 

@@ -6,7 +6,7 @@ description: "Den Passwort-Manager Hirzla unter Windows 10 und 11 (x64) per MSI 
 # Hirzla unter Windows installieren
 
 Hirzla lässt sich unter Windows 10 und Windows 11 auf x64-Prozessoren mit der Datei
-`Hirzla_2.3.0_x64_fr-FR.msi` installieren. Das Installationsprogramm ist nicht mit einem
+`Hirzla_2.6.0_x64_fr-FR.msi` installieren. Das Installationsprogramm ist nicht mit einem
 Authenticode-Zertifikat signiert: Windows SmartScreen zeigt daher eine Warnung an, die Sie
 übergehen können, nachdem Sie die Datei überprüft haben.
 
@@ -19,7 +19,7 @@ Authenticode-Zertifikat signiert: Windows SmartScreen zeigt daher eine Warnung a
 
 ## Installieren { #installer }
 
-1. Doppelklicken Sie auf `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Doppelklicken Sie auf `Hirzla_2.6.0_x64_fr-FR.msi`.
 2. Windows zeigt „Der Computer wurde durch Windows geschützt“ an. Klicken Sie auf **Weitere
    Informationen**, prüfen Sie, dass der Dateiname derjenige ist, dessen Prüfsumme Sie
    kontrolliert haben, und klicken Sie dann auf **Trotzdem ausführen**.
@@ -49,8 +49,8 @@ Die Anwendung startet den Kern und zeigt dann den Bildschirm **Willkommen bei Hi
 und wählen Sie Ihr Master-Passwort. Der Tresor wird unter `%APPDATA%\Hirzla\coffre.hirzla`
 angelegt.
 
-![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Willkommen bei Hirzla“ beim ersten Start, mit der Schaltfläche „Meinen Tresor erstellen“](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Wie es weitergeht, steht unter [Erste Schritte](../utiliser/index.md).
 

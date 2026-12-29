@@ -1,17 +1,17 @@
 ---
 title: Gestionar sus secretos
-description: "Cree, copie, revele y encuentre sus contraseñas en Hirzla: tipos de secretos, búsqueda, paleta Ctrl+K, favoritos, historial y papelera."
+description: "Crear, copiar, mostrar, ordenar y encontrar sus contraseñas en Hirzla: tipos de secretos, búsqueda, acciones Ctrl+K, historial y papelera."
 ---
 
 # Gestionar sus secretos
 
 Un secreto es una entrada de la bóveda: contraseña, nota, código TOTP, conexión, clave SSH, llave
-de acceso. Permanece **sellado** (cifrado) mientras usted no lo revele ni lo copie, y cada
+de acceso, perfil. Permanece **sellado** (cifrado) mientras usted no lo revele ni lo copie, y cada
 modificación conserva la versión anterior. Esta página describe la aplicación de escritorio en la
-versión 2.3.0.
+versión 2.6.0.
 
-![Lista de secretos a la izquierda y ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Lista de secretos a la izquierda y ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Casillero personal: barra lateral, carpetas y secretos en el centro, ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Casillero personal: barra lateral, carpetas y secretos en el centro, ficha de una contraseña a la derecha](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Los tipos de secretos { #les-types-de-secrets }
 
@@ -29,37 +29,52 @@ en el formulario de creación o de modificación.
 
 ## Crear un secreto { #creer-un-secret }
 
-1. Haga clic en **Nuevo secreto**, o pulse ++ctrl+n++.
-2. Elija el **Tipo**: **Contraseña**, **Nota**, **Conexión SSH**, **Conexión RDP**, **Clave SSH** o **Código TOTP**. Los campos se adaptan al tipo.
-3. Rellene los campos y haga clic en **Guardar**.
+Haga clic en **Añadir**, arriba a la derecha, y elija:
 
-![Formulario Nouveau secret: usuario, contraseña con el generador abierto, TOTP, direcciones web y etiquetas](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Formulario Nouveau secret: usuario, contraseña con el generador abierto, TOTP, direcciones web y etiquetas](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+| Opción | Qué crea |
+| --- | --- |
+| Contraseña (++ctrl+n++) | Una contraseña. También es el camino hacia una nota o un código TOTP solo. |
+| Conexión SSH, SFTP o RDP | Una conexión. Consulte [SSH y RDP](connexions.md). |
+| Clave SSH | Una clave SSH, desde su archivo. |
+| Perfil | Los datos de una persona. Consulte [Perfiles](#profils). |
+| Casillero compartido | Un casillero compartido, si la bóveda está conectada a un servidor. Consulte [Casilleros y carpetas](casiers-et-dossiers.md). |
+| Importar (++alt+i++) | Los secretos de un archivo. Consulte [Importar](importer.md). |
+
+![Menú Añadir abierto: contraseña, conexión, clave SSH, perfil, importar](/assets/captures/ajouter-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Menú Añadir abierto: contraseña, conexión, clave SSH, perfil, importar](/assets/captures/ajouter-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+
+Para una contraseña basta lo esencial: título, usuario, contraseña y direcciones web. Hirzla
+propone una contraseña ya generada («Generada para usted. Escriba la suya para sustituirla.»). El
+enlace **Añadir una nota, una clave SSH, una conexión…** muestra la elección del tipo y los demás
+campos. Termine con **Guardar**.
+
+![Formulario Nuevo secreto: título, usuario, contraseña generada y direcciones web](/assets/captures/nouveau-secret-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Formulario Nuevo secreto: título, usuario, contraseña generada y direcciones web](/assets/captures/nouveau-secret-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Los campos de una **contraseña**:
 
 | Campo | Función |
 | --- | --- |
-| Título | Obligatorio. Es el nombre que se muestra en la lista. |
+| Título | Obligatorio. Es el nombre que se muestra en la lista. Una dirección web pegada aquí rellena también las direcciones. |
 | Casillero | Solo aparece si puede escribir en varios casilleros. |
 | Usuario | El nombre de usuario o la dirección de correo electrónico de la cuenta. |
 | Contraseña | **Mostrar** muestra lo escrito; **Generar** abre el generador debajo del campo. |
-| Double authentification (TOTP) (*Doble autenticación, TOTP*) | La dirección `otpauth://totp/…` o la clave base32 que da el sitio. |
-| Adresses web (une par ligne) (*Direcciones web, una por línea*) | Los sitios donde la extensión ofrecerá este usuario. |
-| Étiquettes (séparées par des virgules) (*Etiquetas, separadas por comas*) | Palabras para clasificar y encontrar el secreto. |
+| Direcciones web (una por línea) | Los sitios donde la extensión ofrecerá este usuario. |
+| Autenticación en dos pasos (TOTP) | La dirección `otpauth://totp/…` o la clave base32 que da el sitio. |
+| Etiquetas (separadas por comas) | Palabras para clasificar y encontrar el secreto. |
 | Notas | Texto libre, sellado como la contraseña. |
 | Favorito | Añade el secreto a los favoritos. |
 
-Debajo del campo de la contraseña, **Generar** propone un valor generado según un perfil («Par
-défaut», *Predeterminado*; «Larga duración, 256 bits», *Larga duración, 256 bits*…) con su
-entropía: **Otro valor** genera uno nuevo y **Usar** lo coloca en el
-campo. Consulte [Generador](generateur.md).
+**Generar** propone un valor generado según un perfil («Predeterminado», «Larga duración, 256
+bits»…) con su entropía: **Otro valor** genera uno nuevo y **Usar** lo coloca en el campo. Consulte
+[Generador](generateur.md).
 
 ### Varios usuarios para una misma cuenta { #plusieurs-identifiants }
 
 A veces un sitio acepta una dirección de correo, un teléfono o un número de cliente con la misma
 contraseña. Debajo de **Usuario**, haga clic en **Añadir un usuario**: cada uno puede llevar una
-etiqueta y la flecha **Usar como principal** lo intercambia con el primero. Un secreto guarda ocho además del
+etiqueta y la flecha **Usar como principal** lo intercambia con el primero. Un secreto guarda ocho
+además del
 principal.
 
 La ficha los muestra todos con su botón **Copiar** y la búsqueda los encuentra.
@@ -83,7 +98,8 @@ el código postal y la ciudad de una vez. En Android, un perfil se muestra y se 
 modifica desde un ordenador. Hirzla todavía no rellena los formularios de registro con un perfil.
 
 !!! warning "Actualice primero todos sus dispositivos"
-    Una versión anterior de Hirzla no puede abrir el archivo de una caja fuerte en la que haya creado
+    Una versión anterior de Hirzla no puede abrir el archivo de una caja fuerte en la que haya
+    creado
     un perfil.
 
 ### Direcciones web { #adresses-web }
@@ -101,32 +117,37 @@ en cuenta. Las direcciones y las etiquetas se pueden modificar desde la versión
 
 ## La ficha de un secreto { #la-fiche-dun-secret }
 
-Haga clic en un secreto de la lista para abrir su ficha. Arriba aparecen el tipo, el casillero y
-la carpeta y, luego, el título. A la derecha:
+Elija un secreto en la lista: su ficha aparece a la derecha. Debajo del título, se puede hacer clic
+en la ubicación del secreto; después vienen los botones:
 
-- la estrella **Añadir a favoritos** / **Quitar de favoritos**;
+- el botón principal copia lo que se viene a buscar: **Copiar la contraseña** para una contraseña,
+  **Copiar el código TOTP**, **Copiar el contenido** para una nota, **Copiar la clave pública**
+  para una clave SSH. Cuando una contraseña tiene también un código TOTP, el botón ofrece ese
+  código justo después de copiar la contraseña;
+- **Abrir el sitio** abre la primera dirección del secreto en el navegador del sistema;
 - **Modificar**;
-- el menú **⋯** («Más acciones»): **Déplacer…** (*Mover…*; si el casillero
-  tiene carpetas), **Historial**, **Mover a la papelera**.
+- **Más** abre el menú de las demás acciones: copiar otro campo, **Añadir a favoritos**,
+  **Mover…**, **Historial de versiones**, **Escribir en una aplicación…** cuando el sistema lo
+  permite (consulte [Escritura automática](saisie-automatique.md)), **Mover a la papelera**. Un
+  clic derecho en el secreto de la lista abre el mismo menú.
 
-Debajo del título, las acciones más frecuentes del tipo: **Copiar la contraseña**, **Copiar el usuario**, **Copiar el código TOTP**, **Copier le contenu** (*Copiar el contenido*; nota) o **Copier la clé publique**
-(*Copiar la clave pública*; clave SSH), y **Escribir en una aplicación…** cuando el sistema lo permite (consulte [Escritura automática](saisie-automatique.md)).
+![Menú Más de una ficha, con cada acción y su atajo](/assets/captures/menu-de-la-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Menú Más de una ficha, con cada acción y su atajo](/assets/captures/menu-de-la-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-### Revelar un campo { #reveler-un-champ }
+### Mostrar un campo { #reveler-un-champ }
 
-Un campo secreto muestra puntos y el estado «Sellado». El botón con forma de ojo
-(«Revelar: contraseña») lo desella: el estado pasa a «Desellado» y se muestra una cuenta atrás «Se ocultará en 15 s». El campo
-se oculta solo al final del plazo, configurable en **Réglages › Général › Affichage**
-(*Ajustes › General › Visualización*; 5, 10, 15 o 30 segundos). El mismo botón («Ocultar: contraseña») lo vuelve a ocultar de inmediato.
+Un campo secreto muestra puntos y el estado «Sellado». Haga clic en **Mostrar**: el estado pasa a
+«Desellado» y se muestra una cuenta atrás «Se ocultará en 15 s». El campo se oculta solo al final
+del plazo, configurable en **Ajustes › General** (5, 10, 15 o 30 segundos). **Ocultar** lo vuelve a
+ocultar de inmediato.
 
-![Ficha de una contraseña desellada, con la cuenta atrás «Se ocultará en 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Ficha de una contraseña desellada, con la cuenta atrás «Se ocultará en 15 s»](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Ficha de una contraseña desellada, con la cuenta atrás «Se ocultará en 15 s»](/assets/captures/secret-revele-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Ficha de una contraseña desellada, con la cuenta atrás «Se ocultará en 15 s»](/assets/captures/secret-revele-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ### Copiar, y el portapapeles { #copier-et-le-presse-papiers }
 
-Cada campo tiene su botón de copia («Copiar: contraseña»). La aplicación
-anuncia, por ejemplo: «Mot de passe copié. Le presse-papiers sera effacé dans 30 s.» (*Contraseña
-copiada. El portapapeles se borrará en 30 s.*).
+Cada línea de la ficha tiene su botón **Copiar**. Hacer doble clic en un secreto de la lista, o
+pulsar ++enter++, hace lo mismo que el botón principal.
 
 - El valor pasa del núcleo al portapapeles sin atravesar la página de la aplicación.
 - Se marca para quedar fuera del historial del portapapeles y de su sincronización en la nube
@@ -134,8 +155,8 @@ copiada. El portapapeles se borrará en 30 s.*).
 - Se borra tras el plazo, **solo si** el portapapeles todavía lo contiene: lo que haya copiado
   entretanto no se toca. También se borra al bloquear la bóveda y al salir de Hirzla.
 
-El plazo se ajusta en **Ajustes › Seguridad › Bóveda**: 10,
-20, 30, 60, 120 o 300 segundos; 30 de forma predeterminada.
+El plazo se ajusta en **Ajustes › Seguridad**: 10, 15, 20 o 30 segundos, 1, 2 o 5 minutos; 30
+segundos de forma predeterminada.
 
 ## Modificar un secreto { #modifier-un-secret }
 
@@ -145,102 +166,95 @@ notas) no se vuelven a mostrar:
 
 - deje el campo vacío para conservar el valor actual;
 - escriba un valor nuevo para sustituirlo;
-- marque **Borrar la contraseña actual**, **Quitar el TOTP actual** o **Borrar las notas actuales** para eliminarlo.
+- marque **Borrar la contraseña actual**, **Quitar el TOTP actual** o **Borrar las notas actuales**
+  para eliminarlo.
 
 La clave SSH y la llave de acceso no se pueden modificar: el botón **Modificar** no aparece.
 
 ## Encontrar un secreto { #retrouver-un-secret }
 
-### Lista y filtros { #liste-et-filtres }
-
-**Todos los secretos** enumera los secretos activos de la bóveda. Encima de
-la lista, las pastillas filtran por tipo: **Todo**, **Mots de passe** (*Contraseñas*;
-códigos TOTP incluidos), **Claves SSH**, **Conexiones**, **Notas**. Las llaves de acceso solo aparecen en **Todo**.
-
-Con el teclado: ++arrow-up++ y ++arrow-down++ recorren la lista, ++home++ y ++end++ van al primero
-y al último, ++enter++ pasa a la ficha.
-
-Un doble clic en un secreto de la lista abre su sitio en el navegador del sistema: la primera
-dirección `http` o `https` del secreto. Sin dirección, la aplicación lo indica («Este secreto no
-tiene ninguna dirección web que abrir.»).
-
-!!! info "Próxima versión"
-
-    En la ficha, cada sitio de **Sitios** es un enlace: un clic abre, en el mismo navegador, la
-    primera dirección del secreto en ese sitio.
-
 ### Búsqueda { #recherche }
 
-Escriba en «Filtrar la lista», en la parte superior de la ventana, o pulse
-++ctrl+f++. El núcleo busca en el título, el usuario, las direcciones y las etiquetas, en toda la
-bóveda, incluidos los casilleros compartidos que puede leer. No se busca en el contenido de las
-notas ni de las contraseñas.
+Escriba: esté donde esté en la lista, el texto va a la búsqueda, en la parte superior de la
+ventana. ++ctrl+f++ también coloca allí el cursor. El núcleo busca en el título, el usuario, las
+direcciones y las etiquetas, en toda la bóveda, incluidos los casilleros compartidos que puede
+leer. No se busca en el contenido de las notas ni de las contraseñas.
 
-++escape++ vacía la búsqueda; ++arrow-down++ pasa a la lista. Escribir desde otra vista muestra la
-lista filtrada.
+También aparecen los casilleros y las carpetas cuyo nombre coincide, así como los secretos de las
+demás bóvedas desbloqueadas. En la papelera, la búsqueda solo abarca la papelera. ++escape++ la
+vacía.
 
-![Búsqueda «routeur»: un solo secreto encontrado, con su ficha a la derecha](/assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Búsqueda «routeur»: un solo secreto encontrado, con su ficha a la derecha](/assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Búsqueda «routeur»: un solo secreto encontrado, con su ficha a la derecha](/assets/captures/recherche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Búsqueda «routeur»: un solo secreto encontrado, con su ficha a la derecha](/assets/captures/recherche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-### Paleta Ctrl+K { #palette-ctrlk }
+### Lista y filtros { #liste-et-filtres }
 
-La paleta «Buscar un secreto o una acción» lleva
-directamente a un secreto o a un comando:
+**Todos los secretos** enumera los secretos activos de la bóveda. Un casillero muestra primero sus
+carpetas y después los secretos guardados directamente en ese lugar. El menú «Todos los tipos»,
+encima de la lista, deja un solo tipo.
 
-1. Pulse ++ctrl+k++ (++cmd+k++ en macOS), o haga clic en la tecla **Ctrl K** de la barra de
-   búsqueda.
-2. Escriba unas letras. Los resultados se agrupan: «Favoritos» (*Favoritos*; antes de escribir
-   nada), «Secretos», los secretos de las **demás bóvedas desbloqueadas** («Coffre
-   « alias »», *Bóveda «alias»*) y, luego, «Acciones».
-3. ++enter++ abre el secreto; ++ctrl+enter++ copia su contraseña; ++arrow-up++ y ++arrow-down++
-   eligen; ++escape++ cierra.
-
-Elegir un secreto de otra bóveda cambia a la pestaña de esa bóveda. Las acciones ofrecidas:
-«Nuevo secreto», «Inicio», «Importar secretos»,
-«Generador de contraseñas», «Servidor», «Ajustes», «Bloquear la bóveda».
-
-![Paleta Ctrl+K abierta con la búsqueda «ma», con la lista de secretos](/assets/captures/palette-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Paleta Ctrl+K abierta con la búsqueda «ma», con la lista de secretos](/assets/captures/palette-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+++arrow-up++ y ++arrow-down++ recorren la lista, ++arrow-right++ entra en una carpeta,
+++arrow-left++ sale de ella.
 
 ### Favoritos { #favoris }
 
-Haga clic en la estrella de la ficha, o marque **Favorito** en el formulario. Los favoritos se
-reúnen en **Favoritos**, a la izquierda, en la pantalla de inicio y al principio de la
-paleta.
+**Añadir a favoritos**, en el menú **Más** (++ctrl+d++), marca el secreto con una estrella. Los
+favoritos se reúnen en **Favoritos**, en la barra lateral.
+
+### Todas las acciones: Ctrl+K { #toutes-les-actions-ctrlk }
+
+++ctrl+k++ muestra todo lo que se puede hacer con el secreto o la carpeta elegidos, con los atajos,
+y después las acciones generales. Escriba para filtrar y pulse ++enter++ para ejecutar. **Asignar
+un atajo…** da un atajo propio a ese secreto o carpeta. Consulte [Atajos de
+teclado](raccourcis.md).
+
+## Mover un secreto { #deplacer-un-secret }
+
+1. En el menú **Más**, elija **Mover…** (++ctrl+shift+m++).
+2. Busque un casillero o una carpeta por su nombre, o elíjalo en la lista. **Nueva carpeta** crea
+   una sin salir de la ventana.
+3. Compruebe el destino mostrado y haga clic en **Mover**.
+
+Si el destino cambia quién puede leer el secreto, la ventana nombra a las personas que ganan o
+pierden el acceso, y el botón pasa a ser **Compartir y mover** cuando otras personas obtienen
+acceso. Un secreto con un archivo adjunto no cambia de casillero. Consulte [Casilleros y
+carpetas](casiers-et-dossiers.md).
+
+![Ventana Mover: búsqueda «infra», carpeta encontrada y destino mostrado](/assets/captures/deplacer-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Ventana Mover: búsqueda «infra», carpeta encontrada y destino mostrado](/assets/captures/deplacer-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+
+Para actuar sobre varios secretos, abra un casillero y haga clic en **Seleccionar**, márquelos y
+elija **Mover…** o **Mover a la papelera**. **Terminar** sale de este modo.
 
 ## Historial y restauración { #historique-et-restauration }
 
 Cada modificación conserva la versión anterior.
 
-1. En la ficha, abra el menú **⋯** y, luego, **Historial**.
-2. El cuadro de diálogo «Historique de “ … ”» (*Historial de «…»*) enumera las versiones, la más
-   reciente primero, con su fecha y los campos modificados («Modificado: contraseña»,
-   *Modificado: contraseña*).
-3. Para cada versión, **Révéler** (*Revelar*) y **Copiar** dan acceso a sus valores
-   anteriores.
-4. **Restablecer esta versión** la convierte en el estado actual del
-   secreto, tras confirmar.
+1. En el menú **Más**, elija **Historial de versiones** (++ctrl+shift+h++).
+2. La página enumera las versiones a la izquierda, la más reciente primero, con su fecha. Elija
+   una: sus campos modificados están señalados.
+3. Muestre o copie sus valores antiguos con los botones de cada campo.
+4. **Restablecer esta versión** la convierte en el estado actual del secreto, tras confirmación.
 
 Restablecer una versión crea una versión nueva: no se borra nada, y la versión anterior permanece
 en el historial.
 
-![Cuadro de diálogo Historique de un secreto, con sus versiones y el botón Rétablir cette version](/assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Cuadro de diálogo Historique de un secreto, con sus versiones y el botón Rétablir cette version](/assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Página Historial de un secreto: versiones a la izquierda, versión elegida a la derecha y botón Restablecer esta versión](/assets/captures/historique-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Página Historial de un secreto: versiones a la izquierda, versión elegida a la derecha y botón Restablecer esta versión](/assets/captures/historique-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Papelera { #corbeille }
 
-- **Mover a la papelera**: menú **⋯** de la ficha. El secreto sale de la lista y va a
-  **Papelera**, a la izquierda.
-- **Restaurar**: en la papelera, abra el secreto y haga clic en **Restaurar**.
-  Vuelve a la lista.
-- **Eliminar definitivamente**: en la papelera, menú **⋯**. Esta
-  acción no se puede deshacer.
+- **Mover a la papelera**: última opción del menú **Más**, o ++ctrl+backspace++. El secreto sale de
+  la lista. **Deshacer**, en el mensaje mostrado, o ++ctrl+z++ lo devuelve a su sitio.
+- **Devolver a la bóveda**: abra **Papelera** en la barra lateral, elija el secreto y haga clic en
+  este botón.
+- **Eliminar definitivamente**: en la papelera, menú **Más**. Esta acción no se puede deshacer.
 
-Eliminar una carpeta también envía a la papelera los secretos que contiene. La papelera no se
-vacía sola.
+Eliminar una carpeta también envía a la papelera los secretos que contiene. La papelera no se vacía
+sola.
 
-![Papelera con un secreto y su botón Restaurer](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Papelera con un secreto y su botón Restaurer](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Papelera con un secreto y su botón Devolver a la bóveda](/assets/captures/corbeille-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Papelera con un secreto y su botón Devolver a la bóveda](/assets/captures/corbeille-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Archivos adjuntos { #fichiers-joints }
 
@@ -250,7 +264,7 @@ informe de importación los contabiliza. Una exportación de casillero también 
 
 !!! warning "Limitación"
     La aplicación y la línea de comandos no tienen ninguna interfaz para los archivos adjuntos: en
-    la versión 2.3.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
+    la versión 2.6.0 es imposible añadirlos, verlos o guardarlos en el disco. Un secreto del tipo
     «Archivo» muestra «Este tipo de secreto se mostrará en una próxima versión de la aplicación.»
 
 ## En la línea de comandos { #en-ligne-de-commande }

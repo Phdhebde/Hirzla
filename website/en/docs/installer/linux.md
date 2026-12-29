@@ -35,7 +35,7 @@ been checked.
 === "Debian, Ubuntu"
 
     ```sh
-    sudo apt install ./Hirzla_2.3.0_amd64.deb
+    sudo apt install ./Hirzla_2.6.0_amd64.deb
     ```
 
     The `./` is required: it tells `apt` that this is a local file.
@@ -43,10 +43,10 @@ been checked.
 === "Fedora and rpm-based distributions"
 
     ```sh
-    sudo dnf install ./Hirzla-2.3.0-1.x86_64.rpm
+    sudo dnf install ./Hirzla-2.6.0-1.x86_64.rpm
     ```
 
-    On openSUSE: `sudo zypper install ./Hirzla-2.3.0-1.x86_64.rpm`. The package is not
+    On openSUSE: `sudo zypper install ./Hirzla-2.6.0-1.x86_64.rpm`. The package is not
     GPG-signed: `rpm -K` reports only digests, no signature.
 
 The package is called `hirzla`. It installs:
@@ -63,8 +63,8 @@ and installs no service.
 Launch **Hirzla** from the applications menu, or run `hirzla-desktop` in a terminal. The
 **Welcome to Hirzla** screen appears: click **Create my vault** and follow [Getting started](../utiliser/index.md).
 
-![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![“Welcome to Hirzla” (Welcome to Hirzla) screen on first launch, with the “Create my vault” (Create my vault) button](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![“One password to remember” screen with the Create my vault and I already have a vault buttons](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 The vault is created in `~/.local/share/hirzla/coffre.hirzla` (or
 `$XDG_DATA_HOME/hirzla/coffre.hirzla` if this variable is set).
@@ -72,7 +72,7 @@ The vault is created in `~/.local/share/hirzla/coffre.hirzla` (or
 ## Command-line archive { #archive-de-la-ligne-de-commande }
 
 For a server, a workstation with no graphical interface or a distribution without a suitable
-package, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contains:
+package, `hirzla-cli-2.6.0-linux-x86_64.tar.gz` contains:
 
 | File | Purpose |
 | --- | --- |
@@ -87,7 +87,7 @@ package, `hirzla-cli-2.3.0-linux-x86_64.tar.gz` contains:
 
     ```sh
     sudo mkdir -p /opt/hirzla
-    sudo tar -xzf hirzla-cli-2.3.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
+    sudo tar -xzf hirzla-cli-2.6.0-linux-x86_64.tar.gz -C /opt/hirzla --strip-components=1
     ```
 
 2. Keep `hirzla`, `hirzla-core`, `hirzla-native-host` and `hirzla-clients.manifest` **in the

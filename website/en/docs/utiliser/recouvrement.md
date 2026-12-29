@@ -31,12 +31,13 @@ password. Available since version 1.0.0 (ADR 0034).
 
 ## Creating the kit { #creer-le-kit }
 
-The vault creation walkthrough offers it at the “Plan for a forgotten master password” step, with **Create the recovery kit…**: 3 shares, 2 of which are required.
+Once the vault is created, the **Recovery kit** page in the sidebar offers it, with **Create the
+kit**: 3 shares, 2 of which are required.
 
-![Plan for forgetting the master password step at first launch](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Plan for forgetting the master password step at first launch](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Recovery kit page before the kit is created](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Recovery kit page before the kit is created](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-To choose the numbers, or if you clicked “Later, from the settings”:
+To choose the numbers, or if you clicked “Later”:
 
 1. Open **Settings › Security › Recovery kit**.
 2. Set **Shares to create** (n) and **Shares needed**

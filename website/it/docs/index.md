@@ -18,17 +18,17 @@ cifrata sulla Sua postazione, con una crittografia ibrida classica e post-quanti
 ML-DSA). Funziona da solo, senza account né rete, oppure collegato a un server `hirzlad` che la
 Sua organizzazione ospita e che non può leggere nulla.</p>
 
-[Scaricare Hirzla 2.3.0](installer/index.md){ .md-button .md-button--primary }
+[Scaricare Hirzla 2.6.0](installer/index.md){ .md-button .md-button--primary }
 [Scoprire Hirzla](decouvrir/index.md){ .md-button }
 
 </div>
 
-![Finestra principale di Hirzla: l'elenco dei segreti a sinistra e la scheda di una password sigillata a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1031" }
-![Finestra principale di Hirzla: l'elenco dei segreti a sinistra e la scheda di una password sigillata a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1031" }
+![Armadietto personale: barra laterale, cartelle e segreti al centro, scheda di una password a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" }
+![Armadietto personale: barra laterale, cartelle e segreti al centro, scheda di una password a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" }
 
 ## Hirzla in breve { #hirzla-en-bref }
 
-La versione attuale è la **2.3.0**, pubblicata il 13 dicembre 2026. Hirzla è scritto in Rust,
+La versione attuale è la **2.6.0**, pubblicata il 28 dicembre 2026. Hirzla è scritto in Rust,
 il suo codice e le sue specifiche sono pubblici e non invia nulla in rete finché non lo si
 collega a un server.
 

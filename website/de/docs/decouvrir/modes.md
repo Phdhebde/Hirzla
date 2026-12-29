@@ -100,8 +100,8 @@ hinzu. Siehe [Einem Server beitreten](../equipe/index.md).
     ([Mehrere Tresore](../utiliser/plusieurs-coffres.md)).
 
 Seit Version 2.3.0 kennt der Server-Modus auch Kontotypen (intern, externer Dienstleister,
-Maschine) und eine von den Eigentümern signierte Organisationsrichtlinie, nur über die
-Kommandozeile. Siehe [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
+Maschine) und eine von den Eigentümern signierte Organisationsrichtlinie.
+Siehe [Kontotypen und Organisationsrichtlinie](../equipe/organisation.md).
 
 ## Welchen wählen? { #lequel-choisir }
 

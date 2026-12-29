@@ -1,137 +1,123 @@
 ---
 title: Erste Schritte mit Hirzla
-description: "Ihren Hirzla-Passwort-Tresor in vier Schritten einrichten: Master-Passwort, Wiederherstellungskit, Startseite und erster Eintrag."
+description: "Ihren Hirzla-Passwort-Tresor in zwei Schritten einrichten, Passwörter übernehmen, Wiederherstellungskit erstellen und das Fenster kennenlernen."
 ---
 
 # Erste Schritte
 
-Beim ersten Start führt Hirzla Sie in vier Schritten durch die Einrichtung: Willkommen,
-Master-Passwort, Wiederherstellungskit, erste Geheimnisse. Sie erhalten einen lokalen Tresor im
-Self-Modus, verschlüsselt auf Ihrem Rechner, der ohne Server und offline funktioniert. Dieser
-Ablauf entspricht Version 2.3.0.
+Beim ersten Start erstellt Hirzla Ihren Tresor in zwei Schritten: Master-Passwort wählen, dann Ihre
+Passwörter übernehmen. Sie erhalten einen lokalen Tresor im Self-Modus, verschlüsselt auf Ihrem
+Rechner, der ohne Server und offline funktioniert. Diese Seite beschreibt die Desktop-Anwendung in
+Version 2.6.0.
 
 Hirzla muss zuerst [installiert](../installer/index.md) sein. Beim Start zeigt die Anwendung
-„Verbindung zum Kern…“, solange der Kern startet – der einzige Prozess,
-der die Schlüssel hält. Antwortet der Kern nicht, bietet der Bildschirm „Der Kern antwortet nicht“ die Schaltfläche **Erneut versuchen** an.
+„Verbindung zum Kern…“, solange der Kern startet, der einzige Prozess, der die Schlüssel hält.
+Antwortet der Kern nicht, bietet ein Bildschirm **Erneut versuchen** an.
 
-## Schritt 1: Willkommen { #etape-1-bienvenue }
+## Loslegen { #commencer }
 
-Der Bildschirm „Willkommen bei Hirzla“ erinnert an die drei Grundsätze
-des Tresors: verschlüsselt auf diesem Rechner, ein einziger Schlüssel (Ihr Master-Passwort),
-nichts verlässt diesen Rechner, solange kein Server eingerichtet ist.
+Der Bildschirm „Nur ein Passwort zu merken“ bietet zwei Schaltflächen:
 
-Klicken Sie auf **Meinen Tresor erstellen**.
+- **Meinen Tresor erstellen** für einen neuen Tresor;
+- **Ich habe schon einen Tresor**, wenn Ihre Geheimnisse schon auf einem anderen Gerät in Hirzla
+  liegen. Wählen Sie, woher sie kommen: „Er ist mit einem Hirzla-Server verbunden“ (siehe [Einem
+  Server beitreten](../equipe/index.md)) oder „Ich habe die Exportdatei eines Schließfachs“ (siehe
+  [Schließfach exportieren](exporter-un-casier.md)). Danach erstellen Sie den Tresor dieses
+  Rechners und übernehmen Ihre Geheimnisse.
 
-![Bildschirm „Willkommen bei Hirzla“ mit der Schaltfläche Créer mon coffre](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Willkommen bei Hirzla“ mit der Schaltfläche Créer mon coffre](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Bildschirm „Nur ein Passwort zu merken“ mit den Schaltflächen Meinen Tresor erstellen und Ich habe schon einen Tresor](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Schritt 2: Master-Passwort wählen { #etape-2-choisir-le-mot-de-passe-maitre }
+## Schritt 1: Master-Passwort wählen { #etape-1-choisir-le-mot-de-passe-maitre }
 
-1. Geben Sie Ihr Master-Passwort in „Master-Passwort“ ein und danach
-   erneut in „Bestätigung“.
-2. Während der Eingabe werden die beiden Kriterien abgehakt: „Mindestens 12 Zeichen“
-   (*Mindestens 12 Zeichen*) und „Beide Eingaben stimmen überein“.
-3. Klicken Sie auf **Tresor erstellen**. Die Schaltfläche zeigt „Tresor wird erstellt…“: Beim Erstellen wird die Verschlüsselung auf diesen
-   Rechner abgestimmt, das dauert einige Sekunden.
+1. Geben Sie Ihr Master-Passwort in „Master-Passwort“ ein. Hirzla zeigt, wie viele Zeichen fehlen,
+   und ab 12 Zeichen „Lang genug“.
+2. Geben Sie es unter „Bestätigung“ noch einmal ein: „Beide Eingaben stimmen überein“ erscheint.
+3. Klicken Sie auf **Tresor erstellen**. Dabei wird die Verschlüsselung auf diesen Rechner
+   abgestimmt, das dauert einige Sekunden.
 
-Der Link **Zurück** führt zum vorherigen Bildschirm.
-
-![Bildschirm „Wählen Sie Ihr Master-Passwort“ mit seinen beiden Kriterien](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Wählen Sie Ihr Master-Passwort“ mit seinen beiden Kriterien](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Schritt 1 von 2: Bildschirm „Wählen Sie Ihr Master-Passwort“](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schritt 1 von 2: Bildschirm „Wählen Sie Ihr Master-Passwort“](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 !!! warning "Das Master-Passwort lässt sich nicht wiederherstellen"
     Es wird nirgends gespeichert, und niemand kann es zurücksetzen, auch nicht der Herausgeber.
-    Ohne das Passwort öffnet nur ein Wiederherstellungskit den Tresor. Eine Passphrase aus
-    mehreren Wörtern ist leichter zu merken und schwerer zu erraten: siehe
-    [Master-Passwort wählen](../guides/mot-de-passe-maitre.md).
+    Ohne das Passwort öffnet nur ein Wiederherstellungskit den Tresor. Eine Passphrase aus mehreren
+    Wörtern ist leichter zu merken und schwerer zu erraten: siehe [Ein Master-Passwort
+    wählen](../guides/mot-de-passe-maitre.md).
 
-## Schritt 3: Wiederherstellungskit erstellen { #etape-3-creer-le-kit-de-recouvrement }
+## Schritt 2: Passwörter übernehmen { #etape-2-reprendre-vos-mots-de-passe }
 
-Der Tresor ist erstellt und entsperrt („Tresor erstellt. Er ist entsperrt.“). Der Bildschirm „Sorgen Sie für ein vergessenes Master-Passwort vor“ bietet Ihnen sofort ein Wiederherstellungskit an.
+Der Tresor ist erstellt und entsperrt. Der Bildschirm „Übernehmen Sie Ihre Passwörter“ fragt, woher
+Ihre Passwörter kommen: Chrome, Firefox, Bitwarden, KeePass oder KeePassXC oder eine andere
+CSV-Datei. Die Datei wird auf diesem Rechner gelesen, nichts wird gesendet. Siehe
+[Importieren](importer.md).
 
-1. Klicken Sie auf **Wiederherstellungskit erstellen…**.
-2. Wählen Sie den Ordner, in den die Teile geschrieben werden.
-3. Hirzla schreibt drei Dateien `.hirzla-part` und zeigt „Kit … erstellt: 2 von 3 Anteilen öffnen den Tresor wieder.“ mit der Liste der
-   Dateien.
-4. Klicken Sie auf **Weiter**.
+Um das später zu tun, klicken Sie auf **Mit einem leeren Tresor beginnen**.
 
-In diesem Schritt besteht das Kit immer aus 3 Anteilen, von denen 2 genügen. Übergeben Sie jeden
-Teil einer anderen Vertrauensperson (USB-Stick, Papiertresor …) und löschen Sie die Teile danach
-aus dem Ordner: Ein einzelner Teil verrät nichts.
+![Schritt 2 von 2: Bildschirm „Übernehmen Sie Ihre Passwörter“ mit der Liste der Quellen](/assets/captures/parcours-reprendre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Schritt 2 von 2: Bildschirm „Übernehmen Sie Ihre Passwörter“ mit der Liste der Quellen](/assets/captures/parcours-reprendre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Der Link **Später, in den Einstellungen** überspringt den
-Schritt. Sie können das Kit später erstellen oder die Anzahl seiner Anteile wählen, unter
-**Einstellungen › Sicherheit › Wiederherstellungskit**: siehe [Wiederherstellungskit und Master-Passwort](recouvrement.md).
+## Wiederherstellungskit erstellen { #creer-le-kit-de-recouvrement }
 
-![Bildschirm „Sorgen Sie für ein vergessenes Master-Passwort vor“ vor dem Erstellen des Kits](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Sorgen Sie für ein vergessenes Master-Passwort vor“ vor dem Erstellen des Kits](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+Solange es nicht erstellt ist, bleibt **Wiederherstellungskit** in der Seitenleiste. Wenn Sie Ihr
+Master-Passwort vergessen, öffnet nur dieses Kit Ihren Tresor wieder.
 
-![Kit erstellt: 2 von 3 Anteilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit erstellt: 2 von 3 Anteilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+1. Öffnen Sie **Wiederherstellungskit** und klicken Sie auf **Kit erstellen**.
+2. Wählen Sie den Ordner für die Anteile. Hirzla schreibt drei Dateien `.hirzla-part` hinein; zwei
+   genügen, um den Tresor wieder zu öffnen.
+3. Übergeben Sie jeden Anteil einer anderen Vertrauensperson und löschen Sie danach die Dateien aus
+   dem Ordner. Ein einzelner Anteil verrät nichts.
+4. Klicken Sie auf **Fertig**.
 
-## Schritt 4: Erste Geheimnisse hinzufügen { #etape-4-ajouter-vos-premiers-secrets }
+Über den Link **Andere Anzahl von Anteilen wählen** erstellen Sie mehr oder weniger Anteile. Siehe
+[Wiederherstellungskit und Master-Passwort](recouvrement.md).
 
-Der Bildschirm „Ihr Tresor ist bereit“ bietet drei Möglichkeiten:
+![Seite des Wiederherstellungskits vor dem Erstellen](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Seite des Wiederherstellungskits vor dem Erstellen](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+![Kit erstellt: 2 von 3 Anteilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Kit erstellt: 2 von 3 Anteilen öffnen den Tresor wieder, mit der Liste der drei Dateien](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-| Auswahl | Wirkung |
-| --- | --- |
-| **Importieren** | Öffnet **Einstellungen › Daten › Importieren**: Bitwarden, Chrome, Firefox, KeePass … Siehe [Importieren](importer.md). |
-| **Ein erstes Geheimnis erstellen** | Öffnet das Formular „Neues Geheimnis“. Siehe [Geheimnisse verwalten](secrets.md). |
-| **Meinen Tresor öffnen** | Zeigt die Startseite des Tresors. |
+## Das Hirzla-Fenster { #la-fenetre-de-hirzla }
 
-![Bildschirm „Ihr Tresor ist bereit“ mit Importer, Créer un premier secret und Ouvrir mon coffre](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Bildschirm „Ihr Tresor ist bereit“ mit Importer, Créer un premier secret und Ouvrir mon coffre](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+Der Tresor öffnet sich mit **Alle Geheimnisse**, der Cursor steht in der Suche: Tippen Sie einige
+Buchstaben und dann ++enter++, um das Passwort zu kopieren.
 
-## Die Startseite des Tresors { #laccueil-du-coffre }
+![Entsperrter Tresor: Seitenleiste, Liste aller Geheimnisse und Detailansicht des gewählten Geheimnisses](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Entsperrter Tresor: Seitenleiste, Liste aller Geheimnisse und Detailansicht des gewählten Geheimnisses](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-Der Tresor öffnet sich auf der Seite **Start**: „Bonjour“ (*Guten Tag*, nach
-18 Uhr „Bonsoir“, *Guten Abend*), darunter die Anzahl der Geheimnisse, Schließfächer und
-Favoriten.
+Das Fenster besteht aus vier Teilen:
 
-Der Block **Erste Schritte** zählt Ihren Fortschritt („2 sur 4“, *2 von 4*) auf
-höchstens vier Karten:
+- **links** die Seitenleiste: **Alle Geheimnisse**, **Favoriten**, Ihre Schließfächer und deren
+  Ordner, dann **Generator**, **Papierkorb** und **Einstellungen**. Unten stehen Name und Zustand
+  des Tresors sowie **Sperren**;
+- **oben** die Suche „Alle Geheimnisse durchsuchen“ und die Schaltfläche **Hinzufügen**;
+- **in der Mitte** die Liste des gewählten Orts;
+- **rechts** die Detailansicht des gewählten Geheimnisses mit einer einzigen Hauptschaltfläche.
 
-| Karte | Aktion | Wann sie erscheint |
+### Liste der ersten Schritte { #bien-demarrer }
+
+**Erste Schritte** in der Seitenleiste zeigt, was noch zu tun ist:
+
+| Schritt | Aktion | Wann er erscheint |
 | --- | --- | --- |
-| Wiederherstellungskit | **Kit erstellen** | Immer |
 | Schnelles Öffnen | **Einrichten** | Wenn Windows Hello, Touch ID oder ein FIDO2-Schlüssel auf diesem Rechner möglich ist |
-| Ihre ersten Geheimnisse | **Importieren** | Immer |
-| Ihre Organisation | **Beitreten** | Immer |
+| Ihre ersten Geheimnisse | **Importieren** | Wenn der Tresor leer ist |
+| Ihre Organisation | **Beitreten** | Wenn der Tresor mit keinem Server verbunden ist |
 
-Eine erledigte Karte zeigt „Erledigt“. Der Link **Ausblenden** entfernt den
-Block; diese Wahl bleibt auf diesem Rechner gespeichert. Danach folgen die Blöcke **Favoris**
-(*Favoriten*, mit dem Link **Tout voir**, *Alle anzeigen*) und **Schließfächer**. Ist
-der Tresor leer, zeigt die Startseite „Ihr Tresor ist leer“ mit
-**Neues Geheimnis** und **Importer…**.
-
-![Startseite des entsperrten Tresors: Bonjour, Block Bien démarrer und Favoriten](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Startseite des entsperrten Tresors: Bonjour, Block Bien démarrer und Favoriten](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
-
-Das Fenster besteht aus drei Bereichen:
-
-- **oben**: die Suche „Filtrer la liste“ (*Liste filtern*; Taste **Ctrl K** für die Palette), die
-  Schaltfläche **Neues Geheimnis**, der Zustand des Tresors und **Sperren**;
-- **links**: „Coffre“ (*Tresor*: **Start**, **Alle Geheimnisse**,
-  **Favoris**, **Papierkorb**), „Schließfächer“ mit ihren Ordnern und „Outils“
-  (*Werkzeuge*: **Generator**, **Server**, **Einstellungen**
-  (*Einstellungen*));
-- **in der Mitte**: die gewählte Ansicht, zum Beispiel die Liste der Geheimnisse und die
-  Detailansicht des ausgewählten Geheimnisses.
+Ein erledigter Schritt verschwindet aus der Liste. **„Erste Schritte“ ausblenden** entfernt den
+Eintrag; diese Wahl wird auf diesem Rechner gespeichert.
 
 ## Ihr erster Eintrag { #votre-premiere-entree }
 
-1. Klicken Sie auf **Neues Geheimnis** (oder ++ctrl+n++).
-2. Behalten Sie den Typ **Passwort** bei, geben Sie einen **Titel**,
-   den **Benutzername** und das **Passwort** ein (oder klicken Sie auf
-   **Generieren**, *Generieren*).
-3. Tragen Sie unter „Webadressen (eine pro Zeile)“ die Adresse
-   der Website ein: Die Browsererweiterung schlägt diesen Benutzernamen nur auf genau dieser
-   Website vor.
+1. Klicken Sie auf **Hinzufügen › Passwort** (oder drücken Sie ++ctrl+n++).
+2. Geben Sie **Titel** und **Benutzername** ein. Hirzla hat bereits ein Passwort erzeugt; tippen
+   Sie Ihr eigenes, wenn das Konto schon besteht.
+3. Geben Sie unter „Webadressen (eine pro Zeile)“ die Adresse der Website ein: Die
+   Browsererweiterung schlägt diesen Benutzernamen nur auf genau dieser Website vor.
 4. Klicken Sie auf **Speichern**.
 
-Das Geheimnis erscheint unter **Alle Geheimnisse**. Seine Detailansicht bietet **Passwort kopieren** und **Benutzernamen kopieren**; die
-Zwischenablage wird standardmäßig nach 30 Sekunden geleert. Einzelheiten unter
-[Geheimnisse verwalten](secrets.md).
+Die Schaltfläche **Passwort kopieren** in der Detailansicht kopiert es; die Zwischenablage wird
+standardmäßig nach 30 Sekunden geleert. Einzelheiten unter [Geheimnisse verwalten](secrets.md).
 
 ## Sperren einstellen { #regler-le-verrouillage }
 

@@ -96,8 +96,7 @@ Voir [Rejoindre un serveur](../equipe/index.md).
     ([Plusieurs coffres](../utiliser/plusieurs-coffres.md)).
 
 Depuis la version 2.3.0, le mode Serveur connaît aussi des types de compte (interne,
-prestataire, machine) et une politique d'organisation signée par les propriétaires, en ligne de
-commande seulement. Voir [Types de compte et politique d'organisation](../equipe/organisation.md).
+prestataire, machine) et une politique d'organisation signée par les propriétaires. Voir [Types de compte et politique d'organisation](../equipe/organisation.md).
 
 ## Lequel choisir ?
 

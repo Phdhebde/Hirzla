@@ -11,11 +11,11 @@ une cryptographie hybride classique et post-quantique, et fonctionne sans compte
 Relié à un serveur `hirzlad` hébergé par votre organisation, il synchronise et partage des
 casiers sans que le serveur puisse lire un seul secret.
 
-Version actuelle : **2.3.0** (13 décembre 2026). Présentation commerciale et contact :
+Version actuelle : **2.6.0** (28 décembre 2026). Présentation commerciale et contact :
 [hirzla.fr](https://hirzla.fr).
 
-![Accueil de Hirzla, coffre ouvert : nombre de secrets, cartes « Bien démarrer » et navigation par casiers et dossiers](../assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Accueil de Hirzla, coffre ouvert : nombre de secrets, cartes « Bien démarrer » et navigation par casiers et dossiers](../assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Coffre ouvert : barre latérale, liste de tous les secrets et fiche du secret choisi](../assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Coffre ouvert : barre latérale, liste de tous les secrets et fiche du secret choisi](../assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Ce que Hirzla range
 

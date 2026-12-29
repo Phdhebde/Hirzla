@@ -55,7 +55,7 @@ Ningún usuario para esa dirección: «No hay ninguna credencial guardada para e
 
 La **señal en las páginas** muestra una etiqueta «Usar Hirzla» junto al campo de inicio de sesión en
 el que está. Al hacer clic en ella se abre la ventana de la extensión, donde elige la cuenta. La
-señal está **desactivada de forma predeterminada**; llega con la próxima versión.
+señal está **desactivada de forma predeterminada**; existe desde la versión 2.6.0.
 
 1. La primera vez que se abre, la ventana propone «Mostrar Hirzla en las páginas de inicio de
    sesión». Haga clic en **Activar**. Más tarde, use **Señal en las páginas** (++alt+s++).

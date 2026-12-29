@@ -55,7 +55,7 @@ Keine Zugangsdaten für diese Adresse: „Keine Zugangsdaten für genau diese We
 
 Der **Hinweis auf Webseiten** zeigt neben dem Anmeldefeld, in dem Sie sich befinden, „Hirzla
 verwenden“ an. Ein Klick darauf öffnet das Fenster der Erweiterung, in dem Sie das Konto auswählen.
-Der Hinweis ist **standardmäßig deaktiviert**; er kommt mit der nächsten Version.
+Der Hinweis ist **standardmäßig deaktiviert**; es gibt ihn seit Version 2.6.0.
 
 1. Beim ersten Öffnen schlägt das Fenster „Hirzla auf Anmeldeseiten anzeigen“ vor. Klicken Sie auf
    **Aktivieren**. Später verwenden Sie **Hinweis auf Webseiten** (++alt+s++).

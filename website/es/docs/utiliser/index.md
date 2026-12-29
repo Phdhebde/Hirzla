@@ -1,128 +1,121 @@
 ---
 title: Primeros pasos con Hirzla
-description: "Cree su bóveda de contraseñas Hirzla en cuatro pasos: contraseña maestra, kit de recuperación, pantalla de inicio y primera entrada."
+description: "Cree su bóveda de contraseñas Hirzla en dos pasos, traiga sus contraseñas, cree el kit de recuperación y conozca la ventana."
 ---
 
 # Primeros pasos
 
-En el primer inicio, Hirzla le guía en cuatro pasos: bienvenida, contraseña maestra, kit de
-recuperación y primeros secretos. Obtiene una bóveda local en modo Self, cifrada en su equipo, que
-funciona sin servidor y sin conexión. Este recorrido corresponde a la versión 2.3.0.
+En el primer inicio, Hirzla crea su bóveda en dos pasos: elegir la contraseña maestra y traer sus
+contraseñas. Obtiene una bóveda local en modo Self, cifrada en su equipo, que funciona sin servidor
+y sin conexión. Esta página describe la aplicación de escritorio en la versión 2.6.0.
 
 Primero hay que [instalar](../installer/index.md) Hirzla. Al iniciarse, la aplicación muestra
-«Conectando con el núcleo…» mientras arranca el núcleo, el único proceso
-que tiene las claves. Si el núcleo no responde, la pantalla «El núcleo no responde» ofrece **Reintentar**.
+«Conectando con el núcleo…» mientras arranca el núcleo, el único proceso que tiene las claves. Si
+el núcleo no responde, una pantalla ofrece **Reintentar**.
 
-## Paso 1: Bienvenida { #etape-1-bienvenue }
+## Empezar { #commencer }
 
-La pantalla «Le damos la bienvenida a Hirzla» recuerda los tres principios de la
-bóveda: cifrada en este equipo, una sola clave (su contraseña maestra), y nada sale de este equipo
-mientras no se configure ningún servidor.
+La pantalla «Una sola contraseña que recordar» ofrece dos botones:
 
-Haga clic en **Crear mi bóveda**.
+- **Crear mi bóveda** para una bóveda nueva;
+- **Ya tengo una bóveda** si sus secretos ya están en Hirzla en otro dispositivo. Elija de dónde
+  vienen: «Está conectada a un servidor Hirzla» (consulte [Unirse a un
+  servidor](../equipe/index.md)) o «Tengo el archivo de exportación de un casillero» (consulte
+  [Exportar un casillero](exporter-un-casier.md)). Después crea la bóveda de este equipo y trae a
+  ella sus secretos.
 
-![Pantalla «Le damos la bienvenida a Hirzla» con el botón Créer mon coffre](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Le damos la bienvenida a Hirzla» con el botón Créer mon coffre](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pantalla «Una sola contraseña que recordar» con los botones Crear mi bóveda y Ya tengo una bóveda](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Pantalla «Una sola contraseña que recordar» con los botones Crear mi bóveda y Ya tengo una bóveda](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-## Paso 2: Elegir la contraseña maestra { #etape-2-choisir-le-mot-de-passe-maitre }
+## Paso 1: Elegir la contraseña maestra { #etape-1-choisir-le-mot-de-passe-maitre }
 
-1. Escriba su contraseña maestra en «Contraseña maestra» y de nuevo en
-   «Confirmación».
-2. Los dos criterios se marcan a medida que escribe: «Al menos 12 caracteres» y «Las dos entradas coinciden».
-3. Haga clic en **Crear la bóveda**. El botón muestra «Creando la bóveda…»
-   (*Creando la bóveda…*): la creación calibra el cifrado en este equipo; cuente unos segundos.
+1. Escriba su contraseña maestra en «Contraseña maestra». Hirzla indica cuántos caracteres faltan
+   y, a partir de 12, «Longitud suficiente».
+2. Escríbala de nuevo en «Confirmación»: aparece «Las dos entradas coinciden».
+3. Haga clic en **Crear la bóveda**. La creación calibra el cifrado en este equipo y tarda unos
+   segundos.
 
-El enlace **Volver** lleva a la pantalla anterior.
-
-![Pantalla «Elija su contraseña maestra» con sus dos criterios](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Elija su contraseña maestra» con sus dos criterios](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Paso 1 de 2: pantalla «Elija su contraseña maestra»](/assets/captures/creation-du-coffre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Paso 1 de 2: pantalla «Elija su contraseña maestra»](/assets/captures/creation-du-coffre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 !!! warning "La contraseña maestra no se puede recuperar"
-    No se almacena en ninguna parte y nadie puede restablecerla, ni siquiera el editor. Sin ella,
-    solo un kit de recuperación vuelve a desbloquear la bóveda. Una frase de varias palabras es
-    más fácil de recordar y más difícil de adivinar: consulte
-    [Elegir una contraseña maestra](../guides/mot-de-passe-maitre.md).
+    No se guarda en ningún sitio y nadie puede restablecerla, ni siquiera el editor. Sin ella, solo
+    un kit de recuperación vuelve a desbloquear la bóveda. Una frase de varias palabras es más
+    fácil de recordar y más difícil de adivinar: consulte [Elegir una contraseña
+    maestra](../guides/mot-de-passe-maitre.md).
 
-## Paso 3: Crear el kit de recuperación { #etape-3-creer-le-kit-de-recouvrement }
+## Paso 2: Traer sus contraseñas { #etape-2-reprendre-vos-mots-de-passe }
 
-La bóveda está creada y desbloqueada («Bóveda creada. Está desbloqueada.»). La pantalla «Prevea el olvido de la contraseña maestra» le ofrece de inmediato un kit de recuperación.
+La bóveda está creada y desbloqueada. La pantalla «Traiga sus contraseñas» le pregunta de dónde
+vienen sus contraseñas: Chrome, Firefox, Bitwarden, KeePass o KeePassXC, u otro archivo CSV. El
+archivo se lee en este equipo, no se envía nada. Consulte [Importar](importer.md).
 
-1. Haga clic en **Crear el kit de recuperación…**.
-2. Elija la carpeta donde escribir los fragmentos.
-3. Hirzla escribe tres archivos `.hirzla-part` y muestra «Kit … creado: 2 fragmentos de 3 vuelven a abrir la bóveda.», con la lista de
-   archivos.
-4. Haga clic en **Continuar**.
+Para hacerlo más tarde, haga clic en **Empezar con una bóveda vacía**.
 
-En este paso, el kit tiene siempre 3 fragmentos, de los que bastan 2. Entregue cada fragmento a una
-persona de confianza distinta (memoria USB, caja fuerte de papel…) y luego bórrelos de la carpeta:
-un fragmento por sí solo no revela nada.
+![Paso 2 de 2: pantalla «Traiga sus contraseñas» con la lista de procedencias](/assets/captures/parcours-reprendre-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Paso 2 de 2: pantalla «Traiga sus contraseñas» con la lista de procedencias](/assets/captures/parcours-reprendre-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-El enlace **Más tarde, desde los ajustes** omite el paso.
-Podrá crear el kit, o elegir su número de fragmentos, en **Ajustes › Seguridad › Kit de recuperación**: consulte
-[Kit de recuperación y contraseña maestra](recouvrement.md).
+## Crear el kit de recuperación { #creer-le-kit-de-recouvrement }
 
-![Pantalla «Prevea el olvido de la contraseña maestra» antes de crear el kit](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Prevea el olvido de la contraseña maestra» antes de crear el kit](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+Mientras no se haya creado, **Kit de recuperación** permanece en la barra lateral. Si olvida su
+contraseña maestra, solo este kit vuelve a abrir su bóveda.
 
-![Kit creado: 2 fragmentos de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Kit creado: 2 fragmentos de 3 vuelven a desbloquear la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+1. Abra **Kit de recuperación** y haga clic en **Crear el kit**.
+2. Elija la carpeta donde escribir los fragmentos. Hirzla escribe en ella tres archivos
+   `.hirzla-part`; dos bastan para volver a abrir la bóveda.
+3. Entregue cada fragmento a una persona de confianza distinta y borre después los archivos de la
+   carpeta. Un solo fragmento no revela nada.
+4. Haga clic en **Hecho**.
 
-## Paso 4: Añadir sus primeros secretos { #etape-4-ajouter-vos-premiers-secrets }
+El enlace **Elegir otro número de fragmentos** permite crear más o menos. Consulte [Kit de
+recuperación y contraseña maestra](recouvrement.md).
 
-La pantalla «Su bóveda está lista» ofrece tres opciones:
+![Página del kit de recuperación antes de crearlo](/assets/captures/parcours-recouvrement-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Página del kit de recuperación antes de crearlo](/assets/captures/parcours-recouvrement-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+![Kit creado: 2 fragmentos de 3 vuelven a abrir la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Kit creado: 2 fragmentos de 3 vuelven a abrir la bóveda, con la lista de los tres archivos](/assets/captures/parcours-kit-cree-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-| Opción | Efecto |
-| --- | --- |
-| **Importar** | Abre **Ajustes › Datos › Importar**: Bitwarden, Chrome, Firefox, KeePass… Consulte [Importar](importer.md). |
-| **Crear un primer secreto** | Abre el formulario «Nuevo secreto». Consulte [Gestionar sus secretos](secrets.md). |
-| **Abrir mi bóveda** | Muestra la pantalla de inicio de la bóveda. |
+## La ventana de Hirzla { #la-fenetre-de-hirzla }
 
-![Pantalla «Su bóveda está lista» con Importer, Créer un premier secret y Ouvrir mon coffre](/assets/captures/parcours-pret-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Su bóveda está lista» con Importer, Créer un premier secret y Ouvrir mon coffre](/assets/captures/parcours-pret-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+La bóveda se abre en **Todos los secretos**, con el cursor en la búsqueda: escriba unas letras y
+pulse ++enter++ para copiar la contraseña.
 
-## La pantalla de inicio de la bóveda { #laccueil-du-coffre }
+![Bóveda desbloqueada: barra lateral, lista de todos los secretos y ficha del secreto elegido](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Bóveda desbloqueada: barra lateral, lista de todos los secretos y ficha del secreto elegido](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
-La bóveda se abre en **Inicio**: «Buenos días», o «Buenas tardes» después de las 18:00, y luego el número de secretos, de casilleros y de favoritos.
+La ventana tiene cuatro partes:
 
-El bloque **Primeros pasos** cuenta sus progresos («2 sur 4», *2 de 4*) en cuatro
-tarjetas como máximo:
+- **a la izquierda**, la barra lateral: **Todos los secretos**, **Favoritos**, sus casilleros y sus
+  carpetas, y después **Generador**, **Papelera** y **Ajustes**. Abajo, el nombre y el estado de la
+  bóveda, y **Bloquear**;
+- **arriba**: la búsqueda «Buscar en todos los secretos» y el botón **Añadir**;
+- **en el centro**: la lista del lugar elegido;
+- **a la derecha**: la ficha del secreto elegido, con un único botón principal.
 
-| Tarjeta | Acción | Cuándo aparece |
+### Lista de primeros pasos { #bien-demarrer }
+
+**Primeros pasos**, en la barra lateral, enumera lo que queda por hacer:
+
+| Paso | Acción | Cuándo aparece |
 | --- | --- | --- |
-| Kit de recuperación | **Crear el kit** | Siempre |
-| Apertura rápida | **Configurar** | Si Windows Hello, Touch ID o una llave FIDO2 son posibles en este equipo |
-| Sus primeros secretos | **Importar** | Siempre |
-| Su organización | **Unirse** | Siempre |
+| Apertura rápida | **Configurar** | Si este equipo admite Windows Hello, Touch ID o una llave FIDO2 |
+| Sus primeros secretos | **Importar** | Si la bóveda está vacía |
+| Su organización | **Unirse** | Si la bóveda no está conectada a ningún servidor |
 
-Una tarjeta completada muestra «Hecho». El enlace **Ocultar** retira el
-bloque; esta elección se guarda en este equipo. Después vienen los bloques **Favoritos**, con el enlace **Ver todo**, y **Casilleros**. Si la
-bóveda está vacía, la pantalla de inicio muestra «Su bóveda está vacía»,
-con **Nuevo secreto** e **Importer…**.
-
-![Pantalla de inicio de la bóveda desbloqueada: Bonjour, bloque Bien démarrer y favoritos](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla de inicio de la bóveda desbloqueada: Bonjour, bloque Bien démarrer y favoritos](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
-
-La ventana se compone de tres partes:
-
-- **arriba**: la búsqueda «Filtrer la liste» (*Filtrar la lista*; tecla **Ctrl K** para la
-  paleta), el botón **Nuevo secreto**, el estado de la bóveda y **Bloquear**;
-- **a la izquierda**: «Coffre» (*Bóveda*: **Inicio**, **Todos los secretos**, **Favoritos**, **Papelera**), «Casilleros» con sus carpetas y «Outils»
-  (*Herramientas*: **Generador**, **Servidor**, **Ajustes**
-  (*Ajustes*));
-- **en el centro**: la vista elegida, por ejemplo la lista de secretos y la ficha del secreto
-  seleccionado.
+Un paso hecho desaparece de la lista. **Ocultar «Primeros pasos»** quita el apartado; esta elección
+se guarda en este equipo.
 
 ## Su primera entrada { #votre-premiere-entree }
 
-1. Haga clic en **Nuevo secreto** (o ++ctrl+n++).
-2. Mantenga el tipo **Contraseña** e indique un **Título**, el
-   **Usuario** y el **Contraseña** (o haga clic en **Generar**, *Generar*).
-3. En «Direcciones web (una por línea)», indique la dirección del
-   sitio: la extensión de navegador solo ofrecerá este usuario en ese sitio exacto.
+1. Haga clic en **Añadir › Contraseña** (o pulse ++ctrl+n++).
+2. Indique un **Título** y el **Usuario**. Hirzla ya ha generado una contraseña; escriba la suya si
+   la cuenta existe.
+3. En «Direcciones web (una por línea)», indique la dirección del sitio: la extensión de navegador
+   solo ofrecerá este usuario en ese sitio exacto.
 4. Haga clic en **Guardar**.
 
-El secreto aparece en **Todos los secretos**. Su ficha ofrece **Copiar la contraseña** y **Copiar el usuario**; el portapapeles se borra a los
-30 segundos de forma predeterminada. Más detalles en [Gestionar sus secretos](secrets.md).
+El botón **Copiar la contraseña** de la ficha la copia; el portapapeles se borra tras 30 segundos
+de forma predeterminada. Más detalles en [Gestionar sus secretos](secrets.md).
 
 ## Ajustar el bloqueo { #regler-le-verrouillage }
 

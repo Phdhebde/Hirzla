@@ -11,11 +11,11 @@ crittografia ibrida classica e post-quantistica, e funziona senza account né re
 un server `hirzlad` ospitato dalla Sua organizzazione, sincronizza e condivide armadietti senza
 che il server possa leggere un solo segreto.
 
-Versione attuale: **2.3.0** (13 dicembre 2026). Presentazione commerciale e contatti:
+Versione attuale: **2.6.0** (28 dicembre 2026). Presentazione commerciale e contatti:
 [hirzla.fr](https://hirzla.fr/it/).
 
-![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Per iniziare» e navigazione per armadietti e cartelle](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Home di Hirzla, cassaforte sbloccata: numero di segreti, schede «Per iniziare» e navigazione per armadietti e cartelle](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Cassaforte sbloccata: barra laterale, elenco di tutti i segreti e scheda del segreto scelto](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Cassaforte sbloccata: barra laterale, elenco di tutti i segreti e scheda del segreto scelto](/assets/captures/accueil-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 ## Che cosa custodisce Hirzla { #ce-que-hirzla-range }
 

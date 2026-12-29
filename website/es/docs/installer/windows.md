@@ -6,7 +6,7 @@ description: "Instale el gestor de contraseñas Hirzla en Windows 10 y 11 (x64) 
 # Instalar Hirzla en Windows
 
 Hirzla se instala en Windows 10 y Windows 11, con procesador x64, mediante el archivo
-`Hirzla_2.3.0_x64_fr-FR.msi`. El instalador no está firmado con un certificado Authenticode,
+`Hirzla_2.6.0_x64_fr-FR.msi`. El instalador no está firmado con un certificado Authenticode,
 por lo que Windows SmartScreen muestra una advertencia, que usted puede omitir después de haber
 verificado el archivo.
 
@@ -19,7 +19,7 @@ verificado el archivo.
 
 ## Instalar { #installer }
 
-1. Haga doble clic en `Hirzla_2.3.0_x64_fr-FR.msi`.
+1. Haga doble clic en `Hirzla_2.6.0_x64_fr-FR.msi`.
 2. Windows muestra «Windows protegió su PC». Haga clic en **Más información**, compruebe que el
    nombre del archivo es el mismo cuya suma ha verificado y después haga clic en **Ejecutar de
    todas formas**.
@@ -47,8 +47,8 @@ WebView2, la aplicación no se abre; la línea de comandos `hirzla` funciona de 
 La aplicación inicia el núcleo y después muestra la pantalla **Le damos la bienvenida a Hirzla**. Haga clic en **Crear mi bóveda** y elija su
 contraseña maestra. La bóveda se crea en `%APPDATA%\Hirzla\coffre.hirzla`.
 
-![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1031" loading="lazy" }
-![Pantalla «Le damos la bienvenida a Hirzla» en el primer inicio, con el botón «Crear mi bóveda»](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
+![Pantalla «Una sola contraseña que recordar» con los botones Crear mi bóveda y Ya tengo una bóveda](/assets/captures/bienvenue-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Pantalla «Una sola contraseña que recordar» con los botones Crear mi bóveda y Ya tengo una bóveda](/assets/captures/bienvenue-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
 
 Los pasos siguientes se describen en [Primeros pasos](../utiliser/index.md).
 

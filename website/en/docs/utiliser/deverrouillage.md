@@ -179,7 +179,7 @@ the icon turns grey when no vault is unlocked.
 without a system tray (GNOME without an extension, for example), closing the window always
 locks the vault and stops Hirzla.
 
-!!! info "Next version"
+!!! info "Since version 2.6.0"
 
     With [quick search](raccourcis.md#depuis-une-autre-application), hiding the small window keeps
     the copied password until its delay, so that you can paste it. Closing the large window still

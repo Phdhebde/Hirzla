@@ -1,60 +1,125 @@
 ---
 title: Raccourcis clavier
-description: "Tous les raccourcis clavier de Hirzla : palette Ctrl+K, recherche, nouveau secret, verrouillage, générateur, liste et extension de navigateur."
+description: "Tous les raccourcis clavier de Hirzla : recherche, copie, dossiers, coffres, réglages, extension de navigateur, et comment les changer."
 ---
 
 # Raccourcis clavier
 
-Hirzla se pilote au clavier. Cette page liste les raccourcis de l'application de poste 2.3.0 et
-celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++.
+Hirzla se pilote entièrement au clavier. Cette page donne les raccourcis d'origine de l'application
+de poste 2.6.0 et celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++ et
+++option++ remplace ++alt++.
 
-## Coffre ouvert
+La liste à jour, avec vos propres touches, est dans **Réglages › Raccourcis clavier**
+(++ctrl+shift+k++). Tous ces raccourcis se changent : voir [Changer un
+raccourci](#changer-un-raccourci).
 
-Ces raccourcis valent quand le coffre est ouvert et qu'aucun dialogue n'est affiché.
+![Page Raccourcis clavier des réglages : recherche, raccourcis personnels et raccourcis par groupe](../assets/captures/raccourcis-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
+![Page Raccourcis clavier des réglages : recherche, raccourcis personnels et raccourcis par groupe](../assets/captures/raccourcis-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
+
+## Les essentiels
 
 | Raccourci | Effet |
 | --- | --- |
-| ++ctrl+k++ | Ouvre la palette « Rechercher un secret ou une action » |
-| ++ctrl+f++ | Affiche la liste et place le curseur dans « Filtrer la liste » |
-| ++ctrl+n++ | Ouvre « Nouveau secret » |
+| Taper du texte | Cherche dans tous les secrets |
+| ++enter++ | Copie le mot de passe du secret choisi ; une seconde fois, son code TOTP s'il en a un |
+| ++ctrl+k++ | Montre tout ce que l'on peut faire du secret ou du dossier choisi |
+| ++escape++ | Vide la recherche, ferme la fenêtre affichée ou remonte d'un niveau |
 | ++ctrl+l++ | Verrouille le coffre |
-| ++ctrl+g++ | Ouvre le générateur |
 
-## Recherche
-
-| Raccourci | Effet |
-| --- | --- |
-| ++escape++ | Vide la recherche |
-| ++arrow-down++ | Passe de la recherche à la liste |
-
-Taper dans la recherche depuis une autre vue affiche la liste filtrée.
-
-## Liste des secrets
+## Se déplacer dans la liste
 
 | Raccourci | Effet |
 | --- | --- |
-| ++arrow-up++, ++arrow-down++ | Secret précédent, secret suivant |
-| ++home++ | Premier secret |
-| ++end++ | Dernier secret |
-| ++enter++ | Passe à la fiche du secret sélectionné |
+| ++arrow-down++ | Ligne suivante |
+| ++arrow-up++ | Ligne précédente |
+| ++arrow-right++ | Entrer dans le dossier |
+| ++arrow-left++ | Remonter d'un niveau |
+| ++ctrl+arrow-up++ | Première ligne |
+| ++ctrl+arrow-down++ | Dernière ligne |
+| ++alt+arrow-left++ | Emplacement précédent |
+| ++alt+arrow-right++ | Emplacement suivant |
 
-## Palette
+Ces touches marchent aussi depuis le champ de recherche. ++arrow-right++ entre dans un dossier,
+++arrow-left++ en sort.
 
-| Raccourci | Effet |
-| --- | --- |
-| ++arrow-up++, ++arrow-down++ | Choisit un résultat |
-| ++enter++ | Ouvre le secret, ou lance l'action |
-| ++ctrl+enter++ | Copie le mot de passe du secret choisi |
-| ++escape++ | Ferme la palette |
-
-## Fiche, dialogues et réglages
+## Aller à une page
 
 | Raccourci | Effet |
 | --- | --- |
-| ++escape++ (menu **⋯** ouvert) | Ferme le menu « Autres actions » |
-| ++escape++ (dialogue ouvert) | Ferme le dialogue sans enregistrer |
-| ++arrow-left++, ++arrow-right++ (onglets des Réglages) | Passe d'un onglet à l'autre : Général, Sécurité, Données |
-| ++tab++ | Passe au champ ou au bouton suivant |
+| ++ctrl+f++ | Chercher |
+| ++alt+c++ | Casiers |
+| ++alt+f++ | Favoris |
+| ++alt+t++ | Tous les secrets |
+| ++alt+b++ | Corbeille |
+| ++ctrl+g++ | Générateur |
+| ++alt+s++ | Serveur |
+| ++alt+o++ | Organisation |
+| ++alt+i++ | Importer des secrets |
+| ++ctrl+comma++ | Réglages |
+| ++ctrl+shift+k++ | Raccourcis clavier |
+
+## Coffres
+
+| Raccourci | Effet |
+| --- | --- |
+| ++alt+1++ à ++alt+9++ | Affiche le premier coffre, le deuxième, et ainsi de suite, quand le poste en a plusieurs |
+| ++ctrl+l++ | Verrouiller le coffre |
+
+## Agir sur le secret choisi
+
+| Raccourci | Effet |
+| --- | --- |
+| ++ctrl+c++ | Copier le mot de passe |
+| ++ctrl+i++ | Copier l'identifiant |
+| ++ctrl+shift+o++ | Copier le code TOTP |
+| ++ctrl+shift+v++ | Révéler ou masquer |
+| ++ctrl+o++ | Ouvrir le site |
+| ++ctrl+shift+h++ | Historique des versions |
+
+## Ranger
+
+| Raccourci | Effet |
+| --- | --- |
+| ++ctrl+e++ | Modifier ou renommer |
+| ++ctrl+shift+m++ | Déplacer… |
+| ++ctrl+d++ | Ajouter ou retirer des favoris |
+| ++ctrl+shift+a++ | Choisir plusieurs secrets |
+| ++ctrl+z++ | Annuler la mise à la corbeille |
+| Aucun par défaut | Restaurer |
+| ++ctrl+backspace++, ++ctrl+delete++ | Mettre à la corbeille, supprimer |
+
+## Créer
+
+| Raccourci | Effet |
+| --- | --- |
+| ++ctrl+n++ | Nouveau secret |
+| ++ctrl+shift+n++, ++alt+d++ | Nouveau dossier |
+| Aucun par défaut | Nouveau casier partagé… |
+
+## Interface
+
+| Raccourci | Effet |
+| --- | --- |
+| ++ctrl+k++ | Actions sur le secret ou le dossier |
+| ++alt+v++ | Afficher ou masquer l'aperçu |
+| ++ctrl+shift+s++ | Synchroniser |
+| Aucun par défaut | Thème clair ou sombre |
+
+Dans les réglages, l'historique et les autres pages à sections, ++arrow-up++ et ++arrow-down++
+changent de section et ++escape++ quitte la page.
+
+## Changer un raccourci
+
+1. Ouvrez **Réglages › Raccourcis clavier**.
+2. Cliquez sur les touches affichées à droite d'une commande, ou sur **Ajouter** si elle n'en a pas.
+3. Appuyez sur les touches voulues. Si elles servent déjà, Hirzla dit à quoi et propose
+   **Remplacer**.
+
+**Rétablir** remet les raccourcis d'origine.
+
+Un secret, un casier ou un dossier peut aussi avoir son raccourci : choisissez-le dans la liste,
+appuyez sur ++ctrl+k++, puis choisissez **Attribuer un raccourci…**. Il apparaît alors sous « Vos
+raccourcis ». Ces choix sont gardés sur ce poste.
 
 ## Extension de navigateur
 
@@ -67,7 +132,7 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
 
 ## Depuis une autre application
 
-!!! info "Prochaine version"
+!!! info "Depuis la version 2.6.0"
 
     La **recherche rapide** ouvre une petite fenêtre de recherche depuis n'importe quelle
     application, avec ++alt+shift+space++ (++option+shift+space++ sous macOS). ++enter++ copie le
@@ -89,7 +154,7 @@ dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.
 
 ## Ce qui n'a pas de raccourci
 
-Dans la version 2.3.0, aucun raccourci global du système n'ouvre Hirzla ou ne saisit un secret depuis une autre
-application : utilisez l'icône de la zone de notification, ou **Saisir dans une application…** sur
-la fiche (voir [Saisie automatique](saisie-automatique.md)). Hirzla n'ajoute pas de menu
-contextuel, sauf dans les champs de saisie.
+En dehors de la recherche rapide, aucun raccourci global du système n'ouvre Hirzla ou ne saisit un
+secret depuis une autre application : utilisez l'icône de la zone de notification, ou **Saisir dans
+une application…** dans le menu **Plus** de la fiche (voir [Saisie
+automatique](saisie-automatique.md)).
