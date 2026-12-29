@@ -55,6 +55,12 @@ Windows, et la CLI Tauri à version figée :
 cargo install tauri-cli --version 2.12.4 --locked
 ```
 
+Le flux de livraison (§ 2.1) ne la compile pas : `.github/scripts/install-tauri-cli.sh` installe
+l'archive officielle de la même version, dont l'empreinte SHA-256 est figée dans le script. Une
+empreinte différente arrête la livraison. L'éditeur ne publie pas d'attestation de provenance
+pour ces archives : l'empreinte garantit que le fichier ne change pas, pas qu'il correspond aux
+sources.
+
 Prérequis propres : WiX Toolset 3 sous Windows (installé par la CLI Tauri au premier MSI, ou
 fourni hors ligne dans `%LOCALAPPDATA%\tauri\WixTools`), Xcode sous macOS, et sous Linux
 `libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev rpm` (tpm2-tss n'est plus nécessaire : le

@@ -1,0 +1,34 @@
+name: Outils de livraison
+
+# The release workflow only runs on a version tag. This one installs its pinned Tauri CLI on
+# the same runners as soon as the script changes, so a bad digest shows before the tag.
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/install-tauri-cli.sh"
+      - ".github/workflows/outils-livraison.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outils-livraison-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tauri-cli:
+    name: Tauri CLI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The runners of livraison.yml.
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup toolchain install
+      - name: Tauri CLI (pinned)
+        shell: bash
+        run: .github/scripts/install-tauri-cli.sh
