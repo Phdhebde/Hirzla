@@ -16,7 +16,7 @@ use hirzla_core::proto::{
 use hirzla_keystore::platform::{HardeningReport, HardeningStatus};
 use hirzla_vault::model::Id16;
 use hirzla_vault::secret::{
-    Field, Login, SecretType, MAX_LOGIN, MAX_LOGIN_LABEL, MAX_MERGED_LOGINS,
+    AppLink, AppPlatform, Field, Login, SecretType, MAX_LOGIN, MAX_LOGIN_LABEL, MAX_MERGED_LOGINS,
 };
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -525,6 +525,38 @@ impl SetsDto {
     }
 }
 
+/// An application registered in a secret (ADR 0092 § 3), as the web view shows and names
+/// it. Android is the only platform. No secret: a package name and a public fingerprint.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppLinkDto {
+    /// Package name.
+    package: String,
+    /// SHA-256 of the signing certificate, 64 lower-case hexadecimal digits.
+    fingerprint: String,
+}
+
+impl AppLinkDto {
+    fn link(&self) -> Result<AppLink, DesktopError> {
+        let link = from_hex::<32>(&self.fingerprint).map(|fingerprint| AppLink {
+            platform: AppPlatform::Android,
+            id: self.package.clone(),
+            fingerprint,
+        });
+        link.filter(AppLink::is_valid)
+            .ok_or(DesktopError::Invalid("invalid.id"))
+    }
+}
+
+impl From<AppLink> for AppLinkDto {
+    fn from(a: AppLink) -> Self {
+        AppLinkDto {
+            fingerprint: hex(&a.fingerprint),
+            package: a.id,
+        }
+    }
+}
+
 /// Checks a list of URLs or tags to add or remove, and drops repeated elements.
 fn checked_changes(
     items: Vec<Zeroizing<String>>,
@@ -879,6 +911,41 @@ impl AppState {
         }
     }
 
+    /// The applications registered in a secret (`ReadApps`, API version 21).
+    ///
+    /// # Errors
+    /// [`DesktopError`].
+    pub fn app_links(&self, target: &SecretRef) -> Result<Vec<AppLinkDto>, DesktopError> {
+        match self.call(&Request::ReadApps {
+            selector: target.selector()?,
+        })? {
+            Reply::Apps(apps) => Ok(apps.into_iter().map(Into::into).collect()),
+            _ => Err(DesktopError::Protocol),
+        }
+    }
+
+    /// Removes one application from a secret: its next fill there asks for the confirmation
+    /// again. An application is only added on the device that read its certificate.
+    ///
+    /// # Errors
+    /// [`DesktopError`].
+    pub fn remove_app_link(
+        &self,
+        target: &SecretRef,
+        app: &AppLinkDto,
+    ) -> Result<(), DesktopError> {
+        self.call(&Request::Update {
+            selector: target.selector()?,
+            set: Vec::new(),
+            clear: Vec::new(),
+            sets: SetChanges {
+                remove_apps: vec![app.link()?],
+                ..SetChanges::default()
+            },
+        })
+        .map(drop)
+    }
+
     /// Moves a secret to the trash, or purges it.
     ///
     /// # Errors
@@ -1072,6 +1139,22 @@ pub fn update_secret(
 #[tauri::command(async, rename_all = "snake_case")]
 pub fn secret_sets(state: State<'_>, target: SecretRef) -> Result<SetsDto, DesktopError> {
     state.secret_sets(&target)
+}
+
+/// See [`AppState::app_links`].
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn app_links(state: State<'_>, target: SecretRef) -> Result<Vec<AppLinkDto>, DesktopError> {
+    state.app_links(&target)
+}
+
+/// See [`AppState::remove_app_link`].
+#[tauri::command(async, rename_all = "snake_case")]
+pub fn remove_app_link(
+    state: State<'_>,
+    target: SecretRef,
+    app: AppLinkDto,
+) -> Result<(), DesktopError> {
+    state.remove_app_link(&target, &app)
 }
 
 /// See [`AppState::delete_secret`].

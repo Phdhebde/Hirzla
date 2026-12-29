@@ -131,6 +131,8 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::create_secret,
             commands::update_secret,
             commands::secret_sets,
+            commands::app_links,
+            commands::remove_app_link,
             browser::open_site,
             commands::delete_secret,
             commands::generate_password,

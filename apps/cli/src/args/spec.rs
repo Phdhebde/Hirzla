@@ -73,6 +73,7 @@ const COMMANDS: &[(&str, &[Opt], Builder)] = &[
             value("--retirer-tag"),
             value("--autre-identifiant"),
             value("--retirer-identifiant"),
+            value("--retirer-application"),
             flag("--note"),
             Opt {
                 name: "--generer",

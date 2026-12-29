@@ -43,7 +43,7 @@ use hirzla_core::proto::{
 use hirzla_core::registry::RegistryError;
 use hirzla_core::transport::Endpoint;
 use hirzla_keystore::platform::HardeningStatus;
-use hirzla_vault::secret::{Field, Login, SecretType};
+use hirzla_vault::secret::{AppLink, Field, Login, SecretType};
 use zeroize::Zeroizing;
 
 use args::{Args, Command};
@@ -293,6 +293,20 @@ fn all_logins(client: &mut Client, entry: &ListEntry) -> Result<Zeroizing<String
         return Err(messages::refused(ErrorCode::NotFound));
     }
     Ok(Zeroizing::new(all.join("\n")))
+}
+
+/// The applications registered in a secret (`ReadApps`, version 21, ADR 0092 § 3).
+fn app_links(client: &mut Client, selector: Selector) -> Result<Vec<AppLink>, String> {
+    match call(client, &Request::ReadApps { selector })? {
+        Reply::Apps(apps) => Ok(apps),
+        _ => Err(messages::protocol()),
+    }
+}
+
+/// One line per application: package name, then SHA-256 of its signing certificate.
+fn app_lines(apps: &[AppLink]) -> String {
+    let line = |a: &AppLink| format!("{} {}", a.id, hex(&a.fingerprint));
+    apps.iter().map(line).collect::<Vec<_>>().join("\n")
 }
 
 /// The secrets, and the lockers this device holds.
@@ -567,6 +581,18 @@ fn run(args: &Args) -> Result<(), String> {
                 let clear_s = status(&mut c)?.clipboard_clear_s;
                 return deliver(&logins, *stdout, clear_s);
             }
+            if matches!(field.as_deref(), Some("applications" | "apps")) {
+                let selector = Selector::Id {
+                    locker: entry.locker,
+                    id: entry.id,
+                };
+                let apps = app_links(&mut c, selector)?;
+                if apps.is_empty() {
+                    return Err(messages::refused(ErrorCode::NotFound));
+                }
+                let clear_s = status(&mut c)?.clipboard_clear_s;
+                return deliver(&Zeroizing::new(app_lines(&apps)), *stdout, clear_s);
+            }
             if let Some(detail) = field.as_deref().and_then(profiles::detail) {
                 let value = profiles::read_detail(&mut c, &entry, detail)?;
                 let clear_s = status(&mut c)?.clipboard_clear_s;
@@ -715,6 +741,7 @@ struct Lists<'a> {
     remove_urls: &'a [String],
     remove_tags: &'a [String],
     remove_logins: &'a [String],
+    remove_apps: &'a [String],
 }
 
 impl Lists<'_> {
@@ -727,6 +754,7 @@ impl Lists<'_> {
             && self.tags.is_empty()
             && self.remove_urls.is_empty()
             && self.remove_tags.is_empty()
+            && self.remove_apps.is_empty()
             && !self.touch_logins()
     }
 }
@@ -776,6 +804,13 @@ fn set_changes(
             .filter(|h| named(h, lists.remove_logins))
             .collect();
     }
+    if !lists.remove_apps.is_empty() {
+        // Every link of the package goes, whatever its certificate.
+        changes.remove_apps = app_links(c, selector.clone())?
+            .into_iter()
+            .filter(|a| lists.remove_apps.contains(&a.id))
+            .collect();
+    }
     Ok(changes)
 }
 
@@ -790,6 +825,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
         remove_tags,
         logins,
         remove_logins,
+        remove_apps,
         note,
         generate,
         locker,
@@ -804,6 +840,7 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
         remove_urls,
         remove_tags,
         remove_logins,
+        remove_apps,
     };
     let touches_sets = !lists.is_empty();
     let (name, username, note, generate) = (name.as_str(), username.as_deref(), *note, *generate);
@@ -840,7 +877,9 @@ fn set(session: &Session, command: &Command) -> Result<(), String> {
     if is_note && generate.is_some() {
         return Err(tr!("main.generate_note"));
     }
-    if existing.is_none() && !(remove_urls.is_empty() && remove_tags.is_empty()) {
+    if existing.is_none()
+        && !(remove_urls.is_empty() && remove_tags.is_empty() && remove_apps.is_empty())
+    {
         return Err(tr!("main.remove_new"));
     }
     if existing.is_none() && lists.touch_logins() {

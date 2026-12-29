@@ -232,6 +232,13 @@ fn self_mode_from_the_command_line() {
     let unknown = &["set", "Inconnu", "--autre-identifiant", "x"];
     assert!(fails(&hirzla(&sock, unknown, None)).contains("secret existant"));
 
+    // Linked applications (ADR 0092 § 3): none here, only Android adds one.
+    fails(&logins("applications"));
+    let remove = &["set", "GitHub", "--retirer-application", "com.exemple.app"];
+    assert!(ok(&hirzla(&sock, remove, None)).contains("Rien à modifier."));
+    let unknown = &["set", "Inconnu", "--retirer-application", "com.exemple.app"];
+    assert!(fails(&hirzla(&sock, unknown, None)).contains("secret existant"));
+
     // Update with a generated password; the old value is gone.
     ok(&hirzla(&sock, &["set", "GitHub", "--generer", "32"], None));
     let new = ok(&hirzla(&sock, &["get", "GitHub"], None));

@@ -11,10 +11,11 @@ use std::time::{Duration, Instant};
 
 use hirzla_core::client::router::Route;
 use hirzla_core::client::{Client, ClientError};
-use hirzla_core::proto::{KdfParams, Request};
+use hirzla_core::proto::{KdfParams, Request, Selector, SetChanges};
 use hirzla_core::transport::Endpoint;
 use hirzla_desktop::commands::{AppState, SecretRef};
 use hirzla_desktop::link::{CoreLink, LinkConfig};
+use hirzla_vault::secret::{AppLink, AppPlatform};
 use zeroize::Zeroizing;
 
 const MASTER: &str = "Mot-de-passe-maître-bureau-91c2";
@@ -208,6 +209,47 @@ fn the_application_drives_a_real_core() {
         id: bank["id"].as_str().unwrap().to_owned(),
     };
     assert_eq!(list["lockers"][0]["name"], "Personnel");
+
+    // Applications registered on Android (ADR 0092 § 3): shown, removed one at a time.
+    let link = |byte: u8| AppLink {
+        platform: AppPlatform::Android,
+        id: "com.banque.example".to_owned(),
+        fingerprint: [byte; 32],
+    };
+    assert!(state.app_links(&target).unwrap().is_empty());
+    let id = |s: &str| hirzla_crypto::util::from_hex::<16>(s).unwrap();
+    let mut other =
+        Client::connect(&Endpoint::parse(sock.as_ref()).unwrap(), Some(&core_exe())).unwrap();
+    other
+        .call(&Request::Update {
+            selector: Selector::Id {
+                locker: id(&target.locker),
+                id: id(&target.id),
+            },
+            set: Vec::new(),
+            clear: Vec::new(),
+            sets: SetChanges {
+                add_apps: vec![link(1), link(2)],
+                ..SetChanges::default()
+            },
+        })
+        .unwrap();
+    drop(other);
+    let apps = state.app_links(&target).unwrap();
+    let shown = serde_json::to_value(&apps).unwrap();
+    assert_eq!(shown.as_array().unwrap().len(), 2);
+    assert_eq!(shown[0]["package"], "com.banque.example");
+    assert_eq!(shown[0]["fingerprint"], "01".repeat(32));
+    state.remove_app_link(&target, &apps[0]).unwrap();
+    let left = serde_json::to_value(state.app_links(&target).unwrap()).unwrap();
+    assert_eq!(left, serde_json::json!([shown[1]]));
+    for bad in [
+        serde_json::json!({ "package": "com.banque.example", "fingerprint": "01" }),
+        serde_json::json!({ "package": "sans-point", "fingerprint": "01".repeat(32) }),
+    ] {
+        let bad = serde_json::from_value(bad).unwrap();
+        assert!(state.remove_app_link(&target, &bad).is_err());
+    }
 
     // Search.
     let found = serde_json::to_value(state.list(Some(z("wifi")), false).unwrap()).unwrap();

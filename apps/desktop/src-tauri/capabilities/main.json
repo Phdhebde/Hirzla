@@ -17,6 +17,8 @@
     "allow-create-secret",
     "allow-update-secret",
     "allow-secret-sets",
+    "allow-app-links",
+    "allow-remove-app-link",
     "allow-update-status",
     "allow-update-settings",
     "allow-update-check",

@@ -15,6 +15,8 @@ const COMMANDS: &[&str] = &[
     "create_secret",
     "update_secret",
     "secret_sets",
+    "app_links",
+    "remove_app_link",
     "update_status",
     "update_settings",
     "update_check",

@@ -166,8 +166,9 @@ d'application.
   de passe n'ont pas le même schéma et le même domaine. Avant, seul le champ du mot de
   passe était regardé.
 - **Autres clients.** La fiche Android montre les liaisons et permet de les retirer.
-  L'application de poste, l'application iOS et la ligne de commande ne les affichent pas
-  encore ; elles les conservent quand elles modifient le secret. Suivi : HIR-72.
+  L'application de poste et la ligne de commande aussi (HIR-72) ; elles n'en ajoutent pas,
+  faute de lire le certificat de l'application. L'application iOS ne les affiche pas encore ;
+  elle les conserve quand elle modifie le secret. Suivi : HIR-72.
 
 **Remplissage d'une application sur Android.** `autofill_request` appelle `MatchApp` avec
 le paquet et l'empreinte lus par `HirzlaAutofillService`. Un secret lié est proposé en tête

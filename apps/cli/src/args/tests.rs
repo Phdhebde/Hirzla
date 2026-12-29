@@ -442,6 +442,7 @@ fn parses_commands() {
             remove_tags: vec![],
             logins: vec![],
             remove_logins: vec![],
+            remove_apps: vec![],
             note: false,
             generate: Some(24),
             locker: None,
@@ -460,7 +461,9 @@ fn parses_commands() {
             "--autre-identifiant",
             "l",
             "--retirer-identifiant",
-            "m"
+            "m",
+            "--retirer-application",
+            "com.exemple.app"
         ])
         .unwrap()
         .command,
@@ -473,6 +476,7 @@ fn parses_commands() {
             remove_tags: vec!["u".into()],
             logins: vec!["l".into()],
             remove_logins: vec!["m".into()],
+            remove_apps: vec!["com.exemple.app".into()],
             note: false,
             generate: None,
             locker: None,
