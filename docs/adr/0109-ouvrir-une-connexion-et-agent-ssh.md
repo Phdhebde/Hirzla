@@ -1,10 +1,12 @@
 # ADR 0109 — Ouvrir une connexion depuis Hirzla, agent SSH adossé au noyau
 
-- Statut : proposé
-- Date : 2026-12-27
+- Statut : accepté (2026-12-29, par Hadrien, sous sa responsabilité et sans l'avis du second
+  mainteneur). Lot 5 sous réserve de la relecture de `crypto-bigint` (§ 9)
+- Date : 2026-12-27, modifié le 2026-12-29 (types de clés, avis de l'ANSSI et réponses
+  de Hadrien, § 9)
 - Ticket : HIR-111
-- Amende à l'acceptation : `api-locale.md` (nouvelle version), `crypto.md`, `cible-de-securite.md`,
-  `modele-de-menace.md`
+- Amende : ADR 0010 (points 1 et 4 : RSA), `api-locale.md` (nouvelle
+  version), `crypto.md`, `cible-de-securite.md`, `modele-de-menace.md`
 - Ne change pas : le format du coffre, le protocole de synchronisation, les rôles
 
 ## Contexte
@@ -21,7 +23,8 @@ session. Conséquences pour l'utilisateur :
 Ce qui est déjà tranché :
 
 - l'ADR 0010 admet « signer pour un agent SSH » avec Ed25519 et ECDSA, la clé ne quittant jamais le
-  noyau. RSA est stocké, jamais utilisé. `crypto.md` précise P-256 et P-384 ;
+  noyau. RSA est stocké, jamais utilisé. `crypto.md` précise P-256 et P-384. Le § 9 propose de
+  revenir sur l'exclusion de RSA ;
 - l'ADR 0030 retient le client OpenSSH du système comme seule pile SSH acceptable.
 
 Le risque principal est connu. Un agent signe pour tout programme qui sait lui parler, et un agent
@@ -48,6 +51,9 @@ phrase de passe ne quittent pas le noyau.**
 - Lancement par la liste d'arguments quand le système le permet (Windows, Linux). Sous macOS, le
   terminal ne prend pas d'arguments : un fichier `.command` est écrit dans le dossier privé de
   l'application (mode 0700), puis ouvert et supprimé. Il ne contient que la commande affichée.
+- Précision du code (lot 1, HIR-124) : sous Windows (`cmd`) et Linux (`sh`), un shell intermédiaire garde
+  la fenêtre ouverte quand le client échoue, pour que son message soit lisible. Les caractères des
+  arguments sont contrôlés de nouveau avant le lancement.
 - Aucun secret dans un argument, une variable d'environnement ou un fichier.
 - Clients graphiques (FileZilla, Cyberduck, WinSCP) : hors de ce lot.
 
@@ -139,12 +145,81 @@ reste à `aws-lc-rs`, déjà utilisé par le noyau.
 | Réseau | Aucun |
 | Portée | Désactiver les fonctions `ed25519`, `p256`, `rsa` : pas de second moteur de signature |
 
+### 9. Types de clés et seuils de l'ANSSI
+
+L'avis de l'ANSSI du 18 décembre 2026 demande, à titre transitoire, des courbes d'au moins 384 bits
+et un RSA d'au moins 3 072 bits (`crypto.md`, § Avis de l'ANSSI). La version précédente de cet ADR
+refusait RSA et n'acceptait donc, au-dessus du seuil, qu'ECDSA P-384. Or le guide des mécanismes
+cryptographiques 3.00 ([2]) écrit qu'ECDSA « n'est pas compatible » avec SSH, qui demande des
+signatures à sécurité forte en contrefaçon. Il ne restait aucun type sans réserve.
+
+L'annexe de l'avis ([4]) traite OpenSSH. Pour l'authentification, elle range Ed25519 et P-256 parmi les
+courbes de 256 bits, en rouge ; P-384 et P-521 parmi les courbes plus grandes disponibles ;
+`ssh-mldsa44-ed25519` comme mécanisme hybride ; `rsa-sha2-512` et `rsa-sha2-256` comme autres
+mécanismes. Elle confirme donc le classement ci-dessous.
+
+| Type | Seuil de l'avis | Guide 3.00 | Agent |
+| --- | --- | --- | --- |
+| `ssh-mldsa87-p384` (hybride) | Atteint | Hybride recommandé | **Proposé**, lot 6 |
+| RSA, 3 072 à 8 192 bits | Atteint | Taille recommandée ; PKCS#1 v1.5 écarté si l'exposant public est petit et la vérification mal faite | **Accepté**, SHA-2 seulement |
+| RSA de moins de 3 072 bits | Non atteint | 2 048 bits toléré jusqu'à fin 2030 | Refusé |
+| ECDSA P-384 | Atteint | Courbe conforme, réserve sur ECDSA dans SSH | Accepté |
+| Ed25519 | Non atteint (255 bits) | Absent des mécanismes conformes | Accepté, signalé |
+| ECDSA P-256 | Non atteint | Courbe conforme, réserve sur ECDSA dans SSH | Accepté, signalé |
+
+- **RSA** : `rsa-sha2-512` et `rsa-sha2-256` (RFC 8332), selon ce que demande le client. La signature
+  `ssh-rsa` (SHA-1) est refusée. Exposant public supérieur à 65 536 (règle du guide pour le
+  chiffrement, recommandation pour tout usage), donc 65 537 au moins.
+- **Ed25519 et P-256 restent acceptés** : ce sont les clés les plus courantes, et l'avis recommande
+  sans interdire. Les refuser laisserait ces clés sur le disque, ce qui protège moins bien.
+- **Signaler, sans bloquer** : la fiche de la clé porte la mention « Sous le seuil recommandé par
+  l'ANSSI », avec la taille attendue. Elle n'apparaît ni dans la fenêtre d'accord, ni à chaque
+  connexion : un avertissement répété ne se lit plus.
+- **P-521** : au-dessus du seuil, mais hors de la liste de `crypto.md` et rare. Refusé dans ces lots.
+- L'échange de clés dépend d'OpenSSH et non de Hirzla.
+
+**Clés hybrides.** L'ADR 0010 place l'agent SSH hors du périmètre post-quantique, faute de choix. Ce
+n'est plus tout à fait vrai :
+
+| Type | OpenSSH | Pour Hirzla |
+| --- | --- | --- |
+| `ssh-mldsa87-p384` | Ajouté en 10.7 (2026-12-28), selon `draft-ietf-sshm-composite-sigs-01` | Même paire que la suite V1 (ML-DSA-87 et ECDSA P-384). Courbe au-dessus du seuil |
+| `ssh-mldsa44-ed25519` | Activé en 10.6 (2026-10-06) | Hybride, mais partie classique sous le seuil. Autre jeu de paramètres ML-DSA que la suite V1 |
+
+Proposition : viser `ssh-mldsa87-p384`, dans un lot 6. Rien à coder avant : la spécification est encore
+un brouillon de l'IETF, le client et le serveur doivent tous deux être en 10.7, et `ssh-key` 0.6.7 ne
+liste aucun type ML-DSA. La réserve du guide sur ECDSA dans SSH est à examiner pour la construction
+composite. En attendant, une clé RSA d'au moins 3 072 bits est la voie sans réserve de taille.
+
+Lire une clé RSA pose un problème que les autres n'ont pas. Le format `openssh-key-v1` contient `n`,
+`e`, `d`, `p`, `q` et `iqmp`, mais pas `dP = d mod (p-1)` ni `dQ = d mod (q-1)`. `aws-lc-rs` 1.19.0
+(`KeyPair::from_components`) les exige, puis vérifie la cohérence de l'ensemble.
+
+| Voie | Constat |
+| --- | --- |
+| Fonction `rsa` de `ssh-key` 0.6.7 | Écartée : elle tire `rsa` 0.9, visé par RUSTSEC-2023-0071 (fuite de la clé par le temps de calcul, corrigé en 0.10.0) |
+| Écrire les deux réductions à la main | Écartée : règle 1 |
+| `crypto-bigint` (RustCrypto), pour ces deux réductions seulement | **Proposée, avec réserves.** Arithmétique à temps constant ; `aws-lc-rs` refuse la clé si le résultat est faux ; la signature reste à `aws-lc-rs` |
+
+Relevé de `crypto-bigint` 0.7.12 (2026-12-07), le 2026-12-29 :
+
+| Point | Constat |
+| --- | --- |
+| `unsafe` | Interdit par défaut (`deny`), avec 14 emplois locaux, surtout des conversions de références. À relire |
+| Audit | NCC Group, sans résultat notable, mais le projet prévient que le code « a beaucoup divergé » depuis |
+| Stabilité | 0.7.5 à 0.7.8 retirées de crates.io : figer la version |
+| Réseau | Aucune fonction réseau attendue d'une bibliothèque de calcul ; à confirmer par `cargo tree` |
+
+Si la dernière voie est refusée, RSA attend une version d'`aws-lc-rs` qui sache calculer ces valeurs.
+
 ## Lots
 
-1. « Ouvrir » pour `ssh` et `sftp`, sans agent. Ne dépend pas du § 8.
-2. `SshIdentities` et `SshSign` dans le noyau, avec leurs refus.
+1. « Ouvrir » pour `ssh` et `sftp`, sans agent. Ne dépend pas du § 8. **Livré** (PR #258).
+2. `SshIdentities` et `SshSign` dans le noyau, avec leurs refus, pour Ed25519 et ECDSA.
 3. L'agent et l'accord, pour les sessions lancées par « Ouvrir ».
 4. L'option pour les commandes lancées à la main.
+5. Les clés RSA (§ 9), après le lot 4 (ordre confirmé par Hadrien le 2026-12-29).
+6. Les clés hybrides `ssh-mldsa87-p384` (§ 9), quand la spécification et les outils sont prêts.
 
 Pas de changement de format du coffre. `api-locale.md`, `crypto.md` (vérification de clé d'hôte),
 `cible-de-securite.md` et le journal local (demande accordée ou refusée, sans titre ni hôte) sont
@@ -152,7 +227,8 @@ mis à jour avant le code du lot concerné.
 
 Chaque refus des § 3 à 5 a son test négatif : octets quelconques, autre service, autre clé, session
 différente, agent transféré, liaison absente ou mal signée, empreinte différente, coffre verrouillé,
-délai dépassé. Le lot 3 est essayé contre un vrai `sshd`.
+délai dépassé, clé RSA trop courte, exposant trop petit, signature SHA-1 demandée. Le lot 3
+est essayé contre un vrai `sshd`.
 
 ## Conséquences
 
@@ -166,11 +242,18 @@ délai dépassé. Le lot 3 est essayé contre un vrai `sshd`.
   machine concernée seulement.
 - Les bibliothèques et les clients qui n'envoient pas la liaison de session ne pourront pas utiliser
   l'agent.
-- Les clés RSA restent inutilisables. Elles sont encore répandues : voir la question 1.
+- Les clés RSA de moins de 3 072 bits restent inutilisables. L'application le dit et invite à en créer
+  une nouvelle.
+- Un utilisateur soumis à l'avis de l'ANSSI a un type de clé utilisable au-dessus du seuil.
+- L'ADR 0010 et la liste des mécanismes d'interopérabilité de `crypto.md` admettent RSA pour l'agent
+  SSH, et pour lui seul.
 - La surface du noyau augmente : un lecteur de clés et un décodeur de demande SSH.
 
 ## À vérifier avant le code
 
+- **Le corps de l'avis du 18 décembre** : le site refuse la lecture automatique. Seul le tableau de
+  l'annexe sur WireGuard et OpenSSH a été vu (capture fournie par Hadrien le 2026-12-29), sans sa
+  note 1, qui porte sur les mécanismes hybrides. Reste à lire par un mainteneur, avant le lot 5.
 - Sous Windows : version d'OpenSSH livrée, prise en charge d'un tube par `IdentityAgent` et envoi
   de la liaison de session.
 - Sous macOS : comportement de l'OpenSSH d'Apple (10.6p1 sur macOS 27.3) avec un `IdentityAgent`
@@ -179,12 +262,21 @@ délai dépassé. Le lot 3 est essayé contre un vrai `sshd`.
 
 ## Questions aux mainteneurs
 
-1. **RSA** : garder le refus de l'ADR 0010 (recommandé pour ce lot), ou admettre la signature
-   RSA-SHA-2 avec une clé d'au moins 3 072 bits ?
-2. **Dépendance** : accepter `ssh-key` 0.6.7 malgré l'absence d'audit public ?
+1. **RSA** : admettre la signature RSA-SHA-2 à partir de 3 072 bits (recommandé, § 9), ou garder le
+   refus de l'ADR 0010 ? La recommandation a changé le 2026-12-29, à cause de l'avis de l'ANSSI.
+   → **Réponse de Hadrien, 2026-12-29 : oui, à partir de 3 072 bits.**
+2. **Dépendances** : accepter `ssh-key` 0.6.7 malgré l'absence d'audit public (§ 8) ? Et
+   `crypto-bigint`, seulement si RSA est admis (§ 9) ?
+   → **Réponse de Hadrien, 2026-12-29 : oui**, donnée avant le relevé de `crypto-bigint` du § 9.
+   Cette bibliothèque n'entre dans le dépôt qu'après sa relecture, avant le lot 5.
 3. **Accord mémorisé** jusqu'au verrouillage : l'accepter, ou demander à chaque fois ?
    → **Réponse de Hadrien, 2026-12-28 : accepté**, comme décrit au § 5 (case à cocher, par paire clé et
-   machine, oublié au verrouillage). Reste à confirmer par le second mainteneur.
+   machine, oublié au verrouillage).
+4. **Ed25519 et P-256** : les accepter en les signalant (recommandé), les accepter sans rien dire, ou
+   laisser une organisation les refuser par sa politique ?
+   → **Réponse de Hadrien, 2026-12-29 : acceptés et signalés.**
+5. **Clés hybrides** : viser `ssh-mldsa87-p384` dans un lot 6 (recommandé) ?
+   → **Hadrien, 2026-12-29 : ordre des lots confirmé, lot 6 compris.**
 
 ## Alternatives écartées
 
@@ -204,6 +296,17 @@ délai dépassé. Le lot 3 est essayé contre un vrai `sshd`.
 ## Références
 
 - [1] OpenSSH, « SSH agent restriction » : <https://www.openssh.com/agent-restrict.html>
+- [2] ANSSI-PG-083, guide des mécanismes cryptographiques, version 3.00, 2026-03-20 :
+  <https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-mecanismes-crypto-3.00.pdf>
+- [3] ANSSI-FT-116, transition post-quantique de SSHv2, 2026-02-02 :
+  <https://messervices.cyber.gouv.fr/documents-guides/transition_post_quantique_ssh_v2.pdf>
+- [4] ANSSI, avis du 18 décembre 2026 et son annexe `ECC256_annexe.pdf` (lecture partielle, voir plus
+  haut) :
+  <https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/>
+- RUSTSEC-2023-0071 : <https://rustsec.org/advisories/RUSTSEC-2023-0071.html>
+- RFC 8332
+- OpenSSH, notes de version 10.6 et 10.7 : <https://www.openssh.org/releasenotes.html>
+- `crypto-bigint` 0.7.12 : <https://docs.rs/crate/crypto-bigint/0.7.12>
 - OpenSSH, `PROTOCOL.agent` : <https://sources.debian.org/src/openssh/1%3A10.2p1-5/PROTOCOL.agent>
 - RFC 4252, § 7 ; RFC 8709 ; RFC 5656
 - `ssh-key` 0.6.7 : <https://docs.rs/crate/ssh-key/0.6.7>
