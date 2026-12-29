@@ -6,7 +6,7 @@ description: "Tutte le scorciatoie da tastiera di Hirzla: ricerca, copia, cartel
 # Scorciatoie da tastiera
 
 Hirzla si può usare interamente da tastiera. Questa pagina riporta le scorciatoie originali
-dell'applicazione desktop 2.6.0 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce
+dell'applicazione desktop 2.6.1 e quella dell'estensione del browser. Su macOS, ++cmd++ sostituisce
 ++ctrl++ e ++option++ sostituisce ++alt++.
 
 L'elenco aggiornato, con i tasti scelti da Lei, è in **Impostazioni › Scorciatoie da tastiera**
@@ -129,7 +129,7 @@ nell'elenco, premere ++ctrl+k++, poi scegliere **Assegna una scorciatoia…**. C
 | ++alt+shift+f++ | «Compila la credenziale di questa pagina»: la compila se ne è salvata una sola per questo sito, altrimenti apre la finestra per scegliere |
 | ++alt+shift+g++ | «Genera una password»: apre la finestra sul generatore |
 
-Le ultime due sono disponibili dopo la versione 2.6.0.
+Le ultime due sono disponibili dalla versione 2.6.1.
 
 Il browser permette di cambiare queste scorciatoie: in Firefox, in `about:addons`, menu
 dell'ingranaggio; in Chrome, Edge e Brave, in `chrome://extensions/shortcuts`.

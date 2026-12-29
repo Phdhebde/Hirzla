@@ -7,18 +7,18 @@ description: Toutes les fonctions du gestionnaire de mots de passe Hirzla, avec 
 
 Cette page dit, pour chaque fonction de Hirzla, si elle est disponible et depuis quelle
 version, si elle arrive dans la prochaine version, ou si elle n'existe pas encore. Elle est
-établie à partir du code et des fichiers publiés de la version **2.6.0** (28 décembre 2026).
+établie à partir du code et des fichiers publiés de la version **2.6.1** (29 décembre 2026).
 
 ## Comment lire les statuts
 
 | Statut | Signification |
 | --- | --- |
 | **Disponible (vX.Y)** | Présente dans les fichiers publiés depuis la version X.Y |
-| **Prochaine version** | Codée sur la branche de développement (`dev`), absente de la 2.6.0 |
+| **Prochaine version** | Codée sur la branche de développement (`dev`), absente de la 2.6.1 |
 | **Pas encore disponible** | Spécifiée (ADR ou spécification), pas encore codée ou pas encore intégrée |
 | **En développement** | Codée, mais hors des fichiers publiés (applications Android et iOS) |
 
-Les versions publiées sont 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 et 2.6.0. La 2.0.0 n'a
+Les versions publiées sont 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0, 2.6.0 et 2.6.1. La 2.0.0 n'a
 jamais été publiée : les fonctions décrites dans ses notes de version sont arrivées avec la
 **2.1.0**, et le tableau l'indique par « v2.1 (notes 2.0) ».
 
@@ -86,6 +86,8 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 | Générateur de l'extension | Disponible (v1.0) | Longueur et symboles seulement |
 | Clés d'accès (passkeys) | Disponible (v1.2) | Désactivées par défaut ; ES256 ou Ed25519 |
 | Signal « Utiliser Hirzla » dans les pages de connexion | Disponible (v2.6) | Désactivé par défaut ; un clic ouvre la fenêtre de l'extension, sans rien remplir |
+| Raccourcis clavier de l'extension : remplir la page, ouvrir le générateur | Disponible (v2.6.1) | Alt+Maj+F et Alt+Maj+G, modifiables dans le navigateur |
+| Proposer d'enregistrer un mot de passe saisi | Disponible (v2.6.1) | Désactivé par défaut ; rien n'est enregistré sans votre clic |
 | Identifiants et clés d'accès de chaque coffre ouvert | Disponible (v2.1, notes 2.0) | |
 | Identifiants des casiers partagés proposés au remplissage | Disponible (v2.2) | |
 | Choix du casier et du dossier à l'enregistrement (identifiant et clé d'accès) | Disponible (v2.3) | |
@@ -160,7 +162,7 @@ jamais été publiée : les fonctions décrites dans ses notes de version sont a
 ## Limites connues
 
 !!! warning "Limite"
-    Ces limites valent pour la 2.6.0. Elles reprennent les notes de version et ce que montre
+    Ces limites valent pour la 2.6.1. Elles reprennent les notes de version et ce que montre
     le code.
 
 - **Signature des installeurs** : ni Authenticode sous Windows, ni signature Apple sous macOS.

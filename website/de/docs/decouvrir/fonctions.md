@@ -7,18 +7,18 @@ description: "Alle Funktionen des Passwort-Managers Hirzla mit ihrer Version: wa
 
 Diese Seite gibt für jede Funktion von Hirzla an, ob sie verfügbar ist und seit welcher Version,
 ob sie mit der nächsten Version kommt oder ob es sie noch nicht gibt. Sie beruht auf dem Code und
-den veröffentlichten Dateien der Version **2.6.0** (28. Dezember 2026).
+den veröffentlichten Dateien der Version **2.6.1** (29. Dezember 2026).
 
 ## Die Statusangaben lesen { #comment-lire-les-statuts }
 
 | Status | Bedeutung |
 | --- | --- |
 | **Verfügbar (vX.Y)** | In den veröffentlichten Dateien seit Version X.Y enthalten |
-| **Nächste Version** | Auf dem Entwicklungszweig (`dev`) programmiert, nicht in 2.6.0 enthalten |
+| **Nächste Version** | Auf dem Entwicklungszweig (`dev`) programmiert, nicht in 2.6.1 enthalten |
 | **Noch nicht verfügbar** | Spezifiziert (ADR oder Spezifikation), noch nicht programmiert oder noch nicht integriert |
 | **In Entwicklung** | Programmiert, aber nicht Teil der veröffentlichten Dateien (Apps für Android und iOS) |
 
-Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 und 2.6.0. Version
+Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0, 2.6.0 und 2.6.1. Version
 2.0.0 wurde nie veröffentlicht: Die in ihren Versionshinweisen beschriebenen Funktionen kamen mit
 **2.1.0**, und die Tabelle vermerkt das als „v2.1 (Hinweise 2.0)“.
 
@@ -86,6 +86,8 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2
 | Generator der Erweiterung | Verfügbar (v1.0) | Nur Länge und Sonderzeichen |
 | Passkeys | Verfügbar (v1.2) | Standardmäßig deaktiviert; ES256 oder Ed25519 |
 | Hinweis „Hirzla verwenden“ auf Anmeldeseiten | Verfügbar (v2.6) | Standardmäßig deaktiviert; ein Klick öffnet das Fenster der Erweiterung und füllt nichts aus |
+| Tastenkombinationen der Erweiterung: Seite ausfüllen, Generator öffnen | Verfügbar (v2.6.1) | Alt+Umschalt+F und Alt+Umschalt+G, im Browser änderbar |
+| Speichern eines eingegebenen Passworts anbieten | Verfügbar (v2.6.1) | Standardmäßig deaktiviert; ohne Ihren Klick wird nichts gespeichert |
 | Zugangsdaten und Passkeys jedes entsperrten Tresors | Verfügbar (v2.1, Hinweise 2.0) | |
 | Zugangsdaten aus geteilten Schließfächern zum Ausfüllen angeboten | Verfügbar (v2.2) | |
 | Wahl von Schließfach und Ordner beim Speichern (Zugangsdaten und Passkey) | Verfügbar (v2.3) | |
@@ -160,7 +162,7 @@ Die veröffentlichten Versionen sind 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2
 ## Bekannte Einschränkungen { #limites-connues }
 
 !!! warning "Einschränkung"
-    Diese Einschränkungen gelten für 2.6.0. Sie geben die Versionshinweise und das wieder, was
+    Diese Einschränkungen gelten für 2.6.1. Sie geben die Versionshinweise und das wieder, was
     der Code zeigt.
 
 - **Signatur der Installationsprogramme**: weder Authenticode unter Windows noch eine

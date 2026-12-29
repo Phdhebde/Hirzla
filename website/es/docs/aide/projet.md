@@ -51,6 +51,7 @@ Presentación del producto: [hirzla.fr](https://hirzla.fr/es/).
 | 2.3.0 | 2026-12-13 | Interfaz en cinco idiomas, actualización desde la aplicación, casillero de política de la organización |
 | 2.5.0 | 2026-12-24 | Pantalla «Organización», TLS con P-384 + ML-KEM-1024, rotación del registro de auditoría, contraseña maestra de 12 caracteres como mínimo |
 | 2.6.0 | 2026-12-28 | Nueva presentación del escritorio, varios usuarios por secreto, perfiles, traslado entre casilleros, búsqueda rápida |
+| 2.6.1 | 2026-12-29 | Desbloqueo más rápido de las bóvedas con casilleros compartidos, atajos de teclado de la extensión, propuesta de guardar una contraseña escrita |
 
 La 2.4.0 no se publicó por separado: la 2.5.0 la contiene.
 La versión 2.0.0 nunca se publicó: sus novedades llegaron con la 2.1.0. El detalle versión por

@@ -7,7 +7,7 @@ description: Référence complète des commandes et options de hirzlad, hirzlad 
 
 Cette page liste toutes les commandes et options du serveur `hirzlad`, de son outil
 d'administration `hirzlad admin` et de l'outil de vérification `hirzla-audit-verify`, dans
-la version 2.6.0.
+la version 2.6.1.
 
 Règles communes à `hirzlad` :
 

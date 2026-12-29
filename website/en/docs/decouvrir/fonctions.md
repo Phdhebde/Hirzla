@@ -7,18 +7,18 @@ description: Every feature of the Hirzla password manager, with the version that
 
 For each Hirzla feature, this page states whether it is available and since which version,
 whether it is coming in the next version, or whether it does not exist yet. It is based on
-the code and the published files of version **2.6.0** (28 December 2026).
+the code and the published files of version **2.6.1** (29 December 2026).
 
 ## How to read the statuses { #comment-lire-les-statuts }
 
 | Status | Meaning |
 | --- | --- |
 | **Available (vX.Y)** | Present in the published files since version X.Y |
-| **Next version** | Implemented on the development branch (`dev`), not in 2.6.0 |
+| **Next version** | Implemented on the development branch (`dev`), not in 2.6.1 |
 | **Not yet available** | Specified (ADR or specification), not yet implemented or not yet integrated |
 | **In development** | Implemented, but not among the published files (Android and iOS apps) |
 
-The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 and 2.6.0. Version 2.0.0
+The published versions are 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0, 2.6.0 and 2.6.1. Version 2.0.0
 was never published: the features described in its release notes arrived with **2.1.0**,
 and the table shows this as “v2.1, 2.0 notes”.
 
@@ -86,6 +86,8 @@ and the table shows this as “v2.1, 2.0 notes”.
 | Extension generator | Available (v1.0) | Length and symbols only |
 | Passkeys | Available (v1.2) | Disabled by default; ES256 or Ed25519 |
 | “Use Hirzla” signal on sign-in pages | Available (v2.6) | Off by default; a click opens the extension window and fills in nothing |
+| Extension keyboard shortcuts: fill the page, open the generator | Available (v2.6.1) | Alt+Shift+F and Alt+Shift+G, can be changed in the browser |
+| Offer to save a password you typed | Available (v2.6.1) | Off by default; nothing is saved without your click |
 | Credentials and passkeys from every unlocked vault | Available (v2.1, 2.0 notes) | |
 | Credentials from shared lockers offered for filling | Available (v2.2) | |
 | Choice of locker and folder when saving (credentials and passkey) | Available (v2.3) | |
@@ -160,7 +162,7 @@ and the table shows this as “v2.1, 2.0 notes”.
 ## Known limitations { #limites-connues }
 
 !!! warning "Limitation"
-    These limitations apply to 2.6.0. They are taken from the release notes and from what the
+    These limitations apply to 2.6.1. They are taken from the release notes and from what the
     code shows.
 
 - **Installer signing**: no Authenticode on Windows, no Apple signature on macOS. SmartScreen

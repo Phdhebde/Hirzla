@@ -51,6 +51,7 @@ Presentazione del prodotto: [hirzla.fr](https://hirzla.fr/it/).
 | 2.3.0 | 2026-12-13 | Interfaccia in cinque lingue, aggiornamento dall'applicazione, armadietto dei criteri dell'organizzazione |
 | 2.5.0 | 2026-12-24 | Schermata «Organizzazione», TLS con P-384 + ML-KEM-1024, rotazione del registro di audit, password principale di almeno 12 caratteri |
 | 2.6.0 | 2026-12-28 | Nuova presentazione dell'applicazione desktop, più nomi utente per segreto, profili, spostamento tra armadietti, ricerca rapida |
+| 2.6.1 | 2026-12-29 | Sblocco più rapido delle casseforti con armadietti condivisi, scorciatoie da tastiera dell'estensione, proposta di salvare una password digitata |
 
 La 2.4.0 non è stata pubblicata separatamente: la 2.5.0 la contiene.
 La versione 2.0.0 non è mai stata pubblicata: le sue novità sono arrivate con la 2.1.0. Il

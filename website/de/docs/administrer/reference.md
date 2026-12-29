@@ -6,7 +6,7 @@ description: Vollständige Referenz der Befehle und Optionen von hirzlad, hirzla
 # Referenz von `hirzlad` und `hirzla-audit-verify`
 
 Diese Seite listet alle Befehle und Optionen des Servers `hirzlad`, seines Verwaltungswerkzeugs
-`hirzlad admin` und des Prüfwerkzeugs `hirzla-audit-verify` in Version 2.6.0 auf.
+`hirzlad admin` und des Prüfwerkzeugs `hirzla-audit-verify` in Version 2.6.1 auf.
 
 Gemeinsame Regeln für `hirzlad`:
 

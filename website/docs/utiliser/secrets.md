@@ -8,7 +8,7 @@ description: "Créer, copier, révéler, ranger et retrouver vos mots de passe d
 Un secret est une entrée du coffre : mot de passe, note, code TOTP, connexion, clé SSH, clé
 d'accès, profil. Il reste **scellé** (chiffré) tant que vous ne le révélez pas ou ne le copiez pas,
 et chaque modification garde la version précédente. Cette page décrit l'application de poste en
-version 2.6.0.
+version 2.6.1.
 
 ![Casier Personnel : barre latérale, dossiers et secrets au centre, fiche d'un mot de passe à droite](../assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
 ![Casier Personnel : barre latérale, dossiers et secrets au centre, fiche d'un mot de passe à droite](../assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
@@ -263,7 +263,7 @@ d'import les compte. Un export de casier les emporte aussi.
 
 !!! warning "Limite"
     L'application et la ligne de commande n'ont aucune interface pour les fichiers joints :
-    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.6.0.
+    impossible d'en ajouter, de les voir ou de les enregistrer sur le disque en version 2.6.1.
     Un secret du type « Fichier » affiche « Ce type de secret s'affichera dans une prochaine
     version de l'application. ».
 

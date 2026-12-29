@@ -7,7 +7,7 @@ description: "Cree su bóveda de contraseñas Hirzla en dos pasos, traiga sus co
 
 En el primer inicio, Hirzla crea su bóveda en dos pasos: elegir la contraseña maestra y traer sus
 contraseñas. Obtiene una bóveda local en modo Self, cifrada en su equipo, que funciona sin servidor
-y sin conexión. Esta página describe la aplicación de escritorio en la versión 2.6.0.
+y sin conexión. Esta página describe la aplicación de escritorio en la versión 2.6.1.
 
 Primero hay que [instalar](../installer/index.md) Hirzla. Al iniciarse, la aplicación muestra
 «Conectando con el núcleo…» mientras arranca el núcleo, el único proceso que tiene las claves. Si

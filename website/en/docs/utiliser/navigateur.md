@@ -105,7 +105,7 @@ vault if it is unlocked, otherwise into the first unlocked vault. With a core ru
 earlier, the lists do not appear and the login goes into the personal locker, at the root.
 
 - A login that already exists for this site, with the same username, is never replaced: “A login with this username already exists for this site. Edit it in the application.”
-- After version 2.6.0, the extension can also offer it on its own: see below.
+- Since version 2.6.1, the extension can also offer it on its own: see below.
 
 ### Offering it after you sign in { #le-proposer-apres-une-connexion }
 

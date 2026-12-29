@@ -5,7 +5,7 @@ description: "All the settings of the Hirzla application, section by section (Ge
 
 # Settings reference
 
-This page lists each setting of the Hirzla 2.6.0 desktop application, with its default value and
+This page lists each setting of the Hirzla 2.6.1 desktop application, with its default value and
 where it is kept. Open **Settings** at the bottom of the sidebar (++ctrl+comma++), then choose a
 section in the left-hand column, with the mouse or with ++arrow-up++ and ++arrow-down++.
 

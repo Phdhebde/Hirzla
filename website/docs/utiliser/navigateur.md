@@ -109,7 +109,7 @@ dans le coffre par défaut s'il est ouvert, sinon dans le premier coffre ouvert.
 - Un identifiant qui existe déjà pour ce site, avec le même nom d'utilisateur, n'est jamais
   remplacé : « Un identifiant avec ce nom existe déjà pour ce site. Modifiez-le dans
   l'application. ».
-- Après la version 2.6.0, l'extension peut aussi le proposer d'elle-même : voir ci-dessous.
+- Depuis la version 2.6.1, l'extension peut aussi le proposer d'elle-même : voir ci-dessous.
 
 ### Le proposer après une connexion
 

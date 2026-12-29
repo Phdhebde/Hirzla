@@ -6,7 +6,7 @@ description: "Tous les raccourcis clavier de Hirzla : recherche, copie, dossiers
 # Raccourcis clavier
 
 Hirzla se pilote entièrement au clavier. Cette page donne les raccourcis d'origine de l'application
-de poste 2.6.0 et celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++ et
+de poste 2.6.1 et celui de l'extension de navigateur. Sous macOS, ++cmd++ remplace ++ctrl++ et
 ++option++ remplace ++alt++.
 
 La liste à jour, avec vos propres touches, est dans **Réglages › Raccourcis clavier**
@@ -129,7 +129,7 @@ raccourcis ». Ces choix sont gardés sur ce poste.
 | ++alt+shift+f++ | « Remplir l'identifiant de cette page » : remplit si un seul identifiant est enregistré pour ce site, sinon ouvre la fenêtre pour choisir |
 | ++alt+shift+g++ | « Générer un mot de passe » : ouvre la fenêtre sur le générateur |
 
-Les deux derniers sont disponibles après la version 2.6.0.
+Les deux derniers sont disponibles depuis la version 2.6.1.
 
 Le navigateur permet de changer ces raccourcis : sous Firefox, dans `about:addons`, menu de la roue
 dentée ; sous Chrome, Edge et Brave, dans `chrome://extensions/shortcuts`.

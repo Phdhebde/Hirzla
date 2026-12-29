@@ -8,7 +8,7 @@ description: "Creare, copiare, rivelare, riordinare e ritrovare le password in H
 Un segreto è una voce della cassaforte: password, nota, codice TOTP, connessione, chiave SSH,
 passkey, profilo. Resta **sigillato** (cifrato) finché non lo si rivela o non lo si copia, e ogni
 modifica conserva la versione precedente. Questa pagina descrive l'applicazione desktop nella
-versione 2.6.0.
+versione 2.6.1.
 
 ![Armadietto personale: barra laterale, cartelle e segreti al centro, scheda di una password a destra](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
 ![Armadietto personale: barra laterale, cartelle e segreti al centro, scheda di una password a destra](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
@@ -262,7 +262,7 @@ resoconto dell'importazione li conta. Anche un'esportazione di armadietto li por
 
 !!! warning "Limitazione"
     L'applicazione e la riga di comando non hanno alcuna interfaccia per i file allegati: nella
-    versione 2.6.0 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
+    versione 2.6.1 è impossibile aggiungerne, vederli o salvarli sul disco. Un segreto del tipo
     «File» mostra «Questo tipo di segreto verrà mostrato in una prossima versione
     dell'applicazione.»
 

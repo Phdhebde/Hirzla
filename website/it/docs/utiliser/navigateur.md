@@ -114,7 +114,7 @@ compaiono e la credenziale va nell'armadietto personale, nella radice.
 
 - Un nome utente che esiste già per quel sito, con lo stesso nome, non viene mai sostituito:
   «Esiste già una credenziale con questo nome utente per questo sito. La modifichi nell'applicazione.»
-- Dopo la versione 2.6.0, l'estensione può anche proporlo di propria iniziativa: vedere sotto.
+- Dalla versione 2.6.1, l'estensione può anche proporlo di propria iniziativa: vedere sotto.
 
 ### Proporlo dopo un accesso { #le-proposer-apres-une-connexion }
 

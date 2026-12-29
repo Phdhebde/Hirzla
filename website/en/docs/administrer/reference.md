@@ -6,7 +6,7 @@ description: Full reference of the commands and options of hirzlad, hirzlad admi
 # `hirzlad` and `hirzla-audit-verify` reference
 
 This page lists every command and option of the `hirzlad` server, its administration tool
-`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.6.0.
+`hirzlad admin` and the verification tool `hirzla-audit-verify`, in version 2.6.1.
 
 Rules common to `hirzlad`:
 

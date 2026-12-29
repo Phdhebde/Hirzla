@@ -6,7 +6,7 @@ description: "Alle Tastenkombinationen von Hirzla: Suche, Kopieren, Ordner, Tres
 # Tastenkombinationen
 
 Hirzla lässt sich vollständig mit der Tastatur bedienen. Diese Seite nennt die ursprünglichen
-Tastenkombinationen der Desktop-Anwendung 2.6.0 und die der Browsererweiterung. Unter macOS ersetzt
+Tastenkombinationen der Desktop-Anwendung 2.6.1 und die der Browsererweiterung. Unter macOS ersetzt
 ++cmd++ die Taste ++ctrl++ und ++option++ die Taste ++alt++.
 
 Die aktuelle Liste mit Ihren eigenen Tasten finden Sie unter **Einstellungen › Tastenkürzel**
@@ -130,7 +130,7 @@ gespeichert.
 | ++alt+shift+f++ | „Zugangsdaten auf dieser Seite ausfüllen“: füllt sie aus, wenn für diese Website nur ein Eintrag gespeichert ist, sonst öffnet sich das Fenster zur Auswahl |
 | ++alt+shift+g++ | „Passwort generieren“: öffnet das Fenster mit dem Generator |
 
-Die beiden letzten gibt es nach Version 2.6.0.
+Die beiden letzten gibt es seit Version 2.6.1.
 
 Der Browser erlaubt es, diese Tastenkombinationen zu ändern: in Firefox unter `about:addons`, Menü
 des Zahnrads; in Chrome, Edge und Brave unter `chrome://extensions/shortcuts`.

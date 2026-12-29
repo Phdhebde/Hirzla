@@ -8,7 +8,7 @@ description: "Creare la cassaforte per password Hirzla in due passaggi, riprende
 Al primo avvio, Hirzla crea la Sua cassaforte in due passaggi: scegliere la password principale,
 poi riprendere le Sue password. Si ottiene una cassaforte locale in modalità Self, cifrata sulla
 Sua postazione, che funziona senza server e offline. Questa pagina descrive l'applicazione desktop
-nella versione 2.6.0.
+nella versione 2.6.1.
 
 Hirzla deve prima essere [installato](../installer/index.md). All'avvio, l'applicazione mostra
 «Connessione al nucleo…» il tempo necessario ad avviare il nucleo, l'unico processo che detiene le
