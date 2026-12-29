@@ -214,7 +214,7 @@ Si la dernière voie est refusée, RSA attend une version d'`aws-lc-rs` qui sach
 2. `SshIdentities` et `SshSign` dans le noyau, avec leurs refus, pour Ed25519 et ECDSA.
 3. L'agent et l'accord, pour les sessions lancées par « Ouvrir ».
 4. L'option pour les commandes lancées à la main.
-5. Les clés RSA (§ 9). Après le lot 2, sans attendre le 4.
+5. Les clés RSA (§ 9), après le lot 4 (ordre confirmé par Hadrien le 2026-12-29).
 6. Les clés hybrides `ssh-mldsa87-p384` (§ 9), quand la spécification et les outils sont prêts.
 
 Pas de changement de format du coffre. `api-locale.md`, `crypto.md` (vérification de clé d'hôte),
