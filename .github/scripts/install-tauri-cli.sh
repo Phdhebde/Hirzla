@@ -43,10 +43,11 @@ curl -fsSL --retry 3 -o "$archive" \
 # Git Bash has no shasum; older macOS versions have no sha256sum.
 if command -v sha256sum >/dev/null; then sum=(sha256sum); else sum=(shasum -a 256); fi
 echo "${sha256}  ${archive}" | "${sum[@]}" -c -
-case "$archive" in
-  *.tgz) tar xzf "$archive" "$bin" ;;
-  *.zip) unzip -q "$archive" "$bin" ;;
-esac
+# The tar of macOS and of Windows (bsdtar) reads zip files. Git Bash has no unzip, and puts its
+# own GNU tar first in PATH, which does not.
+tar=tar
+if [[ "$host" == *-windows-* ]]; then tar="$(cygpath -u "$SYSTEMROOT")/System32/tar.exe"; fi
+"$tar" -xf "$archive" "$bin"
 
 dest="${CARGO_HOME:-$HOME/.cargo}/bin"
 mkdir -p "$dest"
