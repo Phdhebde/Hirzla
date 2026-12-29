@@ -1,10 +1,11 @@
 # ADR 0109 — Ouvrir une connexion depuis Hirzla, agent SSH adossé au noyau
 
-- Statut : proposé
+- Statut : accepté (2026-12-29, par Hadrien, sous sa responsabilité et sans l'avis du second
+  mainteneur). Lot 5 sous réserve de la relecture de `crypto-bigint` (§ 9)
 - Date : 2026-12-27, modifié le 2026-12-29 (types de clés, avis de l'ANSSI et réponses
   de Hadrien, § 9)
 - Ticket : HIR-111
-- Amende à l'acceptation : ADR 0010 (points 1 et 4 : RSA), `api-locale.md` (nouvelle
+- Amende : ADR 0010 (points 1 et 4 : RSA), `api-locale.md` (nouvelle
   version), `crypto.md`, `cible-de-securite.md`, `modele-de-menace.md`
 - Ne change pas : le format du coffre, le protocole de synchronisation, les rôles
 
@@ -50,6 +51,9 @@ phrase de passe ne quittent pas le noyau.**
 - Lancement par la liste d'arguments quand le système le permet (Windows, Linux). Sous macOS, le
   terminal ne prend pas d'arguments : un fichier `.command` est écrit dans le dossier privé de
   l'application (mode 0700), puis ouvert et supprimé. Il ne contient que la commande affichée.
+- Précision du code (lot 1, HIR-124) : sous Windows (`cmd`) et Linux (`sh`), un shell intermédiaire garde
+  la fenêtre ouverte quand le client échoue, pour que son message soit lisible. Les caractères des
+  arguments sont contrôlés de nouveau avant le lancement.
 - Aucun secret dans un argument, une variable d'environnement ou un fichier.
 - Clients graphiques (FileZilla, Cyberduck, WinSCP) : hors de ce lot.
 
@@ -210,7 +214,7 @@ Si la dernière voie est refusée, RSA attend une version d'`aws-lc-rs` qui sach
 
 ## Lots
 
-1. « Ouvrir » pour `ssh` et `sftp`, sans agent. Ne dépend pas du § 8.
+1. « Ouvrir » pour `ssh` et `sftp`, sans agent. Ne dépend pas du § 8. **Livré** (PR #258).
 2. `SshIdentities` et `SshSign` dans le noyau, avec leurs refus, pour Ed25519 et ECDSA.
 3. L'agent et l'accord, pour les sessions lancées par « Ouvrir ».
 4. L'option pour les commandes lancées à la main.
@@ -249,7 +253,7 @@ est essayé contre un vrai `sshd`.
 
 - **Le corps de l'avis du 18 décembre** : le site refuse la lecture automatique. Seul le tableau de
   l'annexe sur WireGuard et OpenSSH a été vu (capture fournie par Hadrien le 2026-12-29), sans sa
-  note 1, qui porte sur les mécanismes hybrides. À lire par un mainteneur avant l'acceptation.
+  note 1, qui porte sur les mécanismes hybrides. Reste à lire par un mainteneur, avant le lot 5.
 - Sous Windows : version d'OpenSSH livrée, prise en charge d'un tube par `IdentityAgent` et envoi
   de la liaison de session.
 - Sous macOS : comportement de l'OpenSSH d'Apple (10.6p1 sur macOS 27.3) avec un `IdentityAgent`
@@ -263,17 +267,16 @@ est essayé contre un vrai `sshd`.
    → **Réponse de Hadrien, 2026-12-29 : oui, à partir de 3 072 bits.**
 2. **Dépendances** : accepter `ssh-key` 0.6.7 malgré l'absence d'audit public (§ 8) ? Et
    `crypto-bigint`, seulement si RSA est admis (§ 9) ?
-   → **Réponse de Hadrien, 2026-12-29 : oui**, donnée avant le relevé de `crypto-bigint` du § 9, à
-   confirmer au vu de ses réserves.
+   → **Réponse de Hadrien, 2026-12-29 : oui**, donnée avant le relevé de `crypto-bigint` du § 9.
+   Cette bibliothèque n'entre dans le dépôt qu'après sa relecture, avant le lot 5.
 3. **Accord mémorisé** jusqu'au verrouillage : l'accepter, ou demander à chaque fois ?
    → **Réponse de Hadrien, 2026-12-28 : accepté**, comme décrit au § 5 (case à cocher, par paire clé et
-   machine, oublié au verrouillage). Reste à confirmer par le second mainteneur.
+   machine, oublié au verrouillage).
 4. **Ed25519 et P-256** : les accepter en les signalant (recommandé), les accepter sans rien dire, ou
    laisser une organisation les refuser par sa politique ?
    → **Réponse de Hadrien, 2026-12-29 : acceptés et signalés.**
 5. **Clés hybrides** : viser `ssh-mldsa87-p384` dans un lot 6 (recommandé) ?
-
-Toutes ces réponses restent à confirmer par le second mainteneur.
+   → **Hadrien, 2026-12-29 : ordre des lots confirmé, lot 6 compris.**
 
 ## Alternatives écartées
 

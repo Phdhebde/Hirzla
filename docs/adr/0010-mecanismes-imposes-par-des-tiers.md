@@ -1,6 +1,7 @@
 # ADR 0010 — Mécanismes cryptographiques imposés par des tiers
 
 - Statut : accepté (2026-11-13)
+- Amendé par : ADR 0109 § 9 (points 1 et 4 : RSA d'au moins 3 072 bits pour l'agent SSH, au lot 5)
 - Date : 2026-11-13
 
 > Numéro 0010 : le 0009 est réservé à l'ADR des bibliothèques cryptographiques (étape 2 de
