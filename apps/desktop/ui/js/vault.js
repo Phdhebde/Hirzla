@@ -1648,7 +1648,7 @@ export class VaultView {
       const row = h("div", { class: "champ-fiche" }, [
         h("dt", { text: label }),
         h("dd", { class: "valeur-secrete", text: command }),
-        h("dd", { class: "actions-champ" }, [copy]),
+        h("dd", { class: "actions-champ" }, [this.connectionOpen(entry, part, label), copy]),
       ]);
       copiesOnClick(row, copy);
       fields.append(row);
@@ -1746,6 +1746,28 @@ export class VaultView {
     });
     this.copies.set(part, () => copy.click());
     return copy;
+  }
+
+  /**
+   * « Ouvrir » of a connection: the system's client, in a terminal.
+   * @param {Entry} entry
+   * @param {"ssh" | "sftp"} client
+   * @param {string} label
+   */
+  connectionOpen(entry, client, label) {
+    const open = textButton(t("actions.open"), t("record.openConnection", { title: entry.title, label }));
+    open.addEventListener("click", async () => {
+      open.disabled = true;
+      try {
+        await api.openConnection({ locker: entry.locker, id: entry.id }, client);
+        announce(t("record.connectionOpened", { title: entry.title }));
+      } catch (e) {
+        this.hooks.onError(asApiError(e));
+      } finally {
+        open.disabled = false;
+      }
+    });
+    return open;
   }
 
   /**

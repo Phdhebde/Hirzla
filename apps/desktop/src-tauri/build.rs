@@ -30,6 +30,7 @@ const COMMANDS: &[&str] = &[
     "create_connection",
     "connection_card",
     "copy_connection",
+    "open_connection",
     "update_connection",
     "choose_ssh_key_file",
     "create_ssh_key",

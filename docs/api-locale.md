@@ -1561,8 +1561,9 @@ le nom du résultat : `event=connection_request op=<nom> result=<ok|nom>`, avec 
 
 ### 17.6 Points ouverts
 
-1. **Ouverture de session** : lancer le client du système, tenir un agent SSH dans le noyau,
-   remettre le mot de passe au client RDP. ADR à venir (ADR 0067 § 7).
+1. **Ouverture de session** : l'application de bureau lance le client OpenSSH du système (ADR 0109,
+   lot 1), sans opération nouvelle ici. L'agent SSH est décrit par l'ADR 0109 ; la remise du mot de
+   passe au client RDP reste à décider (ADR 0067 § 7).
 2. **Génération d'une clé SSH** dans le noyau : relève de l'ADR 0010, pas encore codé.
 3. **Lecture par lot** : `ConnectionRead` descelle la connexion et chaque cible de ses liens.
    Une liste de connexions avec leurs rebonds coûte un appel par connexion.

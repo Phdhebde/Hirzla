@@ -50,6 +50,8 @@
   "invalid.auto_lock_range": "Le verrouillage automatique doit être compris entre 30 s et 24 h.",
   "invalid.batch_size": "Un lot compte de 1 à 10 valeurs.",
   "invalid.browser_unavailable": "Le navigateur n'a pas pu être ouvert.",
+  "invalid.ssh_client_missing": "OpenSSH est introuvable sur ce poste : installez le client OpenSSH du système.",
+  "invalid.terminal_unavailable": "Le terminal n'a pas pu être ouvert. Copiez la commande et collez-la dans votre terminal.",
   "invalid.ca_not_pem": "Ce fichier n'est pas un certificat d'autorité au format PEM (64 Kio au plus).",
   "invalid.ca_unreadable": "Le certificat de l'autorité n'a pas pu être lu.",
   "invalid.charset_required": "Choisissez au moins une famille de caractères.",

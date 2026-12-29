@@ -645,6 +645,8 @@ export default /** @type {Record<string, string>} */ ({
   "record.copyCommand": "SSH-Befehl kopieren",
   "record.commandSsh": "Terminal (SSH)",
   "record.commandSftp": "Dateien (SFTP)",
+  "record.openConnection": "„{title}“ öffnen: {label}",
+  "record.connectionOpened": "Verbindung zu „{title}“ im Terminal geöffnet.",
   "record.sites": "Websites",
   "record.site": "Website",
   "record.tags": "Schlagwörter",

@@ -50,6 +50,8 @@
   "invalid.auto_lock_range": "Die automatische Sperre muss zwischen 30 s und 24 h liegen.",
   "invalid.batch_size": "Ein Stapel umfasst 1 bis 10 Werte.",
   "invalid.browser_unavailable": "Der Browser konnte nicht geöffnet werden.",
+  "invalid.ssh_client_missing": "OpenSSH wurde auf diesem Computer nicht gefunden: Installieren Sie den OpenSSH-Client des Systems.",
+  "invalid.terminal_unavailable": "Das Terminal konnte nicht geöffnet werden. Kopieren Sie den Befehl und fügen Sie ihn in Ihr Terminal ein.",
   "invalid.ca_not_pem": "Diese Datei ist kein Zertifikat einer Zertifizierungsstelle im PEM-Format (höchstens 64 KiB).",
   "invalid.ca_unreadable": "Das Zertifikat der Zertifizierungsstelle konnte nicht gelesen werden.",
   "invalid.charset_required": "Wählen Sie mindestens eine Zeichengruppe.",

@@ -102,26 +102,26 @@ The **Connections** chip, above the list, gathers SSH and RDP connections; the
 
 Click **Edit**. Leave the password empty to keep it, or tick **Clear the current password**. The other fields can be changed directly.
 
-## The vault does not open sessions { #le-coffre-nouvre-pas-de-session }
+## Opening an SSH or SFTP connection { #le-coffre-nouvre-pas-de-session }
 
-Hirzla launches neither an SSH client nor a Remote Desktop client, runs no SSH agent and does not
-hand the password to the RDP client. To connect:
+In the details of an SSH connection, **Open** beside “Terminal (SSH)” or “Files (SFTP)” starts your
+system's OpenSSH client in a terminal. **Copy** gives the same command, for you to paste. It contains
+neither the password nor the key.
 
-1. copy the username and password from the details, or use **Type into an application…** in
-   the client window;
-2. compare the fingerprint shown by your client with the one on the details;
-3. for key-based connections, use your own key file.
+1. For a password connection, copy the password from the details and paste it when the client asks.
+2. For a key connection, the client uses **your own key file** (`~/.ssh` or your system's agent), not
+   the key stored in the vault.
+3. On the first connection, compare the fingerprint shown by the client with the one on the details.
 
-The details of an SSH connection give the `ssh` and `sftp` commands ready to use, each with its
-**Copy** button: paste it into your terminal. It contains neither the password nor the key.
+**Open** is not shown if a jump host is broken, or if the host or username contains a space or a
+special character. The OpenSSH client must be installed on the computer.
 
 From the command line, `hirzla connexion voir NOM` displays the corresponding `ssh` command
 (`ssh -p PORT -J REBOND identifiant@hôte`), to be copied.
 
 !!! warning "Limitation"
-    Opening a session from the vault (system client, SSH agent run by the core, handing the
-    password to the RDP client) is neither coded nor yet specified: ADR 0067 defers it to a later
-    decision.
+    Hirzla does not run an SSH agent yet: it does not connect with a key of the vault. Nor does it
+    start a Remote Desktop client or hand it the password.
 
 ## From the command line { #en-ligne-de-commande }
 

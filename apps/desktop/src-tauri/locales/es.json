@@ -50,6 +50,8 @@
   "invalid.auto_lock_range": "El bloqueo automático debe estar entre 30 s y 24 h.",
   "invalid.batch_size": "Un lote tiene de 1 a 10 valores.",
   "invalid.browser_unavailable": "No se ha podido abrir el navegador.",
+  "invalid.ssh_client_missing": "No se ha encontrado OpenSSH en este equipo: instale el cliente OpenSSH del sistema.",
+  "invalid.terminal_unavailable": "No se ha podido abrir el terminal. Copie el comando y péguelo en su terminal.",
   "invalid.ca_not_pem": "Este archivo no es un certificado de autoridad en formato PEM (64 KiB como máximo).",
   "invalid.ca_unreadable": "No se ha podido leer el certificado de la autoridad.",
   "invalid.charset_required": "Elija al menos un tipo de caracteres.",

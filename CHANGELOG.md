@@ -8,6 +8,14 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [Non publié]
+
+### Application de bureau
+
+- **Ouvrir une connexion SSH ou SFTP** (HIR-124, ADR 0109, lot 1). La fiche a un bouton « Ouvrir » qui
+  lance le client OpenSSH du système dans un terminal, sans mot de passe ni clé dans la commande. Hirzla
+  ne se connecte pas encore avec une clé du coffre : le client utilise votre fichier de clé.
+
 ## [2.6.1] — 2026-12-29
 
 ### Ouverture plus rapide

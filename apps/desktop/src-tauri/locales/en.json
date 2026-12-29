@@ -50,6 +50,8 @@
   "invalid.auto_lock_range": "Automatic locking must be between 30 s and 24 h.",
   "invalid.batch_size": "A batch holds 1 to 10 values.",
   "invalid.browser_unavailable": "The browser could not be opened.",
+  "invalid.ssh_client_missing": "OpenSSH was not found on this computer: install the system's OpenSSH client.",
+  "invalid.terminal_unavailable": "The terminal could not be opened. Copy the command and paste it into your terminal.",
   "invalid.ca_not_pem": "This file is not an authority certificate in PEM format (64 KiB at most).",
   "invalid.ca_unreadable": "The authority certificate could not be read.",
   "invalid.charset_required": "Choose at least one character set.",

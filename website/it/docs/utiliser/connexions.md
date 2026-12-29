@@ -111,26 +111,26 @@ Fare clic su **Modifica**. Lasciare vuota la password per mantenerla, o spuntare
 **Cancella la password attuale**. Gli altri campi si modificano
 direttamente.
 
-## La cassaforte non apre sessioni { #le-coffre-nouvre-pas-de-session }
+## Aprire una connessione SSH o SFTP { #le-coffre-nouvre-pas-de-session }
 
-Hirzla non avvia né un client SSH né un client Desktop remoto, non gestisce un agente SSH e non
-passa la password al client RDP. Per connettersi:
+Nella scheda di una connessione SSH, **Apri**, accanto a «Terminale (SSH)» o «File (SFTP)», avvia il
+client OpenSSH del sistema in un terminale. **Copia** fornisce lo stesso comando, da incollare a mano.
+Non contiene né la password né la chiave.
 
-1. copiare il nome utente e la password dalla scheda, o usare **Digita in un'applicazione…**
-   nella finestra del client;
-2. confrontare l'impronta mostrata dal client con quella della scheda;
-3. per una connessione con chiave, usare il proprio file di chiave.
+1. Per una connessione con password, copiarla dalla scheda e incollarla quando il client la chiede.
+2. Per una connessione con chiave, il client usa **il proprio file di chiave** (`~/.ssh` o l'agente del
+   sistema), non la chiave conservata nella cassaforte.
+3. Alla prima connessione, confrontare l'impronta mostrata dal client con quella della scheda.
 
-La scheda di una connessione SSH offre i comandi `ssh` e `sftp` già pronti, ciascuno con il
-pulsante **Copia**: lo incolli nel terminale. Non contiene né la password né la chiave.
+**Apri** non compare se un host di salto è interrotto, o se l'host o il nome utente contiene uno spazio
+o un carattere speciale. Il client OpenSSH deve essere installato sul computer.
 
 Da riga di comando, `hirzla connexion voir NOM` mostra il comando `ssh` corrispondente
 (`ssh -p PORT -J REBOND identifiant@hôte`), da ricopiare.
 
 !!! warning "Limitazione"
-    L'apertura di una sessione dalla cassaforte (client del sistema, agente SSH gestito dal
-    nucleo, passaggio della password al client RDP) non è né implementata né ancora
-    specificata: l'ADR 0067 la rimanda a una decisione successiva.
+    Hirzla non gestisce ancora un agente SSH: non si connette con una chiave della cassaforte. Non
+    avvia nemmeno un client Desktop remoto e non gli passa la password.
 
 ## Da riga di comando { #en-ligne-de-commande }
 

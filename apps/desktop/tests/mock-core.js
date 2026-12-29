@@ -529,6 +529,9 @@ const S = Object.assign(
       return { ...c, ssh_command: command("ssh", "-p"), sftp_command: command("sftp", "-P"), trashed: e.trash, title: e.title, host: e.hosts[0], username: e.username, favorite: e.favorite, tags: e.tags };
     },
     copy_connection: () => 30,
+    open_connection: (a) => {
+      window.__HIRZLA_MOCK_OPENED__ = a;
+    },
     create_connection: (a) => {
       const f = a.connection.fields;
       const kind = a.connection.kind;
