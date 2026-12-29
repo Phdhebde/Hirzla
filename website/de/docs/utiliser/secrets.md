@@ -8,7 +8,7 @@ description: "Passwörter in Hirzla erstellen, kopieren, anzeigen, ordnen und wi
 Ein Geheimnis ist ein Eintrag im Tresor: Passwort, Notiz, TOTP-Code, Verbindung, SSH-Schlüssel,
 Passkey, Profil. Es bleibt **versiegelt** (verschlüsselt), solange Sie es nicht anzeigen oder
 kopieren, und jede Änderung bewahrt die vorherige Version auf. Diese Seite beschreibt die
-Desktop-Anwendung in Version 2.6.0.
+Desktop-Anwendung in Version 2.6.1.
 
 ![Persönliches Schließfach: Seitenleiste, Ordner und Geheimnisse in der Mitte, Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }
 ![Persönliches Schließfach: Seitenleiste, Ordner und Geheimnisse in der Mitte, Detailansicht eines Passworts rechts](/assets/captures/liste-et-fiche-sombre.webp){ .capture .sombre width="1600" height="1000" loading="lazy" }
@@ -271,7 +271,7 @@ werden versiegelt im Tresor aufbewahrt, zusammen mit dem Geheimnis, zu dem sie g
 Importbericht zählt sie. Ein Schließfach-Export nimmt sie ebenfalls mit.
 
 !!! warning "Einschränkung"
-    Anwendung und Befehlszeile bieten keine Oberfläche für Dateianhänge: In Version 2.6.0 lassen
+    Anwendung und Befehlszeile bieten keine Oberfläche für Dateianhänge: In Version 2.6.1 lassen
     sie sich weder hinzufügen noch anzeigen noch auf der Festplatte speichern. Ein Geheimnis vom
     Typ „Datei“ zeigt „Diese Art von Geheimnis wird in einer künftigen Version der Anwendung
     angezeigt.“

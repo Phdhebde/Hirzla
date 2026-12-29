@@ -159,8 +159,8 @@ toggle.name = "Switch to light mode"
 
 # Dernière version publiée : reprise dans les données structurées et dans llms.txt.
 [project.extra]
-version = "2.6.0"
-date_version = "2026-12-28"
+version = "2.6.1"
+date_version = "2026-12-29"
 vitrine = "https://hirzla.fr/en/"
 alternate = [
   { name = "Français", link = "/", lang = "fr" },

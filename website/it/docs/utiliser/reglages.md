@@ -5,7 +5,7 @@ description: "Tutte le impostazioni dell'applicazione Hirzla, sezione per sezion
 
 # Riferimento delle impostazioni
 
-Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.6.0, con il suo valore
+Questa pagina elenca ogni impostazione dell'applicazione desktop Hirzla 2.6.1, con il suo valore
 predefinito e il luogo in cui è conservata. Aprire **Impostazioni** in fondo alla barra laterale
 (++ctrl+comma++), poi scegliere una sezione nella colonna di sinistra, con il mouse o con
 ++arrow-up++ e ++arrow-down++.

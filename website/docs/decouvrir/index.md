@@ -11,7 +11,7 @@ une cryptographie hybride classique et post-quantique, et fonctionne sans compte
 Relié à un serveur `hirzlad` hébergé par votre organisation, il synchronise et partage des
 casiers sans que le serveur puisse lire un seul secret.
 
-Version actuelle : **2.6.0** (28 décembre 2026). Présentation commerciale et contact :
+Version actuelle : **2.6.1** (29 décembre 2026). Présentation commerciale et contact :
 [hirzla.fr](https://hirzla.fr).
 
 ![Coffre ouvert : barre latérale, liste de tous les secrets et fiche du secret choisi](../assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }

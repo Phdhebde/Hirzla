@@ -7,7 +7,7 @@ description: "Create your Hirzla password vault in two steps, bring in your pass
 
 On first launch, Hirzla creates your vault in two steps: choose the master password, then bring in
 your passwords. You end up with a local vault in Self mode, encrypted on your workstation, which
-works without a server and offline. This page describes the desktop application in version 2.6.0.
+works without a server and offline. This page describes the desktop application in version 2.6.1.
 
 Hirzla must first be [installed](../installer/index.md). At startup, the application shows
 “Connecting to the core…” while it launches the core, the only process that holds the keys. If the

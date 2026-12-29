@@ -112,7 +112,7 @@ listas no aparecen y la credencial va al casillero personal, en la raíz.
 
 - Un usuario que ya existe para ese sitio, con el mismo nombre de usuario, nunca se sustituye:
   «Ya existe una credencial con este usuario para este sitio. Modifíquela en la aplicación.»
-- Después de la versión 2.6.0, la extensión también puede ofrecerlo por sí misma: véase más abajo.
+- Desde la versión 2.6.1, la extensión también puede ofrecerlo por sí misma: véase más abajo.
 
 ### Ofrecerlo después de iniciar sesión { #le-proposer-apres-une-connexion }
 

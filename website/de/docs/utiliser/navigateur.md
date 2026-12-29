@@ -114,7 +114,7 @@ in der obersten Ebene.
 
 - Bereits vorhandene Zugangsdaten für diese Website mit demselben Benutzernamen werden nie
   ersetzt: „Für diese Website gibt es bereits Zugangsdaten mit diesem Benutzernamen. Bearbeiten Sie sie in der Anwendung.“
-- Nach Version 2.6.0 kann die Erweiterung es auch von sich aus anbieten: siehe unten.
+- Seit Version 2.6.1 kann die Erweiterung es auch von sich aus anbieten: siehe unten.
 
 ### Nach einer Anmeldung anbieten { #le-proposer-apres-une-connexion }
 

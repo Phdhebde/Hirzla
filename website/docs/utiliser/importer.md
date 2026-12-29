@@ -67,7 +67,7 @@ citait que les bases KDBX 4 protégées par un mot de passe seul.
 | Historique des entrées, corbeille KeePass | Non importés, comptés dans le compte rendu |
 
 !!! warning "Limite"
-    Les fichiers joints importés sont gardés dans le coffre, mais l'application 2.6.0 ne sait
+    Les fichiers joints importés sont gardés dans le coffre, mais l'application 2.6.1 ne sait
     pas encore les afficher ni les enregistrer sur le disque. Ils suivent le secret dans un
     [export de casier](exporter-un-casier.md).
 

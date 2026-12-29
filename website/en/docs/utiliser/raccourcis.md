@@ -6,7 +6,7 @@ description: "All Hirzla password manager keyboard shortcuts: search, copy, fold
 # Keyboard shortcuts
 
 Hirzla can be driven entirely from the keyboard. This page gives the original shortcuts of the
-2.6.0 desktop application and the one for the browser extension. On macOS, ++cmd++ replaces
+2.6.1 desktop application and the one for the browser extension. On macOS, ++cmd++ replaces
 ++ctrl++ and ++option++ replaces ++alt++.
 
 The current list, with your own keys, is in **Settings › Keyboard shortcuts** (++ctrl+shift+k++).
@@ -127,7 +127,7 @@ choices are kept on this workstation.
 | ++alt+shift+f++ | “Fill the login of this page”: fills it in if only one login is saved for this site, otherwise opens the window so you can choose |
 | ++alt+shift+g++ | “Generate a password”: opens the window on the generator |
 
-The last two are available after version 2.6.0.
+The last two have been available since version 2.6.1.
 
 The browser lets you change these shortcuts: in Firefox, in `about:addons`, from the gear menu; in
 Chrome, Edge and Brave, in `chrome://extensions/shortcuts`.

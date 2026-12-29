@@ -11,7 +11,7 @@ crittografia ibrida classica e post-quantistica, e funziona senza account né re
 un server `hirzlad` ospitato dalla Sua organizzazione, sincronizza e condivide armadietti senza
 che il server possa leggere un solo segreto.
 
-Versione attuale: **2.6.0** (28 dicembre 2026). Presentazione commerciale e contatti:
+Versione attuale: **2.6.1** (29 dicembre 2026). Presentazione commerciale e contatti:
 [hirzla.fr](https://hirzla.fr/it/).
 
 ![Cassaforte sbloccata: barra laterale, elenco di tutti i segreti e scheda del segreto scelto](/assets/captures/accueil-clair.webp){ .capture .clair width="1600" height="1000" loading="lazy" }

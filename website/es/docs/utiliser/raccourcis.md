@@ -6,7 +6,7 @@ description: "Todos los atajos de teclado de Hirzla: búsqueda, copia, carpetas,
 # Atajos de teclado
 
 Hirzla se maneja por completo con el teclado. Esta página recoge los atajos originales de la
-aplicación de escritorio 2.6.0 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a
+aplicación de escritorio 2.6.1 y el de la extensión de navegador. En macOS, ++cmd++ sustituye a
 ++ctrl++ y ++option++ sustituye a ++alt++.
 
 La lista actual, con sus propias teclas, está en **Ajustes › Atajos de teclado**
@@ -129,7 +129,7 @@ guardan en este equipo.
 | ++alt+shift+f++ | «Rellenar la credencial de esta página»: la rellena si solo hay una guardada para este sitio; si no, abre la ventana para elegir |
 | ++alt+shift+g++ | «Generar una contraseña»: abre la ventana en el generador |
 
-Los dos últimos están disponibles después de la versión 2.6.0.
+Los dos últimos están disponibles desde la versión 2.6.1.
 
 El navegador permite cambiar estos atajos: en Firefox, en `about:addons`, menú de la rueda dentada;
 en Chrome, Edge y Brave, en `chrome://extensions/shortcuts`.

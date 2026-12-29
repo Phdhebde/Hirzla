@@ -7,18 +7,18 @@ description: Todas las funciones del gestor de contraseñas Hirzla, con la versi
 
 Esta página indica, para cada función de Hirzla, si está disponible y desde qué versión, si
 llega en la próxima versión o si todavía no existe. Se ha elaborado a partir del código y de los
-archivos publicados de la versión **2.6.0** (28 de diciembre de 2026).
+archivos publicados de la versión **2.6.1** (29 de diciembre de 2026).
 
 ## Cómo leer los estados { #comment-lire-les-statuts }
 
 | Estado | Significado |
 | --- | --- |
 | **Disponible (vX.Y)** | Presente en los archivos publicados desde la versión X.Y |
-| **Próxima versión** | Programada en la rama de desarrollo (`dev`), ausente de la 2.6.0 |
+| **Próxima versión** | Programada en la rama de desarrollo (`dev`), ausente de la 2.6.1 |
 | **Aún no disponible** | Especificada (ADR o especificación), todavía no programada o todavía no integrada |
 | **En desarrollo** | Programada, pero fuera de los archivos publicados (aplicaciones Android e iOS) |
 
-Las versiones publicadas son 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 y 2.6.0. La 2.0.0 nunca
+Las versiones publicadas son 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0, 2.6.0 y 2.6.1. La 2.0.0 nunca
 se publicó: las funciones descritas en sus notas de versión llegaron con la **2.1.0**, y la
 tabla lo indica con «v2.1 (notas 2.0)».
 
@@ -86,6 +86,8 @@ tabla lo indica con «v2.1 (notas 2.0)».
 | Generador de la extensión | Disponible (v1.0) | Solo longitud y símbolos |
 | Llaves de acceso (passkeys) | Disponible (v1.2) | Desactivadas por defecto; ES256 o Ed25519 |
 | Señal «Usar Hirzla» en las páginas de inicio de sesión | Disponible (v2.6) | Desactivada de forma predeterminada; un clic abre la ventana de la extensión, sin rellenar nada |
+| Atajos de teclado de la extensión: rellenar la página, abrir el generador | Disponible (v2.6.1) | Alt+Mayús+F y Alt+Mayús+G, modificables en el navegador |
+| Proponer guardar una contraseña escrita | Disponible (v2.6.1) | Desactivado de forma predeterminada; no se guarda nada sin su clic |
 | Credenciales y llaves de acceso de cada bóveda desbloqueada | Disponible (v2.1, notas 2.0) | |
 | Credenciales de los casilleros compartidos propuestas para el autorrelleno | Disponible (v2.2) | |
 | Elección del casillero y de la carpeta al guardar (credenciales y llave de acceso) | Disponible (v2.3) | |
@@ -160,7 +162,7 @@ tabla lo indica con «v2.1 (notas 2.0)».
 ## Limitaciones conocidas { #limites-connues }
 
 !!! warning "Limitación"
-    Estas limitaciones se aplican a la 2.6.0. Recogen las notas de versión y lo que muestra el
+    Estas limitaciones se aplican a la 2.6.1. Recogen las notas de versión y lo que muestra el
     código.
 
 - **Firma de los instaladores**: ni Authenticode en Windows ni firma de Apple en macOS.

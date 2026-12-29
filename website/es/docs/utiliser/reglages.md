@@ -5,7 +5,7 @@ description: "Todos los ajustes de la aplicación Hirzla, sección por sección 
 
 # Referencia de los ajustes
 
-Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.6.0, con su valor
+Esta página enumera cada ajuste de la aplicación de escritorio Hirzla 2.6.1, con su valor
 predeterminado y el lugar donde se guarda. Abra **Ajustes** en la parte inferior de la barra
 lateral (++ctrl+comma++) y elija una sección en la columna izquierda, con el ratón o con
 ++arrow-up++ y ++arrow-down++.

@@ -5,7 +5,7 @@ description: "Tous les réglages de l'application Hirzla, section par section (G
 
 # Référence des réglages
 
-Cette page liste chaque réglage de l'application de poste Hirzla 2.6.0, avec sa valeur par défaut
+Cette page liste chaque réglage de l'application de poste Hirzla 2.6.1, avec sa valeur par défaut
 et l'endroit où il est gardé. Ouvrez **Réglages** en bas de la barre latérale (++ctrl+comma++),
 puis choisissez une section dans la colonne de gauche, à la souris ou avec ++arrow-up++ et
 ++arrow-down++.

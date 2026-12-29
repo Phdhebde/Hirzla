@@ -6,7 +6,7 @@ description: "Installare il gestore di password Hirzla su un Mac Apple Silicon (
 # Installare Hirzla su macOS
 
 Hirzla si installa su un Mac **Apple Silicon** (M1 e successivi) con macOS 11 o più recente,
-tramite il pacchetto `Hirzla_2.6.0_aarch64.pkg` o tramite Homebrew. Il pacchetto non è firmato
+tramite il pacchetto `Hirzla_2.6.1_aarch64.pkg` o tramite Homebrew. Il pacchetto non è firmato
 da un account Apple Developer: Gatekeeper si rifiuta quindi di aprirlo al primo tentativo, ed
 è necessario autorizzarlo nelle Impostazioni di Sistema.
 
@@ -17,7 +17,7 @@ da un account Apple Developer: Gatekeeper si rifiuta quindi di aprirlo al primo 
 
 ## Con il pacchetto `.pkg` { #avec-le-paquet-pkg }
 
-1. Scarichi `Hirzla_2.6.0_aarch64.pkg` e `SHA256SUMS`, poi verifichi il checksum
+1. Scarichi `Hirzla_2.6.1_aarch64.pkg` e `SHA256SUMS`, poi verifichi il checksum
    ([Scaricare](index.md#verifier-le-fichier-telecharge)).
 2. Faccia doppio clic sul pacchetto. macOS indica che non può verificare lo sviluppatore.
    Faccia clic su **OK**, e non su **Sposta nel Cestino**.
@@ -35,7 +35,7 @@ usi le Impostazioni di Sistema come indicato sopra.
 Può anche installare il pacchetto dal Terminale, il che evita l'avviso:
 
 ```sh
-sudo installer -pkg Hirzla_2.6.0_aarch64.pkg -target /
+sudo installer -pkg Hirzla_2.6.1_aarch64.pkg -target /
 ```
 
 !!! warning "Limitazione"
@@ -95,7 +95,7 @@ di comando (`hirzla methods bind`). Vedere [Bloccare e sbloccare](../utiliser/de
 
 !!! info "macOS"
     La digitazione automatica in un'altra applicazione è disponibile su macOS dalla versione
-    2.6.0. macOS chiede il Suo consenso: vedere
+    2.6.1. macOS chiede il Suo consenso: vedere
     [Digitazione automatica](../utiliser/saisie-automatique.md).
 
 ## Riga di comando { #ligne-de-commande }

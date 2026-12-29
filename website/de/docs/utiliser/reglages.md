@@ -5,7 +5,7 @@ description: "Alle Einstellungen der Hirzla-Anwendung, Abschnitt für Abschnitt 
 
 # Referenz der Einstellungen
 
-Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.6.0 auf, mit ihrem Standardwert
+Diese Seite listet jede Einstellung der Hirzla-Desktop-Anwendung 2.6.1 auf, mit ihrem Standardwert
 und dem Ort, an dem sie gespeichert wird. Öffnen Sie **Einstellungen** unten in der Seitenleiste
 (++ctrl+comma++) und wählen Sie links einen Abschnitt, mit der Maus oder mit ++arrow-up++ und
 ++arrow-down++.

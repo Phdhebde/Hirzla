@@ -8,7 +8,7 @@ description: "Ihren Hirzla-Passwort-Tresor in zwei Schritten einrichten, Passwö
 Beim ersten Start erstellt Hirzla Ihren Tresor in zwei Schritten: Master-Passwort wählen, dann Ihre
 Passwörter übernehmen. Sie erhalten einen lokalen Tresor im Self-Modus, verschlüsselt auf Ihrem
 Rechner, der ohne Server und offline funktioniert. Diese Seite beschreibt die Desktop-Anwendung in
-Version 2.6.0.
+Version 2.6.1.
 
 Hirzla muss zuerst [installiert](../installer/index.md) sein. Beim Start zeigt die Anwendung
 „Verbindung zum Kern…“, solange der Kern startet, der einzige Prozess, der die Schlüssel hält.

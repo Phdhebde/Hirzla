@@ -52,6 +52,7 @@ Produktvorstellung: [hirzla.fr](https://hirzla.fr/de/).
 | 2.3.0 | 2026-12-13 | Oberfläche in fünf Sprachen, Aktualisierung aus der Anwendung, Richtlinien-Schließfach der Organisation |
 | 2.5.0 | 2026-12-24 | Ansicht „Organisation“, TLS mit P-384 + ML-KEM-1024, Rotation des Audit-Protokolls, Master-Passwort mit mindestens 12 Zeichen |
 | 2.6.0 | 2026-12-28 | Neue Oberfläche der Desktop-Anwendung, mehrere Benutzernamen pro Geheimnis, Profile, Verschieben zwischen Schließfächern, Schnellsuche |
+| 2.6.1 | 2026-12-29 | Schnelleres Entsperren von Tresoren mit geteilten Schließfächern, Tastenkombinationen der Erweiterung, Angebot zum Speichern eines eingegebenen Passworts |
 
 Version 2.4.0 wurde nicht separat veröffentlicht: Sie ist in 2.5.0 enthalten.
 Die Version 2.0.0 wurde nie veröffentlicht: Ihre Neuerungen kamen mit 2.1.0. Die Einzelheiten

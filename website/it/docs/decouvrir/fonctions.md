@@ -7,18 +7,18 @@ description: Tutte le funzioni del gestore di password Hirzla, con la versione d
 
 Questa pagina indica, per ogni funzione di Hirzla, se è disponibile e da quale versione, se
 arriva nella prossima versione o se non esiste ancora. È redatta a partire dal codice e dai
-file pubblicati della versione **2.6.0** (28 dicembre 2026).
+file pubblicati della versione **2.6.1** (29 dicembre 2026).
 
 ## Come leggere gli stati { #comment-lire-les-statuts }
 
 | Stato | Significato |
 | --- | --- |
 | **Disponibile (vX.Y)** | Presente nei file pubblicati dalla versione X.Y |
-| **Prossima versione** | Sviluppata sul ramo di sviluppo (`dev`), assente dalla 2.6.0 |
+| **Prossima versione** | Sviluppata sul ramo di sviluppo (`dev`), assente dalla 2.6.1 |
 | **Non ancora disponibile** | Specificata (ADR o specifica), non ancora sviluppata o non ancora integrata |
 | **In sviluppo** | Sviluppata, ma esclusa dai file pubblicati (app Android e iOS) |
 
-Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0 e 2.6.0. La 2.0.0 non è
+Le versioni pubblicate sono 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0, 2.1.0, 2.2.0, 2.3.0, 2.5.0, 2.6.0 e 2.6.1. La 2.0.0 non è
 mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arrivate con la
 **2.1.0**, e la tabella lo indica con «v2.1 (note 2.0)».
 
@@ -86,6 +86,8 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 | Generatore dell'estensione | Disponibile (v1.0) | Solo lunghezza e simboli |
 | Passkey | Disponibile (v1.2) | Disattivate per impostazione predefinita; ES256 o Ed25519 |
 | Segnale «Usa Hirzla» nelle pagine di accesso | Disponibile (v2.6) | Disattivato per impostazione predefinita; un clic apre la finestra dell'estensione, senza compilare nulla |
+| Scorciatoie da tastiera dell'estensione: compilare la pagina, aprire il generatore | Disponibile (v2.6.1) | Alt+Maiusc+F e Alt+Maiusc+G, modificabili nel browser |
+| Proporre di salvare una password digitata | Disponibile (v2.6.1) | Disattivato per impostazione predefinita; nulla viene salvato senza un clic |
 | Credenziali e passkey di ogni cassaforte sbloccata | Disponibile (v2.1, note 2.0) | |
 | Credenziali degli armadietti condivisi proposte per la compilazione | Disponibile (v2.2) | |
 | Scelta dell'armadietto e della cartella al salvataggio (credenziali e passkey) | Disponibile (v2.3) | |
@@ -160,7 +162,7 @@ mai stata pubblicata: le funzioni descritte nelle sue note di rilascio sono arri
 ## Limiti noti { #limites-connues }
 
 !!! warning "Limitazione"
-    Questi limiti valgono per la 2.6.0. Riprendono le note di rilascio e ciò che mostra il
+    Questi limiti valgono per la 2.6.1. Riprendono le note di rilascio e ciò che mostra il
     codice.
 
 - **Firma dei programmi di installazione**: né Authenticode su Windows, né firma Apple su
