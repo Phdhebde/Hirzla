@@ -169,6 +169,7 @@ export default /** @type {Record<string, string>} */ ({
   "unlock.withHello": "Ouvrir avec Windows Hello",
   "unlock.withTouchId": "Ouvrir avec Touch ID",
   "unlock.withKey": "Ouvrir avec la clé de sécurité",
+  "unlock.plugKey": "Branchez votre clé de sécurité pour ouvrir le coffre avec elle.",
   "unlock.or": "ou avec le mot de passe maître",
   "unlock.showPassword": "Afficher le mot de passe maître",
   "unlock.hidePassword": "Masquer le mot de passe maître",

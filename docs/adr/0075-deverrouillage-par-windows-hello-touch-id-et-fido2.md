@@ -247,9 +247,11 @@ post-quantique résiduel, § 4). Détail dans
 - **Application de poste.** Réglages › « Déverrouillage » : la liste des méthodes (mot de
   passe, kit, Windows Hello, Touch ID, clés FIDO2), « Ajouter » par type disponible (mot de
   passe maître demandé, puis geste), « Retirer » sur la dernière seulement, avec la raison
-  sinon. Écran de déverrouillage : la méthode matérielle utilisable vient **en premier**, un
-  bouton unique (« Déverrouiller avec Windows Hello ») ; le champ du mot de passe reste sous
-  la main (« ou avec le mot de passe maître »). Après `MethodInvalidated`, le message dit
+  sinon. Écran de déverrouillage : les méthodes matérielles utilisables viennent **en premier**,
+  un bouton pour celle du système (« Ouvrir avec Windows Hello ») et un pour la clé de sécurité,
+  proposée dès qu'elle est branchée (précisé le 2026-12-29 : un bouton unique cachait la clé
+  derrière Touch ID ou Windows Hello) ; le champ du mot de passe reste sous la main (« ou avec
+  le mot de passe maître »). Après `MethodInvalidated`, le message dit
   quoi faire.
 - **Ligne de commande.** `hirzla unlock --materiel [RANG]` (sans rang : la première méthode
   utilisable ici), `hirzla methods` (liste), `hirzla methods add hello|touchid|fido2`,

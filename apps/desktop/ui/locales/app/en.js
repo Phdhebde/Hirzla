@@ -169,6 +169,7 @@ export default /** @type {Record<string, string>} */ ({
   "unlock.withHello": "Unlock with Windows Hello",
   "unlock.withTouchId": "Unlock with Touch ID",
   "unlock.withKey": "Unlock with the security key",
+  "unlock.plugKey": "Plug in your security key to unlock the vault with it.",
   "unlock.or": "or with the master password",
   "unlock.showPassword": "Show the master password",
   "unlock.hidePassword": "Hide the master password",

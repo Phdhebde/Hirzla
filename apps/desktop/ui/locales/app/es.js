@@ -169,6 +169,7 @@ export default /** @type {Record<string, string>} */ ({
   "unlock.withHello": "Abrir con Windows Hello",
   "unlock.withTouchId": "Abrir con Touch ID",
   "unlock.withKey": "Abrir con la llave de seguridad",
+  "unlock.plugKey": "Conecte su llave de seguridad para abrir la bóveda con ella.",
   "unlock.or": "o con la contraseña maestra",
   "unlock.showPassword": "Mostrar la contraseña maestra",
   "unlock.hidePassword": "Ocultar la contraseña maestra",
