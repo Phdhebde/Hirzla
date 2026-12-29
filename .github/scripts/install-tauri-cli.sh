@@ -40,7 +40,9 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 curl -fsSL --retry 3 -o "$archive" \
   "https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v${VERSION}/${archive}"
-echo "${sha256}  ${archive}" | shasum -a 256 -c -
+# Git Bash has no shasum; older macOS versions have no sha256sum.
+if command -v sha256sum >/dev/null; then sum=(sha256sum); else sum=(shasum -a 256); fi
+echo "${sha256}  ${archive}" | "${sum[@]}" -c -
 case "$archive" in
   *.tgz) tar xzf "$archive" "$bin" ;;
   *.zip) unzip -q "$archive" "$bin" ;;
