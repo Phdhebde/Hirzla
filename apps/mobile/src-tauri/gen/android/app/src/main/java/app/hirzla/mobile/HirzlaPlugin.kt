@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
 import android.os.SystemClock
+import androidx.appcompat.app.AppCompatActivity
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -59,6 +60,13 @@ class StartCoreArgs {
 @TauriPlugin
 class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
   private val main = Handler(Looper.getMainLooper())
+  private val cores = CorePriority(activity)
+
+  override fun onRestart(activity: AppCompatActivity) = cores.shown()
+
+  override fun onStop(activity: AppCompatActivity) = cores.hidden()
+
+  override fun onDestroy(activity: AppCompatActivity) = cores.hidden()
 
   @Command
   fun filesDir(invoke: Invoke) {
@@ -84,6 +92,7 @@ class HirzlaPlugin(private val activity: Activity) : Plugin(activity) {
       val intent = Intent(activity, service).putExtra(CoreService.EXTRA_MODE, args.mode)
       args.vault_id?.let { intent.putExtra(CoreService.EXTRA_VAULT_ID, it) }
       activity.startService(intent)
+      main.post { cores.started(service) }
       invoke.resolve()
     } catch (e: Exception) {
       // The system refuses to start a service for an application in the background.

@@ -3,6 +3,7 @@ package app.hirzla.mobile
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.os.Binder
 import android.os.IBinder
 import android.os.Process
 import android.util.Log
@@ -86,7 +87,8 @@ abstract class CoreService(private val slot: Int) : Service() {
     return START_NOT_STICKY
   }
 
-  override fun onBind(intent: Intent?): IBinder? = null
+  /** Bound only for its priority (`CorePriority`): the binder answers nothing. */
+  override fun onBind(intent: Intent?): IBinder = Binder()
 
   override fun onDestroy() {
     super.onDestroy()
