@@ -133,6 +133,27 @@ et nombre de connexions simultanées sont bornés.
   L'application montre la ligne à ajouter dans `~/.ssh/config`. Elle ne modifie jamais ce fichier
   ni `SSH_AUTH_SOCK`.
 
+Précisions du code (lot 3, HIR-124), constatées avec OpenSSH 10.6p1 d'Apple et 10.2 le 2026-12-29 :
+
+- **Un fichier de configuration au lieu de `-o` et `-i`.** Avec `-J`, `ssh` lance un second `ssh` pour
+  le rebond et ne lui transmet pas les options `-o` : la clé du rebond ne servirait pas. Il lui transmet
+  `-F`. « Ouvrir » écrit donc un fichier de configuration et passe `-F`. Il contient un bloc `Host` par
+  machine de la chaîne dont la clé est utilisable (`IdentityAgent`, `IdentitiesOnly yes`, `IdentityFile`
+  vers la clé publique, `ForwardAgent no`), puis inclut `~/.ssh/config` et `/etc/ssh/ssh_config`, que
+  `-F` ferait ignorer. Il ne contient aucun secret, mais des noms d'hôtes : mode 0600, dans le dossier
+  0700 du canal, supprimé 60 secondes après le lancement ou au verrouillage.
+- **Un canal par connexion.** Chaque connexion a sa propre socket, au nom tiré au sort. L'agent sait
+  ainsi de quelle connexion et de quelle clé il s'agit sans se fier au programme, et n'annonce que cette
+  clé. Rouvrir la même connexion reprend le même canal.
+- **« Ouvrir » ne vaut accord que si l'empreinte de l'hôte est connue.** Sans elle, rien ne dit que la
+  machine jointe est la bonne : la fenêtre s'ouvre, montre l'empreinte et propose de l'enregistrer.
+- **Certificats d'hôte** : refusés dans ce lot. L'empreinte rangée est celle d'une clé, pas d'une
+  autorité.
+- **Clé inutilisable** (type refusé, phrase de passe absente, fichier illisible) : « Ouvrir » lance le
+  client sans agent, comme au lot 1, et l'application dit pourquoi.
+- **Windows** : pas d'agent dans ce lot. Les points à vérifier plus bas ne l'ont pas été, faute de poste
+  Windows joignable. « Ouvrir » y reste celui du lot 1, et l'application le dit.
+
 ### 7. Mots de passe et RDP
 
 Le mot de passe n'est pas remis au client : la fiche garde « Copier » et la saisie automatique
@@ -266,7 +287,8 @@ est essayé contre un vrai `sshd`.
 - Sous Windows : version d'OpenSSH livrée, prise en charge d'un tube par `IdentityAgent` et envoi
   de la liaison de session.
 - Sous macOS : comportement de l'OpenSSH d'Apple (10.6p1 sur macOS 27.3) avec un `IdentityAgent`
-  situé dans le dossier de l'application.
+  situé dans le dossier de l'application. Le dossier retenu est celui du canal local (`$TMPDIR/hirzla`),
+  dont le chemin est court et sans espace.
 - Sous Linux : le lanceur de terminal, qui varie selon le bureau.
 
 ## Questions aux mainteneurs

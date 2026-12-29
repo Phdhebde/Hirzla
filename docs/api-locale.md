@@ -527,7 +527,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 ## 10. Versions
 
 - Version actuelle : **24** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
-- La version 26 porte la liste des clés SSH et la signature (§ 33, ADR 0109, lot 2) : opérations 230 et 231, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
+- La version 26 porte la liste des clés SSH et la signature (§ 33, ADR 0109, lot 2), puis l'issue d'une demande d'accord (lot 3) : opérations 230 à 232, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
 - La version 25 porte les profils (§ 32, ADR 0108) : opérations 220 à 222, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
 - La version 24 ajoute `ReadLogins` (23) et les clés d'opérations existantes qui portent ou demandent les autres identifiants d'un secret (§ 31, ADR 0107). Un client n'envoie la version 24 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`, et le client garde l'identifiant principal seul.
 - La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
@@ -3472,7 +3472,7 @@ Décision : ADR 0109 (accepté), lot 2. Ticket : HIR-124. Code : `crates/hirzla-
 `hirzla_crypto::ssh`. Codes : opérations **230 à 239** ; aucun code d'erreur propre, les codes
 généraux du § 7 suffisent. Le format du coffre ne change pas.
 
-Ces opérations servent à l'agent SSH de l'application de bureau (lot 3). **La clé privée et sa phrase
+Ces opérations servent à l'agent SSH de l'application de bureau (lot 3, § 33.6). **La clé privée et sa phrase
 de passe ne quittent pas le noyau, et le noyau ne signe pas des octets quelconques.**
 
 ### 33.1 Aiguillage
@@ -3506,6 +3506,7 @@ ne se voit qu'à la signature : la vérifier ici coûterait une dérivation par 
 | --- | --- | --- | --- | --- |
 | 230 | `SshIdentities` | ouvert | — | `{1: [identité]}` |
 | 231 | `SshSign` | ouvert | `{1: casier, 2: secret, 3: identifiant de session bstr, 4: clé d'hôte bstr, 5: demande bstr}` | `{1: signature bstr}` |
+| 232 | `SshConsent` | tous | `{1: issue uint}` | aucun |
 
 1. **`SshIdentities`** — les secrets de type 2 actifs de tous les casiers que ce poste détient, dans
    l'ordre des titres. Ne compte **pas** comme une activité pour le verrouillage automatique : un
@@ -3528,6 +3529,12 @@ ne se voit qu'à la signature : la vérifier ici coûterait une dérivation par 
 6. La dérivation et la signature se font **hors du verrou du noyau**. Si le coffre se verrouille
    pendant ce temps, la signature est jetée et la réponse est `Locked`.
 
+7. **`SshConsent`** — l'application dit au journal ce qu'est devenue une demande à l'agent. Ne compte pas
+   comme une activité et ne change rien d'autre. Issues : **1** accordée par « Ouvrir » ; **2** accordée
+   dans la fenêtre ; **3** accordée par un accord mémorisé ; **4** refusée dans la fenêtre ; **5** sans
+   réponse à temps ; **6** empreinte d'hôte différente ; **7** agent transféré ; **8** liaison de session
+   absente ou mal signée. Un nombre et rien d'autre : ni clé, ni connexion, ni programme.
+
 L'accord de l'utilisateur, la vérification de la liaison de session et le refus d'un agent transféré
 appartiennent à l'application (ADR 0109 § 4 et 5). Le noyau ne peut pas les constater.
 
@@ -3536,8 +3543,36 @@ appartiennent à l'application (ADR 0109 § 4 et 5). Le noyau ne peut pas les co
 `event=ssh_request op=<nom> result=<ok|nom>`, avec les noms `ssh_identities` et `ssh_sign` : jamais un
 titre, un hôte, un nom d'utilisateur, une clé ni une empreinte.
 
+`SshConsent` écrit une seule ligne : `event=ssh_consent outcome=<mot>`, avec `opened`, `allowed`,
+`remembered`, `refused`, `expired`, `host_changed`, `forwarded` ou `not_bound`.
+
 ### 33.5 Points ouverts
 
 - `ssh-key` 0.6.7 ne lit pas une clé ECDSA dont OpenSSH a raccourci le nombre privé (il commence par un
   octet nul : environ une clé sur 256). Sans phrase de passe, la clé est à l'état 3 ; avec une phrase de
   passe, `SshSign` répond `Unsupported`. Les clés Ed25519 ne sont pas concernées.
+
+### 33.6 L'agent de l'application de bureau
+
+Code : `apps/desktop/src-tauri/src/ssh_agent`. Ce canal n'est **pas** celui de cette API : `ssh` n'est
+pas un client du noyau. Protocole : `PROTOCOL.agent` d'OpenSSH.
+
+1. **Canal** — une socket par connexion ouverte, `agent-<8 octets au hasard>.sock`, dans le dossier privé
+   du § 2 (0700), en mode 0600. Le compte du pair est lu dans le noyau du système ; un autre compte est
+   déconnecté sans réponse. Linux et macOS seulement (ADR 0109 § 6).
+2. **Messages** — 64 Kio au plus, 8 connexions simultanées par canal, 10 minutes sans message au plus.
+   Réponse à trois demandes : liste des clés (11), signature (13), extension
+   `session-bind@openssh.com` (27). Toute autre reçoit `SSH_AGENT_FAILURE`.
+3. **Liaison de session** — obligatoire, une seule par connexion, avant toute autre demande utile. La
+   signature de l'hôte sur l'identifiant de session est vérifiée (`crypto.md`). Une liaison mal signée,
+   transférée, répétée, ou vers un hôte dont l'empreinte diffère de celle de la connexion ferme la porte
+   à toute demande suivante sur cette connexion. Sans liaison, la liste est vide.
+4. **Liste** — la seule clé de la connexion, avec le commentaire fixe `Hirzla`. Vide si le coffre est
+   verrouillé.
+5. **Signature** — la clé demandée doit être celle du canal. Puis l'accord (ADR 0109 § 5), puis
+   `SshSign`, qui vérifie la demande elle-même.
+6. **Verrouillage** — tout accord et tout canal porte le numéro d'ouverture du coffre. L'application
+   change ce numéro dès qu'elle voit le coffre verrouillé : les accords tombent, la fenêtre se ferme, les
+   canaux et leurs fichiers sont supprimés. Un coffre verrouillé puis rouvert par un autre client entre
+   deux lectures de l'état (3 secondes) n'est pas vu ; la signature demande tout de même un coffre
+   ouvert.

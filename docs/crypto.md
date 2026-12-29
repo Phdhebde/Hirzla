@@ -284,11 +284,13 @@ s'applique pas à eux.
 | --- | --- | --- |
 | Code TOTP | HMAC-SHA-1, HMAC-SHA-256, HMAC-SHA-512 | RFC 6238, RFC 2104 |
 | Clé d'accès (WebAuthn) | ECDSA P-256 (ES256), Ed25519 (EdDSA) | W3C WebAuthn niveau 2 |
-| Agent SSH | Ed25519, ECDSA P-256 et P-384 | RFC 8709, RFC 5656 |
+| Agent SSH, signature | Ed25519, ECDSA P-256 et P-384 | RFC 8709, RFC 5656 |
+| Agent SSH, vérification d'une clé d'hôte | Ed25519, ECDSA P-256, P-384 et P-521, RSA de 2 048 à 8 192 bits avec SHA-256 ou SHA-512 | RFC 8709, RFC 5656, RFC 8332 |
 
 Règles :
 
-- La liste est exhaustive. RSA est stocké, jamais utilisé, en v1.
+- La liste est exhaustive. Une clé RSA de l'utilisateur est stockée, jamais utilisée ; RSA ne sert qu'à
+  vérifier la signature d'un hôte SSH.
 - **TOTP** (ADR 0078) : `hirzla_crypto::totp` prend le HMAC d'AWS-LC
   (`HMAC_SHA1_FOR_LEGACY_USE_ONLY`, `HMAC_SHA256`, `HMAC_SHA512`) et n'ajoute que la
   troncature dynamique décimale de la RFC 4226 § 5.3, sans clé ni dérivation. Bornes : graine
@@ -313,9 +315,13 @@ Règles :
   `bcrypt-pbkdf`. `ssh-key` efface la clé privée et le texte déchiffré ; `bcrypt-pbkdf` 0.10.0 n'efface
   pas son tampon de travail sur la pile. Tests : signatures ECDSA vérifiées par `p256` et `p384`
   (RustCrypto, tests seulement), fichiers écrits par `ssh-keygen`, un refus par champ de la demande.
+- **Clés d'hôte SSH** (ADR 0109 § 4) : `hirzla_crypto::ssh::HostKey` lit la clé par `ssh-key` et vérifie
+  la signature de l'hôte sur l'identifiant de session par AWS-LC. C'est l'hôte qui choisit le mécanisme.
+  Refusés : `ssh-rsa` (SHA-1), DSA, clés matérielles, certificats. Empreinte : SHA-256 de la clé publique,
+  comme `ssh-keygen -l`. Clé publique et données publiques : aucun secret n'est en jeu.
 - Ces mécanismes ne protègent jamais une donnée Hirzla. Ils ne s'appliquent qu'au secret
   stocké, pour le protocole du tiers.
-- Ils tournent dans le noyau, avec une bibliothèque auditée (ADR 0009). La clé ou la graine
+- Ils tournent dans le noyau (sauf la vérification d'une clé d'hôte, faite par l'application), avec une bibliothèque auditée (ADR 0009). La clé ou la graine
   ne quitte jamais le noyau : l'interface reçoit le code ou la signature.
 
 ## Bibliothèques pressenties
