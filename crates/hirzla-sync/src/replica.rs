@@ -8,6 +8,7 @@
 
 mod compute;
 mod emit;
+mod signatures;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;

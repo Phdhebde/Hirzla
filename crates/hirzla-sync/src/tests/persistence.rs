@@ -190,3 +190,27 @@ proptest! {
         run(&acts);
     }
 }
+
+/// How long a journal takes to open again. Run by hand, in release:
+/// `cargo test --release -p hirzla-sync --features test-support reopening_time -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measure, not a check"]
+fn reopening_time() {
+    let mut w = World::new(&[]);
+    for i in 0..1000 {
+        w.replicas[0]
+            .put_secret(
+                None,
+                SecretType::Password,
+                password_edit(&format!("s{i}"), "p"),
+            )
+            .unwrap();
+    }
+    for _ in 0..5 {
+        let start = std::time::Instant::now();
+        let again = restart(&w.replicas[0]);
+        let elapsed = start.elapsed();
+        assert_same(&w.replicas[0], &again);
+        eprintln!("{} operations: {elapsed:?}", again.statuses().len());
+    }
+}
