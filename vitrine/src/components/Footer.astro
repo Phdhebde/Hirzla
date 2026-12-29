@@ -16,7 +16,7 @@ const { solutions: SOLUTIONS_NAV, guides: GUIDES_NAV } = navFor(lang);
 
 const year = new Date().getFullYear();
 ---
-<footer class="pied">
+<footer class="pied scene-sombre">
   <div class="conteneur pied-grille">
     <div class="pied-marque">
       <a class="marque" href={path('home', lang)} aria-label={ui.homeLabel}>
@@ -80,10 +80,10 @@ const year = new Date().getFullYear();
   @media (max-width: 40rem) { .pied-marque { grid-column: auto; } }
   .marque { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--hz-texte); text-decoration: none; margin-bottom: 1rem; }
   .logotype { font: 600 1.05rem/1 var(--hz-font-titre); letter-spacing: 0.06em; }
-  .pied-titre { font: 500 0.95rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.75rem; letter-spacing: 0; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
-  ul a { color: var(--hz-texte); text-decoration: none; font-size: 0.95rem; }
+  .pied-titre { font: 500 1rem/1.3 var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.5rem; letter-spacing: 0; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  ul a { display: block; padding-block: 0.55rem; line-height: 1.3; color: var(--hz-texte); text-decoration: none; font-size: 1rem; }
   ul a:hover { text-decoration: underline; }
-  .pied-bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--hz-bordure); }
+  .pied-bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--hz-bordure); }
   .pied-bas p { margin: 0; }
 </style>

@@ -1,6 +1,6 @@
 // RGPD / CNIL: no cookie, no storage but the theme choice, no third-party request, no tracker.
 import { test, expect } from '@playwright/test';
-import { PAGES, watch } from './helpers';
+import { openTools, PAGES, watch } from './helpers';
 
 test('browsing every page sets no cookie and no storage, and calls no third party', async ({ page, context }) => {
   const w = await watch(page);
@@ -20,6 +20,7 @@ test('browsing every page sets no cookie and no storage, and calls no third part
 
 test('the theme switch stores only "hirzla-theme"', async ({ page, context }) => {
   await page.goto('/');
+  await openTools(page);
   const btn = page.locator('[data-bascule-theme]');
   await btn.click();
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['hirzla-theme']);

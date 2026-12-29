@@ -20,21 +20,22 @@ const hashId = `empreinte-${target.id}`;
   </header>
 
   {target.upcoming ? (
-    <>
+    <div class="corps">
       <p class="etat etat-ouvert">{c.upcomingState}</p>
       <p class="petit texte-secondaire">{c.upcomingText}</p>
       <p class="petit"><a href={target.guide.href}>{target.guide.label}</a>{lang !== 'fr' && <> {ui.inFrench}</>}</p>
-    </>
+    </div>
   ) : asset ? (
     <>
-      <p class="fichier mono">{asset.name}</p>
-      <p class="petit texte-secondaire">{formatSize(asset.size, lang)}</p>
-      <div class="boutons">
+      <div class="obtenir">
         <a class="bouton bouton-contour" href={asset.url} data-bouton-telecharger download>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
           {c.download}<span class="visually-hidden"> {asset.name}</span>
         </a>
+        <p class="petit texte-secondaire">{formatSize(asset.size, lang)}</p>
       </div>
+      <div class="corps">
+      <p class="fichier mono">{asset.name}</p>
       {asset.sha256 && (
         <div class="empreinte">
           <p class="empreinte-titre petit texte-secondaire">SHA-256</p>
@@ -58,29 +59,35 @@ brew install --cask hirzla</code></pre>
       )}
       {target.notes?.map((n) => <p class="petit texte-secondaire">{n}</p>)}
       <p class="petit"><a href={target.guide.href}>{target.guide.label}</a></p>
+      </div>
     </>
   ) : (
-    <>
+    <div class="corps">
       <p class="etat etat-alerte">{c.missingState}</p>
       <p class="petit texte-secondaire">{c.missingText}</p>
       <p class="petit"><a href={docs('/installer/', lang)}>{c.missingDocs}</a></p>
-    </>
+    </div>
   )}
 </article>
 
 <style>
-  .telechargement { display: flex; flex-direction: column; gap: 0.35rem; scroll-margin-top: calc(var(--hz-entete) + 1rem); transition: box-shadow 200ms ease; }
-  .telechargement header { margin-bottom: 0.5rem; }
-  .telechargement h3 { margin-bottom: 0.2rem; }
-  .telechargement p { margin: 0 0 0.5rem; }
-  .fichier { font-size: 0.88rem; overflow-wrap: anywhere; margin: 0; }
-  .boutons { margin: 0.5rem 0 0.75rem; }
-  .empreinte { display: grid; gap: 0.35rem; margin: 0.25rem 0 0.75rem; }
+  /* One row per file: system, then file and checksum, then the button. */
+  .telechargement { display: grid; gap: 1rem clamp(1.5rem, 4vw, 4rem); padding-block: 2rem; scroll-margin-top: calc(var(--hz-entete) + 1rem); }
+  @media (min-width: 52rem) {
+    .telechargement { grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(11rem, auto); align-items: start; }
+    .corps { grid-column: 2; grid-row: 1; }
+    .obtenir { grid-column: 3; grid-row: 1; text-align: right; }
+  }
+  .telechargement h3 { margin-bottom: 0.35rem; }
+  .telechargement p { margin: 0 0 0.6rem; }
+  .telechargement .recommande { color: var(--hz-lien); }
+  .obtenir p { margin: 0.6rem 0 0; }
+  .fichier { font-size: 1rem; overflow-wrap: anywhere; }
+  .empreinte { display: grid; gap: 0.35rem; margin: 0 0 1rem; }
   .empreinte-titre { margin: 0 !important; }
-  .empreinte-valeur { font-size: 0.78rem; overflow-wrap: anywhere; word-break: break-all; padding: 0.5rem 0.6rem !important; display: block; }
-  .empreinte .bouton { justify-self: start; }
-  .encadre { margin-top: 0.5rem; }
-  pre { font-size: 0.8rem; margin-bottom: 0.5rem; }
-  :global(.telechargement.mis-en-avant) { box-shadow: 0 0 0 2px var(--hz-texte); }
-  .recommande { position: absolute; top: 1rem; right: 1rem; margin: 0 !important; }
+  .empreinte-valeur { font-size: 0.85rem; overflow-wrap: anywhere; word-break: break-all; padding: 0 !important; background: none !important; color: var(--hz-texte-secondaire); }
+  .empreinte .bouton { justify-self: start; margin-top: 0.35rem; }
+  .encadre { margin-block: 0.5rem 1rem !important; }
+  pre { font-size: 0.85rem; margin-bottom: 0.75rem; }
+  :global(.telechargement.mis-en-avant) { border-top: 3px solid var(--hz-texte); }
 </style>

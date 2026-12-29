@@ -303,7 +303,7 @@ export const FAQ: FaqTheme[] = [
         id: 'avertissement-smartscreen',
         q: 'Perché Windows o macOS mostrano un avviso durante l’installazione?',
         a: 'Perché i programmi di installazione non hanno ancora una firma Authenticode né Apple. Windows SmartScreen e macOS Gatekeeper mostrano quindi un avviso alla prima installazione.',
-        detail: 'È prevista una firma Authenticode gratuita da parte della SignPath Foundation. Nel frattempo, verifichi il file scaricato prima di aprirlo.',
+        detail: 'Verifichi il file scaricato prima di aprirlo: il checksum SHA-256 e l’attestazione di provenienza Sigstore.',
         link: { href: '/code-signing-policy/', label: 'Criteri di firma del codice (in inglese)' },
       },
       {
@@ -383,7 +383,7 @@ export const FAQ: FaqTheme[] = [
         id: 'licence-commerciale',
         q: 'Esiste una licenza commerciale o un’offerta a pagamento?',
         a: 'No. Dal 12 dicembre 2026 Hirzla è distribuito con la sola licenza AGPL-3.0-or-later, la stessa per tutti, gratuitamente; la precedente opzione di licenza particolare è stata ritirata.',
-        detail: `Questa decisione è spiegata nell’<a href="${GH}/blob/main/docs/adr/0095-licence-agpl-seule.md">ADR 0095</a> ${FR}. Rende inoltre il progetto idoneo alla firma gratuita dei programmi di installazione per Windows da parte della SignPath Foundation.`,
+        detail: `Questa decisione è spiegata nell’<a href="${GH}/blob/main/docs/adr/0095-licence-agpl-seule.md">ADR 0095</a> ${FR}.`,
         link: { href: href('licence', 'it'), label: 'Licenza e prezzo' },
       },
       {

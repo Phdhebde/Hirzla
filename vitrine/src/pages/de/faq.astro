@@ -76,7 +76,6 @@ const faqPage = {
   jsonLd={[faqPage]}
 >
   <PageHeader
-    eyebrow="FAQ"
     title="Häufige Fragen zu Hirzla"
     lead="Hirzla ist ein freier und kostenloser Passwort-Manager mit hybrider Post-Quanten-Verschlüsselung, der allein auf einem Rechner läuft oder mit einem Server verbunden wird, der nichts lesen kann. Hier finden Sie direkte Antworten auf die häufigsten Fragen, nach Thema geordnet."
   />
@@ -94,7 +93,7 @@ const faqPage = {
 
   {FAQ.map((t) => (
     <section class="section theme" aria-labelledby={t.id}>
-      <div class="conteneur-texte">
+      <div class="conteneur en-regard">
         <h2 id={t.id}>{t.theme}</h2>
         {t.items.map((item) => (
           <article id={item.id} class="question">
@@ -111,7 +110,7 @@ const faqPage = {
   ))}
 
   <section class="section-serree">
-    <div class="conteneur-texte">
+    <div class="conteneur">
       <p class="texte-secondaire">
         Ihre Frage ist nicht dabei? Schritt-für-Schritt-Anleitungen finden Sie in den
         <a href={docs('/aide/faq/', lang)}>häufigen Fragen der Dokumentation</a> und in der
@@ -126,11 +125,12 @@ const faqPage = {
 
 <style>
   .index-titre { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.75rem; color: var(--hz-texte-secondaire); }
-  .index { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+  .index a { display: inline-flex; align-items: center; min-height: 2.75rem; font: 500 1.05rem/1.3 var(--hz-font-titre); }
+  .index { display: flex; flex-wrap: wrap; gap: 0 1.75rem; list-style: none; padding: 0; margin: 0; }
   .theme h2 { scroll-margin-top: 5rem; }
-  .question { padding-block: 1.25rem; border-top: 1px solid var(--hz-bordure); scroll-margin-top: 5rem; }
-  .question:first-of-type { border-top: 0; }
-  .question h3 { font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem); margin: 0 0 0.6rem; }
+  .question { padding-block: 1.75rem; border-top: 1px solid var(--hz-bordure); scroll-margin-top: 5rem; }
+  .question:first-of-type { border-top: 0; padding-top: 0; }
+  .question h3 { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem); margin: 0 0 0.6rem; }
   .ancre { color: inherit; text-decoration: none; }
   .ancre:hover, .ancre:focus-visible { text-decoration: underline; }
   .reponse { margin: 0 0 0.6rem; }

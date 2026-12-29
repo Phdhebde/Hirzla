@@ -21,9 +21,10 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
 <Base route="telecharger" title={`Descargar Hirzla ${release.version} gratis`}
   description={`Descargue Hirzla ${release.version}, gestor de contraseñas gratuito para Windows, macOS y Linux, con la suma SHA-256 de cada archivo y cómo verificarlo.`}
   crumbs={[{ name: 'Descargar', href: href('telecharger', lang) }]} jsonLd={[softwareApplication(lang)]}>
-  <PageHeader eyebrow="Gratuito, sin cuenta" title={`Descargar Hirzla ${release.version}`}
+  <PageHeader title={`Descargar Hirzla ${release.version}`}
     lead={`Versión publicada el ${date}. Los archivos los sirve GitHub, desde la página de la versión: nada pasa por este sitio.`}>
     <p class="boutons">
+      <a class="bouton bouton-principal" data-telecharger-principal hidden></a>
       <a class="bouton bouton-contour" href={release.htmlUrl}>Página de la versión en GitHub</a>
       <a class="bouton bouton-contour" href={CHANGELOG_URL}>Notas de la versión</a>
       <button type="button" class="bouton bouton-gris" data-verifier-version={release.tag}>Comprobar si hay una versión más reciente</button>
@@ -40,7 +41,7 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
       </p>
       <h2 id="titre-poste">Aplicación de escritorio</h2>
       <p class="texte-secondaire">Cada instalador coloca la aplicación, el núcleo, la línea de comandos y el host de la extensión en el mismo directorio, junto con el manifiesto firmado de los clientes.</p>
-      <div class="grille grille-3 cartes" data-cartes>
+      <div class="cartes" data-cartes>
         {poste.map((t) => <CarteTelechargement target={t} />)}
       </div>
     </div>
@@ -50,7 +51,7 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
     <div class="conteneur">
       <h2 id="titre-serveur">Servidor hirzlad</h2>
       <p class="texte-secondaire">Para el modo Servidor: sincronización, casilleros compartidos, roles y registro de auditoría, en su propia máquina Linux. <a href={href('serveur', lang)}>Descubrir el modo Servidor</a>.</p>
-      <div class="grille grille-3 cartes">
+      <div class="cartes">
         {serveur.map((t) => <CarteTelechargement target={t} />)}
       </div>
     </div>
@@ -60,7 +61,7 @@ const msi = release.assets.find((a) => /\.msi$/.test(a.name))?.name ?? 'Hirzla_<
     <div class="conteneur">
       <h2 id="titre-mobile">Teléfonos</h2>
       <p class="texte-secondaire">Las aplicaciones móviles aún no se han publicado: no existe ningún enlace a las tiendas.</p>
-      <div class="grille grille-3 cartes">
+      <div class="cartes">
         {mobileTargetsFor(lang).map((t) => <CarteTelechargement target={t} />)}
       </div>
     </div>
@@ -140,9 +141,8 @@ shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
         <p>Free code signing provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
       ) : (
         <p>
-          Los instaladores de Windows aún no están firmados con un certificado Authenticode. Hay en
-          curso una solicitud de firma gratuita ante la SignPath Foundation; el proceso de
-          publicación está listo para utilizarla en cuanto se acepte.
+          Los instaladores de Windows aún no están firmados con un certificado Authenticode. Compruebe
+          la suma SHA-256 y la procedencia del archivo antes de instalarlo.
         </p>
       )}
       <p>Qué se firma, quién lo firma y cómo: <a href={href('codeSigning', lang)} hreflang="en">code signing policy de Hirzla</a> (en inglés).</p>
@@ -153,9 +153,10 @@ shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
 </Base>
 
 <style>
-  .cartes { margin-top: 1.75rem; align-items: start; }
+  .cartes { margin-top: 2rem; border-bottom: 1px solid var(--hz-bordure); }
   .mobile-avis { margin-bottom: 2rem; }
-  .verifier { display: grid; gap: 2.5rem; }
+  @media (hover: hover) and (pointer: fine) { .mobile-avis { display: none; } }
+  .verifier { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   @media (min-width: 64rem) { .verifier { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; } .fichiers { position: sticky; top: calc(var(--hz-entete) + 1.5rem); } }
   .fichiers ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.6rem; }
   .fichiers li { overflow-wrap: anywhere; }
@@ -163,6 +164,6 @@ shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
   .fichiers details { margin-bottom: 1rem; }
   .fichiers summary { cursor: pointer; font-family: var(--hz-font-titre); }
   .fichiers details ul { margin-top: 0.75rem; }
-  .commentaire { color: var(--hz-texte-secondaire); }
+  .commentaire { color: var(--hz-brume); }
   [data-resultat-version]:empty { display: none; }
 </style>

@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PageHeader from '../../../components/PageHeader.astro';
+import SchemaCles from '../../../components/SchemaCles.astro';
 import SchemaCouches from '../../../components/SchemaCouches.astro';
 import Cta from '../../../components/Cta.astro';
 import { repoFile, docs, REPO_URL } from '../../../config';
@@ -79,7 +80,7 @@ const page = {
 <Base route="securite" title="Sicurezza e crittografia post-quantistica"
   description="Crittografia ibrida post-quantistica (ML-KEM-1024, ML-DSA-87), nucleo isolato, modello di minaccia, rischi dichiarati: la sicurezza di Hirzla."
   crumbs={[{ name: 'Sicurezza', href: href('securite', lang) }]} jsonLd={[page]}>
-  <PageHeader eyebrow="Sicurezza e innovazione" title="Come Hirzla protegge i vostri segreti" grid
+  <PageHeader title="Come Hirzla protegge i vostri segreti"
     lead="Hirzla cifra tutto sulla vostra postazione con una crittografia ibrida, classica e post-quantistica: per leggere un segreto bisogna violarle entrambe. Le chiavi vivono solo in un processo isolato, il server non può leggere nulla e ogni file distribuito è verificabile." />
 
   <nav class="conteneur sommaire" aria-label="In questa pagina">
@@ -118,7 +119,7 @@ const page = {
     </div>
   </section>
 
-  <section class="section fond-grille" id="hybride" aria-labelledby="t-hybride">
+  <section class="section" id="hybride" aria-labelledby="t-hybride">
     <div class="conteneur">
       <h2 id="t-hybride">La combinazione ibrida, in parole semplici</h2>
       <p class="chapeau">
@@ -146,10 +147,11 @@ const page = {
         <h2 id="t-cles">La gerarchia delle chiavi</h2>
         <p class="texte-secondaire">Ogni livello protegge il successivo. I dati associati di ogni cifratura vincolano l’armadietto, un identificativo di blocco opaco, l’autore e l’epoca: un blocco spostato o riprodotto altrove non si decifra.</p>
         <p class="texte-secondaire">Lato server, una chiave radice sotto sigillo cifra una seconda volta l’archiviazione. Non apre alcun segreto.</p>
+        <SchemaCles />
       </div>
       <ol class="cles">
         {cles.map(([t, d], i) => (
-          <li class="apparait"><span class="cle-niveau mono">{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></li>
+          <li><span class="cle-niveau">{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></li>
         ))}
       </ol>
     </div>
@@ -203,7 +205,7 @@ const page = {
       <p class="chapeau">Nessun software protegge da tutto. Ecco ciò che Hirzla non copre, o non copre del tutto, e che cosa lo limita. L’elenco completo è pubblico.</p>
       <dl class="residuels">
         {residuels.map(([r, b]) => (
-          <div class="carte apparait"><dt><span class="etat etat-alerte"><span class="visually-hidden">Rischio: </span></span>{r}</dt><dd>{b}</dd></div>
+          <div class="carte"><dt><span class="etat etat-alerte"><span class="visually-hidden">Rischio: </span></span>{r}</dt><dd>{b}</dd></div>
         ))}
       </dl>
       <p><a href={repoFile('docs/modele-de-menace.md')}>Leggere il modello di minaccia completo e tutti i rischi dichiarati</a> {inFrench}</p>
@@ -254,21 +256,21 @@ const page = {
 </Base>
 
 <style>
-  .sommaire { padding-top: 1.5rem; }
-  .sommaire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .sommaire a { display: inline-block; padding: 0.35rem 0.85rem; border-radius: 999px; background: var(--hz-surface-2); color: var(--hz-texte); text-decoration: none; font: 500 0.9rem/1.3 var(--hz-font-titre); }
-  .sommaire a:hover { background: var(--hz-survol); }
+  .sommaire { padding-block: 1.1rem; }
+  .sommaire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+  .sommaire a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--hz-texte); font: 500 1rem/1.3 var(--hz-font-titre); text-decoration-color: var(--hz-bord-controle); }
+  .sommaire a:hover { text-decoration-color: currentColor; }
   .tableau { margin-block: 1.5rem 2rem; }
   .formule { margin: 1.5rem 0; font-size: 0.85rem; }
   #hybride :global(.couches) { margin-top: 2rem; }
   .cles-grille { display: grid; gap: 2.5rem; }
   @media (min-width: 64rem) { .cles-grille { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; } }
-  .cles { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
-  .cles li { display: flex; gap: 1rem; align-items: flex-start; background: var(--hz-surface-2); border-radius: var(--hz-rayon); padding: 1rem 1.15rem; }
-  .cles li:nth-child(2) { margin-left: 1rem; } .cles li:nth-child(3) { margin-left: 2rem; } .cles li:nth-child(4) { margin-left: 3rem; } .cles li:nth-child(5) { margin-left: 4rem; }
-  @media (max-width: 40rem) { .cles li { margin-left: 0 !important; } }
-  .cles p { margin: 0.2rem 0 0; color: var(--hz-texte-secondaire); font-size: 0.95rem; }
-  .cle-niveau { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; background: var(--hz-fond); color: var(--hz-repere); font-size: 0.9rem; }
+  .cles { list-style: none; padding: 0; margin: 0; }
+  .cles li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); padding: 1.4rem 0; margin: 0; border-bottom: 1px solid var(--hz-bordure); }
+  .cles li:first-child { padding-top: 0; }
+  .cles strong { font: 500 1.35rem/1.25 var(--hz-font-titre); letter-spacing: -0.01em; }
+  .cles p { margin: 0.4rem 0 0; color: var(--hz-texte-secondaire); }
+  .cle-niveau { font: 500 1.9rem/1 var(--hz-font-titre); color: var(--hz-repere); }
   .liste-points { padding-left: 1.2rem; display: grid; gap: 0.7rem; }
   .residuels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-top: 1.5rem; }
   .residuels dt { font: 500 1.02rem/1.35 var(--hz-font-titre); display: flex; gap: 0.5rem; align-items: baseline; margin-bottom: 0.5rem; }

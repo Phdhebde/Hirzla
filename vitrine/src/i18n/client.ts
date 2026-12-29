@@ -11,8 +11,6 @@ interface ClientStrings {
   copy: string;
   copyFailedSelect: string;
   downloadFor: (os: string) => string;
-  sealed: string;
-  unlocked: string;
   querying: string;
   newer: (v: string) => string;
   seeNewer: (v: string) => string;
@@ -37,8 +35,6 @@ const STRINGS: Record<Lang, ClientStrings> = {
     copy: 'Copier',
     copyFailedSelect: 'Copie impossible : sélectionnez la valeur',
     downloadFor: (os) => `Télécharger pour ${os}`,
-    sealed: 'Coffre scellé',
-    unlocked: 'Coffre ouvert',
     querying: 'Interrogation de GitHub…',
     newer: (v) => `La version ${v} est publiée. `,
     seeNewer: (v) => `Voir la version ${v} sur GitHub`,
@@ -59,8 +55,6 @@ const STRINGS: Record<Lang, ClientStrings> = {
     copy: 'Copy',
     copyFailedSelect: 'Copy failed: select the value',
     downloadFor: (os) => `Download for ${os}`,
-    sealed: 'Vault sealed',
-    unlocked: 'Vault unlocked',
     querying: 'Asking GitHub…',
     newer: (v) => `Version ${v} is published. `,
     seeNewer: (v) => `See version ${v} on GitHub`,
@@ -81,8 +75,6 @@ const STRINGS: Record<Lang, ClientStrings> = {
     copy: 'Copiar',
     copyFailedSelect: 'No se pudo copiar: seleccione el valor',
     downloadFor: (os) => `Descargar para ${os}`,
-    sealed: 'Bóveda sellada',
-    unlocked: 'Bóveda desbloqueada',
     querying: 'Consultando GitHub…',
     newer: (v) => `La versión ${v} está publicada. `,
     seeNewer: (v) => `Ver la versión ${v} en GitHub`,
@@ -103,8 +95,6 @@ const STRINGS: Record<Lang, ClientStrings> = {
     copy: 'Copia',
     copyFailedSelect: 'Copia non riuscita: selezioni il valore',
     downloadFor: (os) => `Scarica per ${os}`,
-    sealed: 'Cassaforte sigillata',
-    unlocked: 'Cassaforte sbloccata',
     querying: 'Interrogazione di GitHub…',
     newer: (v) => `La versione ${v} è pubblicata. `,
     seeNewer: (v) => `Vedere la versione ${v} su GitHub`,
@@ -125,8 +115,6 @@ const STRINGS: Record<Lang, ClientStrings> = {
     copy: 'Kopieren',
     copyFailedSelect: 'Kopieren nicht möglich: Wählen Sie den Wert aus',
     downloadFor: (os) => `Für ${os} herunterladen`,
-    sealed: 'Tresor versiegelt',
-    unlocked: 'Tresor entsperrt',
     querying: 'GitHub wird abgefragt…',
     newer: (v) => `Version ${v} ist veröffentlicht. `,
     seeNewer: (v) => `Version ${v} auf GitHub ansehen`,

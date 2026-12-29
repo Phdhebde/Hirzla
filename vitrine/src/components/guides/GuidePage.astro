@@ -6,6 +6,7 @@ import { abs, PUBLISHER_ID, SOFTWARE_ID } from '../../lib/schema';
 import { guideLang, guideUrl, guideAlternates, type Guide } from '../../lib/guides';
 import { LANG_INFO } from '../../i18n/langs';
 import { path } from '../../i18n/routes';
+import { typo } from '../../lib/typo';
 import { t } from '../../i18n/ui';
 import { formatDate } from '../../lib/release';
 
@@ -37,15 +38,13 @@ const article = {
 <Base title={d.title} description={d.description} ogType="article" alternates={guideAlternates(guide, all)}
   crumbs={[{ name: g.crumb, href: path('guides', lang) }, { name: d.title, href: url }]} jsonLd={[article]}>
   <article class="guide">
-    <header class="conteneur guide-tete">
-      <p class="surtitre">{g.eyebrow}</p>
-      <h1>{d.h1}</h1>
-      <p class="reponse">{d.answer}</p>
-      <p class="petit texte-secondaire">
+    <header class="guide-tete scene-sombre"><div class="conteneur">
+      <h1>{typo(d.h1)}</h1>
+      <p class="dates texte-secondaire">
         {g.published} <time datetime={iso(d.datePublished)}>{fmt(d.datePublished)}</time>
         {iso(d.dateModified) !== iso(d.datePublished) && <> · {g.updated} <time datetime={iso(d.dateModified)}>{fmt(d.dateModified)}</time></>}
       </p>
-    </header>
+    </div></header>
     <div class="conteneur guide-corps">
       {toc.length > 2 && (
         <nav class="sommaire" aria-label={g.tocLabel} data-sommaire>
@@ -54,6 +53,10 @@ const article = {
         </nav>
       )}
       <div class="prose">
+        <section class="reponse" aria-labelledby="reponse-courte">
+          <h2 id="reponse-courte">{g.shortAnswer}</h2>
+          <p>{typo(d.answer)}</p>
+        </section>
         <Content />
         {d.sources.length > 0 && (
           <section aria-labelledby="sources">
@@ -76,15 +79,17 @@ const article = {
   </article>
 </Base>
 <style>
-  .guide-tete { padding-block: 1.5rem 1rem; }
-  .guide-tete h1 { max-width: 24ch; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.3rem); }
-  .reponse { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); max-width: 46rem; line-height: 1.55; }
-  .guide-corps { display: grid; gap: 2.5rem; padding-bottom: 4rem; }
-  @media (min-width: 70rem) { .guide-corps { grid-template-columns: 15rem minmax(0, 1fr); } .sommaire { position: sticky; top: calc(var(--hz-entete) + 1.5rem); align-self: start; } }
-  .sommaire { font-size: 0.92rem; }
+  .guide-tete { padding-block: clamp(2.5rem, 5vw, 5rem) clamp(3rem, 6vw, 5rem); }
+  .guide-tete h1 { max-width: 18ch; margin-bottom: 0; }
+  .dates { margin: 1.5rem 0 0; }
+  .reponse { background: var(--hz-surface-2); border-radius: var(--hz-rayon-bloc); padding: clamp(1.5rem, 3vw, 2.5rem); margin-bottom: 3.5rem; }
+  .reponse h2 { margin: 0 0 0.6rem; font-size: 1.2rem; line-height: 1.3; letter-spacing: -0.01em; }
+  .reponse p { margin: 0; font: 400 clamp(1.2rem, 1.05rem + 0.6vw, 1.55rem)/1.45 var(--hz-font-titre); letter-spacing: -0.01em; }
+  .guide-corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem clamp(3rem, 7vw, 7rem); padding-block: clamp(2.5rem, 5vw, 5rem); }
+  @media (min-width: 70rem) { .guide-corps { grid-template-columns: 17rem minmax(0, 1fr); } .sommaire { position: sticky; top: calc(var(--hz-entete) + 1.5rem); align-self: start; } }
   .sommaire-titre { font-family: var(--hz-font-titre); color: var(--hz-texte-secondaire); margin-bottom: 0.5rem; }
-  .sommaire ol { padding-left: 1.1rem; margin: 0; display: grid; gap: 0.4rem; }
-  .sommaire a { color: var(--hz-texte); text-decoration: none; }
+  .sommaire ol { list-style: none; padding: 0; margin: 0; }
+  .sommaire a { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.4rem; border-bottom: 1px solid var(--hz-bordure); color: var(--hz-texte); text-decoration: none; font: 500 1rem/1.3 var(--hz-font-titre); }
   .sommaire a:hover { text-decoration: underline; }
   .liens-produit ul { margin-bottom: 0; }
   .prose :global(table) { display: block; overflow-x: auto; }

@@ -87,8 +87,10 @@ function toText(html) {
   let m = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? '';
   m = m.replace(/<(script|style|svg|template|noscript|picture|button)[\s\S]*?<\/\1>/g, '')
     .replace(/<nav[^>]*(aria-label="(Sommaire|Fil)[^"]*"|data-sommaire)[^>]*>[\s\S]*?<\/nav>/g, '')
+    // State of the home page animation: means nothing without it.
+    .replace(/<div class="etats[^>]*>[\s\S]*?<\/div>\s*<\/div>/g, '')
     .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (_, href, t) => {
-      const text = t.replace(/<[^>]+>/g, '').trim();
+      const text = t.replace(/<\/(strong|span|p|h\d)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
       if (!text) return '';
       const url = href.startsWith('/') ? SITE + href : href;
       return url.startsWith('http') && !href.startsWith('#') ? `[${text}](${url})` : text;
@@ -105,7 +107,7 @@ function toText(html) {
     .replace(/<br\s*\/?>/g, '\n')
     .replace(/<code[^>]*>([\s\S]*?)<\/code>/g, '`$1`')
     .replace(/<[^>]+>/g, '');
-  return decode(m).replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return decode(m).replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n-\s*\n+(#+ )?/g, '\n- ').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 const pages = [];

@@ -5,7 +5,7 @@
  * - "Vérifier une version plus récente": asks the GitHub API, only on click, and shows a
  *   link to the newer release page. Never called automatically.
  */
-import { detectOs } from './os';
+import { detectOs, OS_LABEL } from './os';
 import { strings } from '../i18n/client';
 
 const T = strings();
@@ -26,6 +26,13 @@ if (os === 'android' || os === 'ios') {
     if (tag) tag.hidden = false;
     const btn = card.querySelector<HTMLElement>('[data-bouton-telecharger]');
     btn?.classList.replace('bouton-contour', 'bouton-principal');
+    // The first of them also gets the main button at the top of the page.
+    const main = document.querySelector<HTMLAnchorElement>('[data-telecharger-principal]');
+    if (main?.hidden && btn instanceof HTMLAnchorElement) {
+      main.href = btn.href;
+      main.textContent = id === 'deb' ? `${T.downloadFor(OS_LABEL[os])} (.deb)` : T.downloadFor(OS_LABEL[os]);
+      main.hidden = false;
+    }
   }
 }
 

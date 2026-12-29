@@ -31,6 +31,20 @@ node tests/serve-dist.mjs   # sert dist/ avec les en-têtes de .htaccess (CSP r�
    leur index `sitemap.xml` (dates réelles tirées de git), `llms.txt` et `llms-full.txt` par
    langue générés depuis les pages, `500.html`.
 
+## L'accueil
+
+- Textes des cinq langues dans `src/data/accueil/` (même forme pour toutes, `types.ts`), page
+  dans `src/components/accueil/Accueil.astro`, styles dans `src/styles/accueil.css`.
+- Tout le contenu est dans le HTML. `src/scripts/accueil.ts` y ajoute l'ouverture animée, la
+  recherche (réponses déjà dans la page, rien n'est envoyé), le choix du profil et la
+  démonstration du serveur aveugle (chiffrement WebCrypto dans le navigateur).
+- La scène 3D (`src/scripts/vault3d.ts`, three.js) ne se charge ni avec un mouvement réduit, ni en
+  économie de données, ni sur un appareil modeste ou sans carte graphique ; sur téléphone, seulement au premier geste.
+  `?sans-3d` montre la version immobile.
+- L'image fixe `src/assets/coffre-scelle.png` est un rendu de la même scène : après un changement
+  de la scène, `node scripts/render-poster.mjs` (`PW_CHROMIUM` pour un Chromium déjà installé).
+- Les autres pages suivent la même direction, sans effet au défilement.
+
 ## Contrôles
 
 | Commande | Ce qu'elle vérifie |
@@ -51,7 +65,7 @@ Tout tourne en CI (`.github/workflows/vitrine.yml`) sur chaque demande de fusion
 | Constante | Rôle |
 | --- | --- |
 | `DOCS_URL` | Adresse de la documentation. Passer à `https://docs.hirzla.fr` quand le DNS pointe vers GitHub Pages : une ligne, puis un nouveau build |
-| `SIGNPATH_ACTIVE` | `true` quand la SignPath Foundation a accepté le projet : la phrase « Free code signing provided by SignPath.io, certificate by SignPath Foundation » devient effective (accueil, téléchargement, `/code-signing-policy/`) |
+| `SIGNPATH_ACTIVE` | `true` quand la SignPath Foundation a accepté le projet : la phrase « Free code signing provided by SignPath.io, certificate by SignPath Foundation » devient effective (téléchargement, `/code-signing-policy/`). Demande refusée le 2026-12-13 : reste à `false` |
 | `WINDOWS_SIGNED` | `true` quand le MSI publié porte une signature Authenticode : l'avertissement SmartScreen disparaît de la page Télécharger |
 | `CONTACT_EMAIL`, `ENTITY_DESCRIPTION`, `ENTITY_DESCRIPTIONS` | Adresse de contact ; description courte de Hirzla, identique partout (une par langue) |
 

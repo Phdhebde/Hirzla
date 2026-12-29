@@ -28,7 +28,6 @@ export function navFor(lang: Lang): Nav {
       { href: href('generateur', lang), label: n.generateur, description: n.generateurDesc },
     ],
     end: [
-      { href: href('telecharger', lang), label: n.telecharger },
       { href: docs('/', lang), label: n.documentation, external: true },
       { href: href('contact', lang), label: n.contact },
     ],

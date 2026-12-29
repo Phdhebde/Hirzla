@@ -1,6 +1,6 @@
 // Language switcher (header and footer), hreflang and the single 404 page.
 import { test, expect } from '@playwright/test';
-import { translatedPages } from './helpers';
+import { openTools, translatedPages } from './helpers';
 
 const OTHERS = ['en', 'es', 'it', 'de'].filter((l) => translatedPages(l).includes(`/${l}/`));
 
@@ -25,6 +25,7 @@ test.describe('several languages', () => {
     await page.goto('/');
     const sw = page.locator('[data-langues]');
     await expect(sw).toHaveCount(1);
+    await openTools(page);
     await sw.locator('summary').click();
     const links = sw.locator('a');
     await expect(links).toHaveCount(OTHERS.length + 1);
@@ -77,6 +78,7 @@ test.describe('without JavaScript', () => {
   test('the switcher opens', async ({ page }) => {
     test.skip(OTHERS.length === 0, 'no translated page is built yet');
     await page.goto('/');
+    await openTools(page);
     await page.locator('[data-langues] summary').click();
     await expect(page.locator(`[data-langues] a[hreflang="${OTHERS[0]}"]`)).toBeVisible();
   });

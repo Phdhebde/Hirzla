@@ -87,20 +87,6 @@ const fr = {
     secondary: 'Comprendre la sécurité',
   },
 
-  hero: {
-    eyebrow: 'Logiciel libre · Windows, macOS, Linux',
-    title: 'Coffre-fort de mots de passe post‑quantique, libre et gratuit.',
-    lead: 'Seul sur un poste, ou relié à un serveur qui ne peut rien lire.',
-    download: 'Télécharger',
-    security: 'Comprendre la sécurité',
-    facts: ['Sans compte ni télémétrie', 'ML-KEM-1024 + ECDH P-384', 'Licence AGPL-3.0'],
-    sealed: 'Coffre scellé',
-    gyro: 'Suivre l’inclinaison du téléphone',
-    illustrationAlt: 'Une porte de coffre-fort hexagonale en métal sombre',
-    illustration: 'Deux anneaux hexagonaux, la couche classique et la couche post-quantique, entourent un noyau orange. Au défilement, la porte se ferme, les anneaux se resserrent sans aligner leurs ouvertures, les pênes se verrouillent et le noyau passe de l’état ouvert à l’état scellé.',
-    next: 'Découvrir les deux modes',
-  },
-
   card: {
     yourSystem: 'Votre système',
     upcomingState: 'En développement, pas encore publiée',
@@ -156,7 +142,7 @@ const fr = {
   },
 
   guide: {
-    eyebrow: 'Guide',
+    shortAnswer: 'La réponse courte',
     published: 'Publié le',
     updated: 'mis à jour le',
     toc: 'Sommaire',
@@ -170,7 +156,6 @@ const fr = {
   guidesIndex: {
     title: 'Guides sur les mots de passe',
     description: 'Guides pratiques et datés : choisir un gestionnaire de mots de passe, stocker et partager ses mots de passe, phrase de passe, TOTP, passkeys.',
-    eyebrow: 'Ressources',
     lead: 'Des réponses précises et datées aux questions que l’on se pose sur les mots de passe : où les ranger, comment les choisir, les partager, les migrer, et ce que change l’ordinateur quantique.',
     faq: 'Questions fréquentes',
     faqText: 'Les réponses directes, regroupées par thème.',
@@ -287,20 +272,6 @@ const en: UiStrings = {
     secondary: 'Understand the security',
   },
 
-  hero: {
-    eyebrow: 'Free and open source · Windows, macOS, Linux',
-    title: 'Post‑quantum password vault, free and open source.',
-    lead: 'On its own on one computer, or connected to a server that cannot read anything.',
-    download: 'Download',
-    security: 'Understand the security',
-    facts: ['No account, no telemetry', 'ML-KEM-1024 + ECDH P-384', 'AGPL-3.0 licence'],
-    sealed: 'Vault sealed',
-    gyro: 'Follow the tilt of the phone',
-    illustrationAlt: 'A hexagonal vault door in dark metal',
-    illustration: 'Two hexagonal rings, the classical layer and the post-quantum layer, surround an orange core. As you scroll, the door closes, the rings tighten without aligning their openings, the bolts lock and the core goes from unlocked to sealed.',
-    next: 'Discover the two modes',
-  },
-
   card: {
     yourSystem: 'Your system',
     upcomingState: 'In development, not yet published',
@@ -355,7 +326,7 @@ const en: UiStrings = {
   },
 
   guide: {
-    eyebrow: 'Guide',
+    shortAnswer: 'The short answer',
     published: 'Published on',
     updated: 'updated on',
     toc: 'Contents',
@@ -369,7 +340,6 @@ const en: UiStrings = {
   guidesIndex: {
     title: 'Password guides',
     description: 'Practical, dated guides: choosing a password manager, storing and sharing passwords, passphrases, TOTP and passkeys.',
-    eyebrow: 'Resources',
     lead: 'Precise, dated answers to the questions people ask about passwords: where to keep them, how to choose them, share them, migrate them, and what quantum computers change.',
     faq: 'Frequently asked questions',
     faqText: 'Direct answers, grouped by topic.',
@@ -483,20 +453,6 @@ const es: UiStrings = {
     secondary: 'Entender la seguridad',
   },
 
-  hero: {
-    eyebrow: 'Software libre · Windows, macOS, Linux',
-    title: 'Bóveda de contraseñas poscuántica, libre y gratuita.',
-    lead: 'Sola en un equipo, o conectada a un servidor que no puede leer nada.',
-    download: 'Descargar',
-    security: 'Entender la seguridad',
-    facts: ['Sin cuenta ni telemetría', 'ML-KEM-1024 + ECDH P-384', 'Licencia AGPL-3.0'],
-    sealed: 'Bóveda sellada',
-    gyro: 'Seguir la inclinación del teléfono',
-    illustrationAlt: 'Una puerta de caja fuerte hexagonal de metal oscuro',
-    illustration: 'Dos anillos hexagonales, la capa clásica y la capa poscuántica, rodean un núcleo naranja. Al desplazarse, la puerta se cierra, los anillos se estrechan sin alinear sus aberturas, los pestillos se bloquean y el núcleo pasa del estado desbloqueado al estado sellado.',
-    next: 'Descubrir los dos modos',
-  },
-
   card: {
     yourSystem: 'Su sistema',
     upcomingState: 'En desarrollo, aún no publicada',
@@ -551,7 +507,7 @@ const es: UiStrings = {
   },
 
   guide: {
-    eyebrow: 'Guía',
+    shortAnswer: 'La respuesta breve',
     published: 'Publicada el',
     updated: 'actualizada el',
     toc: 'Índice',
@@ -565,7 +521,6 @@ const es: UiStrings = {
   guidesIndex: {
     title: 'Guías sobre contraseñas',
     description: 'Guías prácticas y fechadas: elegir un gestor de contraseñas, guardar y compartir contraseñas, frases de contraseña, TOTP y passkeys.',
-    eyebrow: 'Recursos',
     lead: 'Respuestas precisas y fechadas a las preguntas que se plantean sobre las contraseñas: dónde guardarlas, cómo elegirlas, compartirlas, migrarlas y qué cambia el ordenador cuántico.',
     faq: 'Preguntas frecuentes',
     faqText: 'Las respuestas directas, agrupadas por tema.',
@@ -679,20 +634,6 @@ const it: UiStrings = {
     secondary: 'Capire la sicurezza',
   },
 
-  hero: {
-    eyebrow: 'Software libero · Windows, macOS, Linux',
-    title: 'Cassaforte per password post‑quantistica, libera e gratuita.',
-    lead: 'Da sola su una postazione, o collegata a un server che non può leggere nulla.',
-    download: 'Scarica',
-    security: 'Capire la sicurezza',
-    facts: ['Senza account né telemetria', 'ML-KEM-1024 + ECDH P-384', 'Licenza AGPL-3.0'],
-    sealed: 'Cassaforte sigillata',
-    gyro: 'Seguire l’inclinazione del telefono',
-    illustrationAlt: 'Una porta blindata esagonale in metallo scuro',
-    illustration: 'Due anelli esagonali, lo strato classico e lo strato post-quantistico, circondano un nucleo arancione. Scorrendo la pagina, la porta si chiude, gli anelli si stringono senza allineare le aperture, i chiavistelli si bloccano e il nucleo passa dallo stato sbloccato allo stato sigillato.',
-    next: 'Scoprire le due modalità',
-  },
-
   card: {
     yourSystem: 'Il Suo sistema',
     upcomingState: 'In sviluppo, non ancora pubblicata',
@@ -747,7 +688,7 @@ const it: UiStrings = {
   },
 
   guide: {
-    eyebrow: 'Guida',
+    shortAnswer: 'La risposta breve',
     published: 'Pubblicata il',
     updated: 'aggiornata il',
     toc: 'Indice',
@@ -761,7 +702,6 @@ const it: UiStrings = {
   guidesIndex: {
     title: 'Guide sulle password',
     description: 'Guide pratiche e datate: scegliere un gestore di password, conservare e condividere le password, passphrase, TOTP e passkey.',
-    eyebrow: 'Risorse',
     lead: 'Risposte precise e datate alle domande che ci si pone sulle password: dove conservarle, come sceglierle, condividerle, migrarle, e che cosa cambia il computer quantistico.',
     faq: 'Domande frequenti',
     faqText: 'Le risposte dirette, raggruppate per argomento.',
@@ -875,20 +815,6 @@ const de: UiStrings = {
     secondary: 'Die Sicherheit verstehen',
   },
 
-  hero: {
-    eyebrow: 'Freie Software · Windows, macOS, Linux',
-    title: 'Postquantensicherer Passwort-Tresor, frei und kostenlos.',
-    lead: 'Allein auf einem Rechner oder verbunden mit einem Server, der nichts lesen kann.',
-    download: 'Herunterladen',
-    security: 'Die Sicherheit verstehen',
-    facts: ['Ohne Konto und Telemetrie', 'ML-KEM-1024 + ECDH P-384', 'Lizenz AGPL-3.0'],
-    sealed: 'Tresor versiegelt',
-    gyro: 'Der Neigung des Telefons folgen',
-    illustrationAlt: 'Eine sechseckige Tresortür aus dunklem Metall',
-    illustration: 'Zwei sechseckige Ringe, die klassische Schicht und die Post-Quanten-Schicht, umgeben einen orangefarbenen Kern. Beim Scrollen schließt sich die Tür, die Ringe ziehen sich zusammen, ohne ihre Öffnungen auszurichten, die Riegel rasten ein und der Kern wechselt vom entsperrten in den versiegelten Zustand.',
-    next: 'Die beiden Modi entdecken',
-  },
-
   card: {
     yourSystem: 'Ihr System',
     upcomingState: 'In Entwicklung, noch nicht veröffentlicht',
@@ -943,7 +869,7 @@ const de: UiStrings = {
   },
 
   guide: {
-    eyebrow: 'Ratgeber',
+    shortAnswer: 'Die kurze Antwort',
     published: 'Veröffentlicht am',
     updated: 'aktualisiert am',
     toc: 'Inhalt',
@@ -957,7 +883,6 @@ const de: UiStrings = {
   guidesIndex: {
     title: 'Ratgeber zu Passwörtern',
     description: 'Praktische, datierte Ratgeber: einen Passwort-Manager wählen, Passwörter speichern und teilen, Passphrasen, TOTP und Passkeys.',
-    eyebrow: 'Ressourcen',
     lead: 'Genaue, datierte Antworten auf die Fragen rund um Passwörter: wo man sie aufbewahrt, wie man sie wählt, teilt und umzieht, und was Quantencomputer ändern.',
     faq: 'Häufige Fragen',
     faqText: 'Die direkten Antworten, nach Thema geordnet.',
