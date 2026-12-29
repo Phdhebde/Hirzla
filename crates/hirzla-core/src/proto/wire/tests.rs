@@ -36,6 +36,7 @@ fn wire_enums_round_trip() {
         crate::profiles::proto::ProfileOp,
         crate::selfmode::proto::SelfOp,
         crate::server_mode::proto::ServerOp,
+        crate::ssh::proto::SshOp,
         crate::totp::proto::TotpOp,
         crate::transfer::proto::TransferOp,
     );
