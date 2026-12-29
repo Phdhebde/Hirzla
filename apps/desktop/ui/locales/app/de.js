@@ -169,6 +169,7 @@ export default /** @type {Record<string, string>} */ ({
   "unlock.withHello": "Mit Windows Hello öffnen",
   "unlock.withTouchId": "Mit Touch ID öffnen",
   "unlock.withKey": "Mit dem Sicherheitsschlüssel öffnen",
+  "unlock.plugKey": "Stecken Sie Ihren Sicherheitsschlüssel ein, um den Tresor damit zu öffnen.",
   "unlock.or": "oder mit dem Master-Passwort",
   "unlock.showPassword": "Master-Passwort anzeigen",
   "unlock.hidePassword": "Master-Passwort ausblenden",

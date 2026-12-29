@@ -663,6 +663,9 @@ async function poll() {
       showScreen("deverrouillage");
       void offerRecovery();
       void offerHardware();
+    } else if (s.state === "locked" && keyAwaited && !document.hidden) {
+      // A security key plugged in after the screen was shown.
+      void offerHardware(true);
     } else if (s.state === "unlocked" && currentScreen() !== (isSmall() ? "recherche" : "coffre") && !onboarding) {
       showError(byId("deverrouillage-erreur"), null);
       await openVault();
@@ -1014,63 +1017,122 @@ const HARDWARE_LABELS = {
   fido2: () => t("unlock.withKey"),
 };
 
+/** The system's own method usable here (Windows Hello or Touch ID). */
 /** @type {import("./api.js").UnlockMethod | null} */
-let hardwareMethod = null;
+let systemMethod = null;
+/** The enrolled security keys, when one can be used now: several are allowed (a spare one). */
+/** @type {import("./api.js").UnlockMethod[]} */
+let keyMethods = [];
+/** A security key is enrolled but none is plugged in: looked for again until one is. */
+let keyAwaited = false;
+let gestureRunning = false;
 
 /**
- * Offers the first hardware method usable on this workstation above the master password.
+ * Offers every hardware method usable on this workstation above the master password.
  * The gesture is never started by itself: the user asks for it.
+ * @param {boolean} [again]  A key is looked for again: what is typed and the focus are kept.
  */
-async function offerHardware() {
-  const box = byId("deverrouillage-materiel");
-  /** @type {HTMLInputElement} */ (byId("deverrouillage-pin")).value = "";
+async function offerHardware(again = false) {
+  const pin = /** @type {HTMLInputElement} */ (byId("deverrouillage-pin"));
+  if (!again) pin.value = "";
+  /** @type {import("./api.js").UnlockMethod[]} */
+  let methods = [];
   try {
-    const { methods } = await api.unlockMethods();
-    hardwareMethod = methods.find((m) => m.usable && m.kind in HARDWARE_LABELS) ?? null;
+    methods = (await api.unlockMethods()).methods.filter((m) => m.kind in HARDWARE_LABELS);
   } catch {
-    hardwareMethod = null;
+    // The master password stays.
   }
-  box.hidden = !hardwareMethod;
-  if (!hardwareMethod) return;
-  hardwareLabel(/** @type {HTMLButtonElement} */ (byId("deverrouillage-materiel-bouton")), hardwareMethod.kind);
-  byId("deverrouillage-pin-champ").hidden = !hardwareMethod.needs_pin;
-  (hardwareMethod.needs_pin ? byId("deverrouillage-pin") : byId("deverrouillage-materiel-bouton")).focus();
+  if (gestureRunning) return;
+  const keys = methods.filter((m) => m.kind === "fido2");
+  systemMethod = methods.find((m) => m.usable && m.kind !== "fido2") ?? null;
+  keyMethods = keys.filter((m) => m.usable);
+  keyAwaited = keys.length > 0 && keyMethods.length === 0;
+
+  const system = /** @type {HTMLButtonElement} */ (byId("deverrouillage-materiel-bouton"));
+  const key = /** @type {HTMLButtonElement} */ (byId("deverrouillage-cle-bouton"));
+  const withKey = keyMethods.length > 0;
+  const withPin = keyMethods.some((m) => m.needs_pin);
+  byId("deverrouillage-materiel").hidden = !systemMethod && !withKey;
+  byId("deverrouillage-cle-absente").hidden = !keyAwaited;
+  system.hidden = !systemMethod;
+  key.hidden = !withKey;
+  byId("deverrouillage-pin-champ").hidden = !withPin;
+  if (systemMethod) hardwareLabel(system, systemMethod.kind);
+  if (withKey) hardwareLabel(key, "fido2");
+  // One main action: the system's method when there is one.
+  key.classList.toggle("bouton-principal", !systemMethod);
+  key.classList.toggle("bouton-secondaire", !!systemMethod);
+  if (again) return;
+  if (systemMethod) system.focus();
+  else if (withKey) (withPin ? pin : key).focus();
 }
 
-byId("deverrouillage-materiel-bouton").addEventListener("click", async () => {
-  if (!hardwareMethod) return;
-  const method = hardwareMethod;
+/**
+ * Opens the vault with one of `methods`, all of the same kind.
+ * @param {HTMLButtonElement} button
+ * @param {import("./api.js").UnlockMethod[]} methods
+ */
+async function unlockWithHardware(button, methods) {
+  if (gestureRunning || methods.length === 0) return;
   const pin = /** @type {HTMLInputElement} */ (byId("deverrouillage-pin"));
   const error = byId("deverrouillage-erreur");
-  const button = /** @type {HTMLButtonElement} */ (byId("deverrouillage-materiel-bouton"));
-  if (method.needs_pin && !pin.value) {
+  const { kind } = methods[0];
+  if (methods.some((m) => m.needs_pin) && !pin.value) {
     showError(error, t("unlock.enterPin"));
     pin.focus();
     return;
   }
-  button.disabled = true;
+  const buttons = ["deverrouillage-materiel-bouton", "deverrouillage-cle-bouton"].map(
+    (id) => /** @type {HTMLButtonElement} */ (byId(id)),
+  );
+  gestureRunning = true;
+  for (const b of buttons) b.disabled = true;
   button.textContent = t("method.followSystem");
   showError(error, null);
+  /** @type {ApiError | null} */
+  let refusal = null;
   try {
-    await api.unlockWithMethod(method.rank, method.needs_pin ? pin.value : null);
-    await poll();
-  } catch (e) {
-    const err = asApiError(e);
-    if (err.code === "already_unlocked") {
-      await poll();
-    } else if (err.code === "pin_required") {
-      byId("deverrouillage-pin-champ").hidden = false;
-      showError(error, err.message);
-      pin.focus();
-    } else if (!onGlobalError(err)) {
-      showError(error, t("unlock.hardwareFailed", { error: err.message }));
-      if (err.code !== "method_cancelled") byId("deverrouillage-mdp").focus();
+    for (const method of methods) {
+      try {
+        await api.unlockWithMethod(method.rank, method.needs_pin ? pin.value : null);
+        refusal = null;
+      } catch (e) {
+        refusal = asApiError(e);
+      }
+      // The key plugged in may be another of the enrolled ones: only then, try the next.
+      if (refusal?.code !== "method_invalidated") break;
     }
   } finally {
     pin.value = "";
-    button.disabled = false;
-    hardwareLabel(button, method.kind);
+    gestureRunning = false;
+    for (const b of buttons) b.disabled = false;
+    hardwareLabel(button, kind);
   }
+  if (!refusal || refusal.code === "already_unlocked") {
+    await poll();
+  } else if (refusal.code === "pin_required") {
+    byId("deverrouillage-pin-champ").hidden = false;
+    showError(error, refusal.message);
+    pin.focus();
+  } else if (!onGlobalError(refusal)) {
+    showError(error, t("unlock.hardwareFailed", { error: refusal.message }));
+    // The key was unplugged since: say so, and wait for it.
+    if (refusal.code === "method_unavailable") await offerHardware(true);
+    if (refusal.code !== "method_cancelled") byId("deverrouillage-mdp").focus();
+  }
+}
+
+byId("deverrouillage-materiel-bouton").addEventListener("click", (ev) => {
+  void unlockWithHardware(/** @type {HTMLButtonElement} */ (ev.currentTarget), systemMethod ? [systemMethod] : []);
+});
+byId("deverrouillage-cle-bouton").addEventListener("click", (ev) => {
+  void unlockWithHardware(/** @type {HTMLButtonElement} */ (ev.currentTarget), keyMethods);
+});
+// Enter in the PIN field uses the key; the form it is in submits the master password.
+byId("deverrouillage-pin").addEventListener("keydown", (ev) => {
+  if (ev.key !== "Enter" || ev.isComposing) return;
+  ev.preventDefault();
+  byId("deverrouillage-cle-bouton").click();
 });
 
 /**

@@ -164,14 +164,17 @@
       </div>
       <h1 data-i18n="common.unlockVault" class="titre-ecran" tabindex="-1">Ouvrir le coffre</h1>
       <p class="etat etat-scelle"><span class="forme forme-carre" aria-hidden="true"></span><span data-i18n="unlock.locked">Le coffre est verrouillé.</span></p>
-            <!-- Hardware method first, when one is usable on this workstation (ADR 0075). -->
+      <!-- Hardware methods first, those usable on this workstation (ADR 0075): the system's
+           own (Windows Hello, Touch ID), then the security key. -->
+      <p data-i18n="unlock.plugKey" id="deverrouillage-cle-absente" class="texte-secondaire" role="status" hidden>Branchez votre clé de sécurité pour ouvrir le coffre avec elle.</p>
       <div id="deverrouillage-materiel" class="pile" hidden>
+        <button data-i18n="unlock.withHello" id="deverrouillage-materiel-bouton" class="bouton bouton-principal bouton-large" type="button" hidden>Ouvrir avec Windows Hello</button>
         <label id="deverrouillage-pin-champ" class="champ" hidden>
           <span data-i18n="common.pinLabel" class="champ-libelle">Code PIN de la clé de sécurité</span>
           <input id="deverrouillage-pin" class="saisie saisie-mono" type="password" autocomplete="off"
                  spellcheck="false" maxlength="63">
         </label>
-        <button data-i18n="unlock.withHello" id="deverrouillage-materiel-bouton" class="bouton bouton-principal bouton-large" type="button">Ouvrir avec Windows Hello</button>
+        <button data-i18n="unlock.withKey" id="deverrouillage-cle-bouton" class="bouton bouton-principal bouton-large" type="button" hidden>Ouvrir avec la clé de sécurité</button>
         <p data-i18n="unlock.or" class="texte-secondaire separateur-ou">ou avec le mot de passe maître</p>
       </div>
       <label class="champ">

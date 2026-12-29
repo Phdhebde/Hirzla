@@ -166,7 +166,7 @@ p { margin: 0; }
 .ecran-centre .titre-ecran { text-align: left; }
 .ecran-centre .carte-etroite > .etat { align-self: flex-start; background: transparent; padding: 0; }
 .saisie.refusee, .saisie.refusee:hover { border-color: var(--hz-alerte); }
-#deverrouillage-materiel-bouton .icone { width: 19px; height: 19px; }
+:is(#deverrouillage-materiel-bouton, #deverrouillage-cle-bouton) .icone { width: 19px; height: 19px; }
 .ecran-centre .saisie { min-height: 48px; }
 .ecran-centre .bouton-icone { width: 48px; min-height: 48px; }
 

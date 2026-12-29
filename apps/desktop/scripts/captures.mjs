@@ -1264,6 +1264,32 @@ for (const theme of only && only !== "rapide" ? [] : themes) {
     await p.waitForFunction(() => document.activeElement?.id === "rapide-saisie");
     await p.close();
   }
+  // Touch ID and two security keys, none plugged in when the screen is shown: the key is
+  // offered beside Touch ID once plugged in, and Enter in the PIN field tries both keys.
+  p = await page(theme, "locked", undefined, undefined, {
+    mock: {
+      methods: [
+        { rank: 1, kind: "touchid", usable: true, needs_pin: false },
+        { rank: 2, kind: "fido2", usable: false, needs_pin: true, other: true },
+        { rank: 3, kind: "fido2", usable: false, needs_pin: true },
+      ],
+    },
+  });
+  await p.waitForSelector("#deverrouillage-cle-absente:not([hidden])");
+  check(await p.locator("#deverrouillage-cle-bouton").isHidden(), "clé absente proposée");
+  await shot(p, "66b-verrouille-cle-absente", theme);
+  await p.fill("#deverrouillage-mdp", "en cours");
+  await p.evaluate(() => window.__HIRZLA_METHODS__.forEach((m) => (m.usable = true)));
+  await p.waitForSelector("#deverrouillage-cle-bouton:not([hidden])");
+  check(await p.locator("#deverrouillage-materiel-bouton").isVisible(), "Touch ID n'est plus proposé");
+  check((await p.inputValue("#deverrouillage-mdp")) === "en cours", "saisie perdue quand la clé est branchée");
+  check((await p.evaluate(() => document.activeElement?.id)) === "deverrouillage-mdp", "focus pris quand la clé est branchée");
+  await shot(p, "66c-verrouille-touchid-et-cle", theme);
+  await p.fill("#deverrouillage-pin", "123456");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector("#ecran-coffre:not([hidden])");
+  check((await p.evaluate(() => window.__HIRZLA_RANKS__.join())) === "2,3", "les deux clés n'ont pas été essayées");
+  await p.close();
   // Creating a vault is for the usual window.
   p = await page(theme, "absent", undefined, undefined, { viewport: small });
   await p.waitForFunction(() => window.__HIRZLA_QUICK__.actions.includes("expand"));

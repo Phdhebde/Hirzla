@@ -213,6 +213,7 @@ const S = Object.assign(
   let kit = cfg.kit === undefined ? { kit: "3fa2c901", threshold: 2, count: 3 } : cfg.kit;
   // Hardware unlock methods (ADR 0075): the master password, then those enrolled.
   const methods = [{ rank: 0, kind: "password", usable: true, needs_pin: false }, ...(cfg.methods || [])];
+  window.__HIRZLA_METHODS__ = methods;
   const enrollable = cfg.enrollable || ["hello", "fido2"];
   // Windows Hello and Touch ID, off by default (ADR 0075 § 4).
   let classical = cfg.classical === true;
@@ -741,7 +742,13 @@ const S = Object.assign(
       methods.push({ rank, kind: a.kind, usable: true, needs_pin: false });
       return delay(rank);
     },
-    unlock_with_method: () => delay(undefined).then(() => { state = "unlocked"; }),
+    unlock_with_method: (a) => {
+      const m = methods.find((x) => x.rank === a.rank);
+      (window.__HIRZLA_RANKS__ ??= []).push(a.rank);
+      // `other`: an enrolled key that is not the one plugged in.
+      if (m?.other) return Promise.reject({ code: "method_invalidated", message: "Clé inconnue." });
+      return delay(undefined).then(() => { state = "unlocked"; });
+    },
     remove_unlock_method: (a) => { methods.splice(a.rank, 1); },
     // Erasing the active vault (ADR 0091): the vault is locked first, then the proof.
     erase_vault: (a) => {
