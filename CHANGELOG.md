@@ -8,7 +8,15 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
-## [Non publié]
+## [2.6.1] — 2026-12-29
+
+### Ouverture plus rapide
+
+- **Application de bureau, ligne de commande et mobiles** (HIR-121) : à l'ouverture d'un coffre qui a des
+  casiers partagés, les signatures sont vérifiées sur plusieurs cœurs à la fois. Elles le sont toujours
+  toutes. Le format du coffre ne change pas.
+- **Android** (HIR-120) : le noyau a la priorité de l'application tant qu'elle est à l'écran. L'ouverture
+  pouvait prendre une dizaine de secondes.
 
 ### Extension
 
