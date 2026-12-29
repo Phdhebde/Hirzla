@@ -61,6 +61,7 @@ Cmd remplace Ctrl.
 | Révéler, masquer | Ligne du champ | Ctrl+Maj+V |
 | Ouvrir le site | Bouton de la fiche, ligne de l'adresse, « Plus » | Ctrl+O |
 | Copier les coordonnées d'un profil | Bouton principal de la fiche : l'adresse postale, sinon le mail ; chaque coordonnée sur sa ligne | Entrée |
+| Ouvrir une connexion SSH ou SFTP | Bouton « Ouvrir » sur la ligne de la commande `ssh` ou `sftp` de la fiche | Aucun |
 | Copier ce que demande une connexion SSH ou RDP | Bouton principal de la fiche : le mot de passe, sinon la commande `ssh`, sinon l'identifiant ; hôte et commandes `ssh` et `sftp` sur leur ligne | Entrée |
 | Modifier | Bouton de la fiche | Ctrl+E |
 | Déplacer | Menu « Plus » | Ctrl+Maj+M |

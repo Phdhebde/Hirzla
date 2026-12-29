@@ -61,6 +61,7 @@ pub mod quick;
 pub mod selfmode;
 pub mod servermode;
 pub mod software_update;
+pub mod terminal;
 pub mod totp;
 pub mod transfer;
 pub mod tray;
@@ -142,6 +143,7 @@ pub fn run() -> Result<(), tauri::Error> {
             connections::create_connection,
             connections::connection_card,
             connections::copy_connection,
+            terminal::open_connection,
             connections::update_connection,
             connections::choose_ssh_key_file,
             connections::create_ssh_key,

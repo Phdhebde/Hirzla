@@ -110,26 +110,26 @@ Haga clic en **Modificar**. Deje la contraseña vacía para conservarla, o marqu
 **Borrar la contraseña actual**. Los demás campos se cambian
 directamente.
 
-## La bóveda no abre sesiones { #le-coffre-nouvre-pas-de-session }
+## Abrir una conexión SSH o SFTP { #le-coffre-nouvre-pas-de-session }
 
-Hirzla no inicia ningún cliente SSH ni de Escritorio remoto, no mantiene un agente SSH y no entrega
-la contraseña al cliente RDP. Para conectarse:
+En la ficha de una conexión SSH, **Abrir**, junto a «Terminal (SSH)» o «Archivos (SFTP)», inicia el
+cliente OpenSSH de su sistema en un terminal. **Copiar** da el mismo comando, para que lo pegue usted.
+No contiene ni la contraseña ni la clave.
 
-1. copie el usuario y la contraseña desde la ficha, o use **Escribir en una aplicación…** en la
-   ventana del cliente;
-2. compare la huella que muestra su cliente con la de la ficha;
-3. para una conexión con clave, use su propio archivo de clave.
+1. Para una conexión con contraseña, cópiela desde la ficha y péguela cuando el cliente la pida.
+2. Para una conexión con clave, el cliente usa **su propio archivo de clave** (`~/.ssh` o el agente de
+   su sistema), no la clave guardada en la bóveda.
+3. En la primera conexión, compare la huella que muestra el cliente con la de la ficha.
 
-La ficha de una conexión SSH ofrece los comandos `ssh` y `sftp` listos para usar, cada uno con su
-botón **Copiar**: péguelo en su terminal. No contiene ni la contraseña ni la clave.
+**Abrir** no aparece si un host de salto está roto, o si el host o el usuario contiene un espacio o un
+carácter especial. El cliente OpenSSH debe estar instalado en el equipo.
 
 En la línea de comandos, `hirzla connexion voir NOM` muestra el comando `ssh` correspondiente
 (`ssh -p PORT -J REBOND identifiant@hôte`), para copiarlo.
 
 !!! warning "Limitación"
-    La apertura de sesión desde la bóveda (cliente del sistema, agente SSH mantenido por el
-    núcleo, entrega de la contraseña al cliente RDP) no está programada ni especificada todavía:
-    el ADR 0067 la deja para una decisión posterior.
+    Hirzla todavía no mantiene un agente SSH: no se conecta con una clave de la bóveda. Tampoco
+    inicia un cliente de Escritorio remoto ni le entrega la contraseña.
 
 ## En la línea de comandos { #en-ligne-de-commande }
 

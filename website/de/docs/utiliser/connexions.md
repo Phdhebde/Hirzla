@@ -113,27 +113,28 @@ Klicken Sie auf **Bearbeiten**. Lassen Sie das Passwort leer, um es zu behalten,
 aktivieren Sie **Aktuelles Passwort löschen**. Die übrigen
 Felder lassen sich direkt ändern.
 
-## Der Tresor öffnet keine Sitzung { #le-coffre-nouvre-pas-de-session }
+## Eine SSH- oder SFTP-Verbindung öffnen { #le-coffre-nouvre-pas-de-session }
 
-Hirzla startet weder einen SSH-Client noch einen Remotedesktop-Client, betreibt keinen SSH-Agent
-und übergibt das Passwort nicht an den RDP-Client. So verbinden Sie sich:
+In der Detailansicht einer SSH-Verbindung startet **Öffnen** neben „Terminal (SSH)“ oder „Dateien
+(SFTP)“ den OpenSSH-Client Ihres Systems in einem Terminal. **Kopieren** liefert denselben Befehl zum
+Einfügen. Er enthält weder das Passwort noch den Schlüssel.
 
-1. Kopieren Sie Benutzername und Passwort aus der Detailansicht oder verwenden Sie **Saisir dans
-   une application…** im Fenster des Clients;
-2. vergleichen Sie den von Ihrem Client angezeigten Fingerabdruck mit dem in der Detailansicht;
-3. verwenden Sie für eine schlüsselbasierte Verbindung Ihre eigene Schlüsseldatei.
+1. Bei einer Verbindung mit Passwort kopieren Sie es aus der Detailansicht und fügen es ein, wenn der
+   Client danach fragt.
+2. Bei einer Verbindung mit Schlüssel verwendet der Client **Ihre eigene Schlüsseldatei** (`~/.ssh`
+   oder den Agenten Ihres Systems), nicht den Schlüssel im Tresor.
+3. Vergleichen Sie bei der ersten Verbindung den vom Client angezeigten Fingerabdruck mit dem in der
+   Detailansicht.
 
-Die Detailansicht einer SSH-Verbindung zeigt die fertigen Befehle `ssh` und `sftp`, jeweils mit
-der Schaltfläche **Kopieren**: Fügen Sie den Befehl in Ihr Terminal ein. Er enthält weder das
-Passwort noch den Schlüssel.
+**Öffnen** erscheint nicht, wenn ein Sprunghost defekt ist oder der Host oder Benutzername ein
+Leerzeichen oder Sonderzeichen enthält. Der OpenSSH-Client muss auf dem Computer installiert sein.
 
 Auf der Befehlszeile zeigt `hirzla connexion voir NOM` den passenden `ssh`-Befehl an
 (`ssh -p PORT -J REBOND identifiant@hôte`), den Sie abschreiben können.
 
 !!! warning "Einschränkung"
-    Das Öffnen einer Sitzung aus dem Tresor heraus (System-Client, vom Kern betriebener
-    SSH-Agent, Übergabe des Passworts an den RDP-Client) ist weder programmiert noch
-    spezifiziert: ADR 0067 verweist es auf eine spätere Entscheidung.
+    Hirzla betreibt noch keinen SSH-Agent: Es verbindet sich nicht mit einem Schlüssel aus dem Tresor.
+    Es startet auch keinen Remotedesktop-Client und übergibt ihm kein Passwort.
 
 ## Auf der Befehlszeile { #en-ligne-de-commande }
 

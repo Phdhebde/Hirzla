@@ -1,5 +1,6 @@
 //! The command line that opens a connection with the system's OpenSSH clients. It is shown or
-//! copied, never run, and holds no secret: neither the password nor the key.
+//! copied, or its arguments handed to the client by the desktop application (ADR 0109). It holds no
+//! secret: neither the password nor the key.
 
 use hirzla_vault::secret::SecretType;
 
@@ -12,6 +13,17 @@ pub enum Tool {
     Ssh,
     /// Its files: `sftp`.
     Sftp,
+}
+
+impl Tool {
+    /// Name of the program.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Tool::Ssh => "ssh",
+            Tool::Sftp => "sftp",
+        }
+    }
 }
 
 /// Whether `s` can be shown in a command without quoting.
@@ -55,6 +67,13 @@ fn jump_spec(j: &ResolvedLink) -> Option<String> {
 /// connection, a broken chain, or a value that would need quoting.
 #[must_use]
 pub fn command(card: &ConnectionCard, tool: Tool) -> Option<String> {
+    let arguments = arguments(card, tool)?;
+    Some(format!("{} {}", tool.name(), arguments.join(" ")))
+}
+
+/// The arguments of that command, one by one, under the same conditions.
+#[must_use]
+pub fn arguments(card: &ConnectionCard, tool: Tool) -> Option<Vec<String>> {
     if card.secret_type != SecretType::SshConnection {
         return None;
     }
@@ -62,13 +81,14 @@ pub fn command(card: &ConnectionCard, tool: Tool) -> Option<String> {
     if !shell_safe(host) || card.jumps.iter().any(|j| j.state != LinkState::Valid) {
         return None;
     }
-    let (name, port) = match tool {
-        Tool::Ssh => ("ssh", "-p"),
-        Tool::Sftp => ("sftp", "-P"),
-    };
-    let mut out = String::from(name);
+    let mut out = Vec::new();
     if card.effective_port != 22 {
-        out.push_str(&format!(" {port} {}", card.effective_port));
+        let port = match tool {
+            Tool::Ssh => "-p",
+            Tool::Sftp => "-P",
+        };
+        out.push(port.to_owned());
+        out.push(card.effective_port.to_string());
     }
     if !card.jumps.is_empty() {
         // The card lists the nearest jump host first; `-J` wants the first hop first.
@@ -78,23 +98,24 @@ pub fn command(card: &ConnectionCard, tool: Tool) -> Option<String> {
             .rev()
             .map(jump_spec)
             .collect::<Option<Vec<String>>>()?;
-        out.push_str(" -J ");
-        out.push_str(&specs.join(","));
+        out.push("-J".to_owned());
+        out.push(specs.join(","));
     }
-    out.push(' ');
+    let mut target = String::new();
     if let Some(u) = &card.fields.username {
         if !shell_safe(u) || u.contains(':') {
             return None;
         }
-        out.push_str(u);
-        out.push('@');
+        target.push_str(u);
+        target.push('@');
     }
     // `sftp` reads what follows a colon as a path: an IPv6 address takes brackets there.
     if tool == Tool::Sftp && host.contains(':') {
-        out.push_str(&format!("[{}]", host.as_str()));
+        target.push_str(&format!("[{}]", host.as_str()));
     } else {
-        out.push_str(host);
+        target.push_str(host);
     }
+    out.push(target);
     Some(out)
 }
 
@@ -174,6 +195,19 @@ mod tests {
             ssh_command(&c).unwrap(),
             "ssh -J max@[2001:db8::1]:2222,10.0.0.1 admin@web-01"
         );
+    }
+
+    #[test]
+    fn the_arguments_are_those_of_the_command() {
+        let mut c = card("web-01", Some(2200), Some("admin"));
+        c.jumps = vec![jump("Bastion", "10.0.0.1", 22, None)];
+        assert_eq!(
+            arguments(&c, Tool::Ssh).unwrap(),
+            ["-p", "2200", "-J", "10.0.0.1", "admin@web-01"]
+        );
+        // A value to quote gives no argument at all, not a cleaned one.
+        assert!(arguments(&card("web-01", None, Some("a b")), Tool::Ssh).is_none());
+        assert!(arguments(&card("-oProxyCommand", None, None), Tool::Ssh).is_none());
     }
 
     #[test]

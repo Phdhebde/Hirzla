@@ -362,6 +362,11 @@ for (const theme of only && only !== "self" ? [] : themes) {
   // Changing how a connection signs in says what saving takes away, and takes it away.
   await pick(p, "00000000000000000000000000000016");
   await p.waitForFunction(() => document.getElementById("fiche-champs")?.textContent?.includes("sftp -J marie@bastion.atelier-durand.fr:2222 sauvegarde@10.20.0.14"));
+  // « Ouvrir » names the connection and the client, never a command.
+  await p.click("#fiche-champs button[aria-label*='SFTP']:text-is('Ouvrir')");
+  const opened = await p.waitForFunction(() => window.__HIRZLA_MOCK_OPENED__).then((v) => v.jsonValue());
+  if (opened.client !== "sftp" || opened.target.id !== "00000000000000000000000000000016" || Object.keys(opened).length !== 2) errors.push(`${theme} : « Ouvrir » demande ${JSON.stringify(opened)}`);
+  await shot(p, "06o-ouvrir-une-connexion", theme);
   await p.click("#fiche-modifier");
   await p.waitForSelector("#dialogue-secret[open]");
   if (!(await p.isChecked("input[name='secret-auth'][value='both']"))) errors.push(`${theme} : mot de passe et clé ne sont pas « Les deux »`);

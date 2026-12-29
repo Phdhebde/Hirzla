@@ -105,26 +105,27 @@ La pastille **Connexions**, au-dessus de la liste, réunit les connexions SSH et
 Cliquez sur **Modifier**. Laissez le mot de passe vide pour le garder, ou cochez **Effacer le mot
 de passe actuel**. Les autres champs se changent directement.
 
-## Le coffre n'ouvre pas de session
+## Ouvrir une connexion SSH ou SFTP { #le-coffre-nouvre-pas-de-session }
 
-Hirzla ne lance ni client SSH ni client Bureau à distance, ne tient pas d'agent SSH et ne remet pas
-le mot de passe au client RDP. Pour vous connecter :
+Sur la fiche d'une connexion SSH, **Ouvrir** à côté de « Terminal (SSH) » ou de « Fichiers (SFTP) »
+lance le client OpenSSH de votre système dans un terminal. **Copier** donne la même commande, à
+coller vous-même. Elle ne contient ni le mot de passe ni la clé.
 
-1. copiez l'identifiant et le mot de passe depuis la fiche, ou utilisez **Saisir dans une
-   application…** dans la fenêtre du client ;
-2. comparez l'empreinte affichée par votre client à celle de la fiche ;
-3. pour une connexion par clé, utilisez votre propre fichier de clé.
+1. Pour une connexion par mot de passe, copiez-le depuis la fiche et collez-le quand le client le
+   demande.
+2. Pour une connexion par clé, le client utilise **votre propre fichier de clé** (`~/.ssh` ou l'agent
+   de votre système), pas la clé rangée dans le coffre.
+3. À la première connexion, comparez l'empreinte affichée par le client à celle de la fiche.
 
-La fiche d'une connexion SSH donne les commandes `ssh` et `sftp` toutes prêtes, chacune avec son
-bouton **Copier** : collez-la dans votre terminal. Elle ne contient ni le mot de passe ni la clé.
+**Ouvrir** n'apparaît pas si un rebond est rompu, ou si l'hôte ou l'identifiant contient un espace ou
+un caractère spécial. Le client OpenSSH doit être installé sur le poste.
 
 En ligne de commande, `hirzla connexion voir NOM` affiche la commande `ssh` correspondante
 (`ssh -p PORT -J REBOND identifiant@hôte`), à recopier.
 
 !!! warning "Limite"
-    L'ouverture de session depuis le coffre (client du système, agent SSH tenu par le noyau,
-    remise du mot de passe au client RDP) n'est ni codée ni encore spécifiée : l'ADR 0067 la
-    renvoie à une décision ultérieure.
+    Hirzla ne tient pas encore d'agent SSH : il ne se connecte pas avec une clé du coffre. Il ne
+    lance pas non plus de client Bureau à distance et ne lui remet pas le mot de passe.
 
 ## En ligne de commande
 

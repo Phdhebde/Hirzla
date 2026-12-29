@@ -273,6 +273,17 @@ fn the_application_drives_a_real_core() {
             "not_found"
         );
     }
+    // Nor does an RDP connection start a client.
+    for client in ["ssh", "sftp"] {
+        let client = serde_json::from_value(serde_json::json!(client)).unwrap();
+        assert_eq!(
+            state
+                .open_connection(&rdp, client, std::path::Path::new("/missing"))
+                .unwrap_err()
+                .code(),
+            "not_found"
+        );
+    }
 
     // Other logins (ADR 0107): given with the list, copied one at a time, swapped with the
     // main one in a single version.

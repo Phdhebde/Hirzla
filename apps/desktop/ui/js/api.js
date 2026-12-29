@@ -261,6 +261,11 @@ export const api = {
    * @param {SecretRef} target @param {"host" | "ssh" | "sftp"} part @returns {Promise<number>} Seconds before clearing.
    */
   copyConnection: (target, part) => call("copy_connection", { target, part }),
+  /**
+   * Opens a connection in a terminal with the system's client. The command comes from the core.
+   * @param {SecretRef} target @param {"ssh" | "sftp"} client @returns {Promise<void>}
+   */
+  openConnection: (target, client) => call("open_connection", { target, client }),
   /** @param {SecretRef} target @param {ConnectionFields} set @param {ConnectionClear[]} clear @returns {Promise<void>} */
   updateConnection: (target, set, clear) => call("update_connection", { target, set, clear }),
   /** @returns {Promise<string>} Name of the chosen file. */

@@ -1,7 +1,7 @@
 //! SSH and RDP connections, and the import of an existing SSH key (`docs/api-locale.md` § 17,
 //! local API version 6, ADR 0067).
 //!
-//! The application stores and shows a connection; it opens no session and starts no client.
+//! This module stores and shows a connection; `terminal` starts the system's client.
 //! The password and the notes are write-only here: they are read like any other secret
 //! field, through `reveal_field` and `copy_field`. A private key is read from the file the
 //! user chose with the system's file picker, sent to the core, and readable by nothing after.
@@ -395,7 +395,7 @@ impl AppState {
         self.clipboard.copy(value, delay)
     }
 
-    fn read_card(&self, target: &SecretRef) -> Result<ConnectionCard, DesktopError> {
+    pub(crate) fn read_card(&self, target: &SecretRef) -> Result<ConnectionCard, DesktopError> {
         match self.connection(&ConnectionRequest::Read {
             locker: id16(&target.locker)?,
             id: id16(&target.id)?,
