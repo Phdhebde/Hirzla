@@ -27,6 +27,8 @@
 //!   (local API version 10, ADR 0077);
 //! - [`org`]: account kind, organisation policy and its management (local API versions 18
 //!   and 22, ADR 0086);
+//! - [`ssh_agent`]: the SSH agent of the connections opened from here, and its consent window
+//!   (local API version 26, ADR 0109);
 //! - [`prefs`]: what belongs to this workstation, in a local file (ADR 0071);
 //! - [`quick`]: quick search from a system shortcut, small format of the window (ADR 0105);
 //! - [`i18n`]: the language of the Rust messages and of the notification area (ADR 0096);
@@ -61,6 +63,7 @@ pub mod quick;
 pub mod selfmode;
 pub mod servermode;
 pub mod software_update;
+pub mod ssh_agent;
 pub mod terminal;
 pub mod totp;
 pub mod transfer;
@@ -104,6 +107,7 @@ pub fn run() -> Result<(), tauri::Error> {
         .manage(AppState::with_vaults(vaults))
         .manage(tray::TrayState::default())
         .manage(quick::Quick::default())
+        .manage(ssh_agent::consent::Prompt::default())
         .manage(software_update::UpdateManager::default())
         .on_window_event(|window, event| {
             use tauri::Manager;
@@ -144,6 +148,9 @@ pub fn run() -> Result<(), tauri::Error> {
             connections::connection_card,
             connections::copy_connection,
             terminal::open_connection,
+            ssh_agent::consent::ssh_watch,
+            ssh_agent::consent::ssh_answer,
+            ssh_agent::open::ssh_key_state,
             connections::update_connection,
             connections::choose_ssh_key_file,
             connections::create_ssh_key,
@@ -254,6 +261,13 @@ pub fn run() -> Result<(), tauri::Error> {
             software_update::update_install,
         ])
         .setup(|app| {
+            {
+                use tauri::Manager;
+                let desk = ssh_agent::consent::Window(app.handle().clone());
+                app.state::<AppState>()
+                    .agent
+                    .set_desk(std::sync::Arc::new(desk));
+            }
             #[cfg(target_os = "linux")]
             events::start(app.handle());
             tray::start(app.handle());

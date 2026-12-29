@@ -13,14 +13,18 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 ### Application de bureau
 
 - **Ouvrir une connexion SSH ou SFTP** (HIR-124, ADR 0109, lot 1). La fiche a un bouton « Ouvrir » qui
-  lance le client OpenSSH du système dans un terminal, sans mot de passe ni clé dans la commande. Hirzla
-  ne se connecte pas encore avec une clé du coffre : le client utilise votre fichier de clé.
+  lance le client OpenSSH du système dans un terminal, sans mot de passe ni clé dans la commande.
+- **Se connecter avec une clé du coffre** (HIR-124, ADR 0109, lot 3), sous macOS et Linux. « Ouvrir »
+  autorise une connexion à la machine dont l'empreinte est enregistrée ; toute autre demande ouvre une
+  fenêtre qui montre la clé, la connexion et l'empreinte. Une empreinte différente et un agent transféré
+  sont refusés. La clé ne quitte pas le noyau. Sous Windows, le client utilise encore votre fichier de clé.
+- La fiche d'une clé SSH donne son type et dit pourquoi elle est inutilisable, le cas échéant.
 
 ### Noyau
 
 - **Signer une connexion SSH avec une clé du coffre** (HIR-124, ADR 0109, lot 2) : le noyau sait lister les
-  clés SSH et signer une demande de connexion avec une clé Ed25519, ECDSA P-256 ou P-384. Aucune
-  application ne s'en sert encore : l'agent SSH vient au lot 3. Le format du coffre ne change pas.
+  clés SSH et signer une demande de connexion avec une clé Ed25519, ECDSA P-256 ou P-384.
+  Le format du coffre ne change pas.
 
 ## [2.6.1] — 2026-12-29
 

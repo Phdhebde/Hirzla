@@ -7,8 +7,8 @@ description: "SSH- und RDP-Zugänge in Hirzla ablegen: Host, Port, Benutzername,
 
 Eine **Verbindung** enthält alles, was Sie brauchen, um einen Rechner zu erreichen: Host, Port,
 Benutzername, Passwort, SSH-Schlüssel, Sprunghost (Bastion) und Host-Fingerabdruck. Ein
-**SSH-Schlüssel** enthält einen versiegelten privaten OpenSSH-Schlüssel. Hirzla bewahrt sie auf,
-zeigt sie an und kopiert ihre Werte; es **öffnet selbst keine Sitzung**. In den veröffentlichten
+**SSH-Schlüssel** enthält einen versiegelten privaten OpenSSH-Schlüssel. Hirzla bewahrt sie auf
+und kopiert ihre Werte. Für SSH und SFTP startet es den Client Ihres Systems. In den veröffentlichten
 Dateien seit Version 1.0.0 enthalten (die Versionshinweise kündigen es mit 1.1.0 an).
 
 ## SSH-Schlüssel ablegen { #ranger-une-cle-ssh }
@@ -35,7 +35,7 @@ Schaltfläche **Öffentlichen Schlüssel kopieren**, *Öffentlichen Schlüssel k
 
 !!! warning "Einschränkung"
     Der private Schlüssel bleibt im Tresor versiegelt, und **kein Befehl gibt ihn heraus**: weder
-    die Anwendung noch die Befehlszeile. Hirzla dient nicht als SSH-Agent und erzeugt keine
+    die Anwendung noch die Befehlszeile. Hirzla signiert damit, wenn Sie eine Verbindung öffnen, und erzeugt keine
     Schlüssel. Bewahren Sie Ihre Schlüsseldatei auf: Der Tresor ist keine nutzbare Sicherung
     davon. Ein SSH-Schlüssel lässt sich nach dem Erstellen nicht mehr bearbeiten.
 
@@ -121,10 +121,27 @@ Einfügen. Er enthält weder das Passwort noch den Schlüssel.
 
 1. Bei einer Verbindung mit Passwort kopieren Sie es aus der Detailansicht und fügen es ein, wenn der
    Client danach fragt.
-2. Bei einer Verbindung mit Schlüssel verwendet der Client **Ihre eigene Schlüsseldatei** (`~/.ssh`
-   oder den Agenten Ihres Systems), nicht den Schlüssel im Tresor.
+2. Bei einer Verbindung mit Schlüssel signiert Hirzla unter macOS und Linux mit dem **im Tresor
+   abgelegten Schlüssel**. Der Client erhält nur die Signatur, nie den Schlüssel.
 3. Vergleichen Sie bei der ersten Verbindung den vom Client angezeigten Fingerabdruck mit dem in der
    Detailansicht.
+
+### Mit einem Schlüssel aus dem Tresor verbinden { #cle-du-coffre }
+
+- **Der Host-Fingerabdruck ist gespeichert**: Ein Klick auf **Öffnen** gilt als Zustimmung für eine
+  Verbindung, innerhalb einer Minute. Bei jeder anderen Anfrage werden Sie gefragt.
+- **Er ist es nicht**: Hirzla zeigt den empfangenen Fingerabdruck. Vergleichen Sie ihn mit dem des
+  Servers und wählen Sie **Zulassen**; ein Kontrollkästchen speichert ihn in der Verbindung.
+- **Der Rechner zeigt einen anderen Fingerabdruck**: Hirzla lehnt ab und meldet es. Es wird nichts
+  signiert.
+
+„Für diesen Rechner bis zum Sperren nicht mehr fragen“ gilt für diesen Schlüssel und diesen Rechner. Ohne
+Antwort wird die Anfrage nach einer Minute abgelehnt. Das Sperren des Tresors hebt alle Zustimmungen auf
+und schließt den Zugang zu den Schlüsseln; eine bereits offene SSH-Sitzung läuft weiter.
+
+Der Schlüssel muss vom Typ Ed25519, ECDSA P-256 oder P-384 sein, mit seiner Passphrase im Eintrag, falls er
+eine hat. OpenSSH 8.9 oder neuer ist erforderlich. Hirzla lehnt Anfragen eines an einen anderen Rechner
+weitergeleiteten Agenten (`ssh -A`) und Host-Zertifikate ab.
 
 **Öffnen** erscheint nicht, wenn ein Sprunghost defekt ist oder der Host oder Benutzername ein
 Leerzeichen oder Sonderzeichen enthält. Der OpenSSH-Client muss auf dem Computer installiert sein.
@@ -133,8 +150,10 @@ Auf der Befehlszeile zeigt `hirzla connexion voir NOM` den passenden `ssh`-Befeh
 (`ssh -p PORT -J REBOND identifiant@hôte`), den Sie abschreiben können.
 
 !!! warning "Einschränkung"
-    Hirzla betreibt noch keinen SSH-Agent: Es verbindet sich nicht mit einem Schlüssel aus dem Tresor.
-    Es startet auch keinen Remotedesktop-Client und übergibt ihm kein Passwort.
+    Unter Windows bietet **Öffnen** den Schlüssel aus dem Tresor noch nicht an: Der Client verwendet Ihre
+    eigene Schlüsseldatei. Der Schlüssel dient nur Verbindungen, die mit **Öffnen** gestartet wurden, nicht
+    einem anderswo eingegebenen `ssh`. Hirzla startet keinen Remotedesktop-Client und übergibt ihm kein
+    Passwort.
 
 ## Auf der Befehlszeile { #en-ligne-de-commande }
 

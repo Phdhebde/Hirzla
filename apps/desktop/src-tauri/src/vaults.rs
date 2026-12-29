@@ -347,7 +347,8 @@ impl Vaults {
         inner.joined = true;
     }
 
-    fn active_link(&self) -> Result<Arc<Mutex<CoreLink>>, DesktopError> {
+    /// The link to the core of the active vault, for what outlives a command.
+    pub(crate) fn active_link(&self) -> Result<Arc<Mutex<CoreLink>>, DesktopError> {
         let mut inner = guard(&self.inner);
         self.ensure(&mut inner);
         match inner.slots.get(inner.active) {

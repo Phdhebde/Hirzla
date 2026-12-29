@@ -2211,6 +2211,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "ssh-encoding",
  "tauri",
  "tauri-build",
  "tempfile",

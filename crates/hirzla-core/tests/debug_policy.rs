@@ -67,6 +67,16 @@ const REVIEWED: &[(&str, &str, &str)] = &[
         "recipient's public key identifier",
     ),
     (
+        "AgentMessage",
+        "key",
+        "public key an SSH client asks to sign with (ADR 0109)",
+    ),
+    (
+        "SessionBinding",
+        "host_key",
+        "public key of an SSH host (ADR 0109)",
+    ),
+    (
         "ConnectionOptions",
         "key",
         "title of an SSH key of the vault, typed on the command line",

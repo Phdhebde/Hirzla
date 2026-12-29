@@ -531,7 +531,18 @@ const S = Object.assign(
     copy_connection: () => 30,
     open_connection: (a) => {
       window.__HIRZLA_MOCK_OPENED__ = a;
+      return cfg.sshUse || "agent";
     },
+    ssh_watch: (a) => {
+      window.__HIRZLA_MOCK_SSH__ = { send: (e) => a.page.onmessage(e), answers: [] };
+    },
+    ssh_answer: (a) => {
+      window.__HIRZLA_MOCK_SSH__.answers.push(a);
+      window.__HIRZLA_MOCK_SSH__.send({ kind: "closed", id: a.id, expired: false });
+    },
+    ssh_key_state: (a) => (a.target.id === id(24)
+      ? { state: "agent", key_type: "ssh-ed25519", below_threshold: true }
+      : { state: "passphrase_missing", key_type: "ecdsa-sha2-nistp384", below_threshold: false }),
     create_connection: (a) => {
       const f = a.connection.fields;
       const kind = a.connection.kind;

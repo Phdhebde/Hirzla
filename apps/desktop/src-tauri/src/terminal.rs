@@ -1,21 +1,23 @@
 //! Opens an SSH connection with the system's OpenSSH client, in a terminal (HIR-124, ADR 0109
-//! § 1).
+//! § 1 and § 6).
 //!
 //! The interface names a connection and a client, never a command: the arguments come from
 //! `hirzla_core::connections::command`, built from the vault. Nothing secret is handed over,
-//! neither the password nor the key: the client asks for what it needs, or uses the user's own
-//! key file. The network connection is the client's doing, at the user's request (rule 7).
+//! neither the password nor the key: the client asks for what it needs, signs with a key of the
+//! vault through [`crate::ssh_agent`], or uses the user's own key file. The network connection is the client's doing, at the user's request (rule 7).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use hirzla_core::connections::command::{arguments, Tool};
+use hirzla_core::connections::command::Tool;
 use hirzla_core::proto::{ErrorCode, ErrorReply};
 use serde::Deserialize;
 use tauri::Manager;
 
 use crate::commands::{AppState, SecretRef, State};
 use crate::error::DesktopError;
+use crate::ssh_agent::client_config::is_plain;
+use crate::ssh_agent::open::{KeyUse, Launch};
 
 const NO_CLIENT: DesktopError = DesktopError::Invalid("invalid.ssh_client_missing");
 const NO_TERMINAL: DesktopError = DesktopError::Invalid("invalid.terminal_unavailable");
@@ -68,15 +70,26 @@ fn system32() -> PathBuf {
     Path::new(&root).join("System32")
 }
 
-/// Starts `client` with `arguments` in a new terminal window.
-fn launch(client: &Path, arguments: &[String], scripts: &Path) -> Result<(), DesktopError> {
-    if !arguments.iter().all(|a| plain(a)) {
+/// Starts `client` with `arguments` in a new terminal window, after `-F config` if there is one.
+fn launch(
+    client: &Path,
+    config: Option<&Path>,
+    arguments: &[String],
+    scripts: &Path,
+) -> Result<(), DesktopError> {
+    if !arguments.iter().all(|a| plain(a)) || !config.is_none_or(is_plain) {
         return Err(DesktopError::Refused(ErrorReply::new(ErrorCode::NotFound)));
     }
     if !client.is_file() {
         return Err(NO_CLIENT);
     }
-    start(client, arguments, scripts)
+    let config = config.map(|c| ["-F".to_owned(), c.display().to_string()]);
+    let arguments: Vec<String> = config
+        .into_iter()
+        .flatten()
+        .chain(arguments.iter().cloned())
+        .collect();
+    start(client, &arguments, scripts)
 }
 
 /// macOS: Terminal takes no arguments, only a file to run.
@@ -207,8 +220,8 @@ fn start(client: &Path, arguments: &[String], _scripts: &Path) -> Result<(), Des
 }
 
 impl AppState {
-    /// Opens a connection with the system's client. `scripts` is a private folder of the
-    /// application, used on macOS only.
+    /// Opens a connection with the system's client, and says how it will sign in. `scripts` is a
+    /// private folder of the application, used on macOS only.
     ///
     /// # Errors
     /// [`DesktopError`]; `not_found` when the connection has no such command (RDP, broken
@@ -218,12 +231,21 @@ impl AppState {
         target: &SecretRef,
         client: Client,
         scripts: &Path,
-    ) -> Result<(), DesktopError> {
-        let card = self.read_card(target)?;
-        let arguments = arguments(&card, client.tool())
-            .filter(|_| !card.trashed)
-            .ok_or_else(|| DesktopError::Refused(ErrorReply::new(ErrorCode::NotFound)))?;
-        launch(&client_path(client.tool()), &arguments, scripts)
+    ) -> Result<KeyUse, DesktopError> {
+        let Launch {
+            arguments,
+            prepared,
+            key,
+        } = self.prepare_connection(target, client.tool())?;
+        let config = prepared.as_ref().map(|p| p.config.as_path());
+        let started = launch(&client_path(client.tool()), config, &arguments, scripts);
+        if let Some(prepared) = &prepared {
+            match started {
+                Ok(()) => self.agent.started(prepared),
+                Err(_) => self.agent.give_up(prepared),
+            }
+        }
+        started.map(|()| key)
     }
 }
 
@@ -234,7 +256,7 @@ pub fn open_connection(
     state: State<'_>,
     target: SecretRef,
     client: Client,
-) -> Result<(), DesktopError> {
+) -> Result<KeyUse, DesktopError> {
     let scripts = app
         .path()
         .app_cache_dir()
@@ -260,6 +282,7 @@ mod tests {
             // Refused before the client is even looked for.
             let refused = launch(
                 Path::new("/missing"),
+                None,
                 &[bad.to_owned()],
                 Path::new("/missing"),
             );
@@ -272,11 +295,23 @@ mod tests {
         assert_eq!(
             launch(
                 Path::new("/missing/ssh"),
+                None,
                 &["h".to_owned()],
                 Path::new("/missing")
             ),
             Err(NO_CLIENT)
         );
+    }
+
+    #[test]
+    fn a_configuration_a_shell_could_read_otherwise_is_refused() {
+        let refused = launch(
+            Path::new("/missing"),
+            Some(Path::new("/tmp/a b.conf")),
+            &["h".to_owned()],
+            Path::new("/missing"),
+        );
+        assert_eq!(refused.unwrap_err().code(), "not_found");
     }
 
     #[test]

@@ -14,6 +14,7 @@
 
 use std::convert::Infallible;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
@@ -25,10 +26,11 @@ use hirzla_core::locker_export::proto::{ExportCode, ExportReply, ExportRequest};
 use hirzla_core::methods::proto::{MethodCode, MethodOp, MethodReply, MethodRequest};
 use hirzla_core::org::proto::{OrgReply, OrgRequest};
 use hirzla_core::profiles::proto::{ProfileReply, ProfileRequest};
-use hirzla_core::proto::{ErrorCode, Op, Reply, Request, StatusInfo};
+use hirzla_core::proto::{ErrorCode, ErrorReply, Op, Reply, Request, StatusInfo, VaultState};
 use hirzla_core::registry::RegistryError;
 use hirzla_core::selfmode::proto::{SelfCode, SelfOp, SelfReply, SelfRequest};
 use hirzla_core::server_mode::proto::{ServerCode, ServerOp, ServerReply, ServerRequest};
+use hirzla_core::ssh::proto::{SshReply, SshRequest};
 use hirzla_core::totp::proto::{TotpReply, TotpRequest};
 use hirzla_core::transfer::proto::{TransferReply, TransferRequest};
 use hirzla_core::transport::Endpoint;
@@ -58,6 +60,36 @@ impl Hardening {
         *self
             .0
             .get_or_init(hirzla_keystore::platform::harden_process_without_memory_lock)
+    }
+}
+
+/// The number of the current opening of a vault: what was granted while it was open is worth
+/// nothing once the number changed ([`crate::ssh_agent`]). Read without waiting for the link.
+/// No two openings share a number, not even those of two vaults.
+#[derive(Debug, Clone)]
+pub struct Opening(Arc<AtomicU64>);
+
+static OPENINGS: AtomicU64 = AtomicU64::new(1);
+
+impl Default for Opening {
+    fn default() -> Opening {
+        Opening(Arc::new(AtomicU64::new(
+            OPENINGS.fetch_add(1, Ordering::Relaxed),
+        )))
+    }
+}
+
+impl Opening {
+    /// The number.
+    #[must_use]
+    pub fn number(&self) -> u64 {
+        self.0.load(Ordering::SeqCst)
+    }
+
+    /// The vault was seen locked.
+    pub fn end(&self) {
+        self.0
+            .store(OPENINGS.fetch_add(1, Ordering::Relaxed), Ordering::SeqCst);
     }
 }
 
@@ -157,6 +189,7 @@ pub struct CoreLink {
     hardening: Hardening,
     /// The core accepted this process at least once.
     joined: bool,
+    opening: Opening,
 }
 
 /// Requests that may be sent again on a new connection when the old one broke: they change
@@ -218,6 +251,11 @@ fn is_idempotent_transfer(request: &TransferRequest) -> bool {
     matches!(request, TransferRequest::Preview { .. })
 }
 
+/// SSH key requests that may be sent again: only the list.
+fn is_idempotent_ssh(request: &SshRequest) -> bool {
+    matches!(request, SshRequest::Identities)
+}
+
 /// TOTP requests that may be sent again: only a code, which changes nothing.
 fn is_idempotent_totp(request: &TotpRequest) -> bool {
     matches!(request, TotpRequest::Code { .. })
@@ -239,7 +277,14 @@ impl CoreLink {
             client: None,
             hardening,
             joined: false,
+            opening: Opening::default(),
         }
+    }
+
+    /// The opening of the vault, renewed each time this link sees it locked.
+    #[must_use]
+    pub fn opening(&self) -> &Opening {
+        &self.opening
     }
 
     /// The configuration of this link.
@@ -349,10 +394,18 @@ impl CoreLink {
                     if !unauthorized(&code) {
                         self.client = Some(client);
                     }
-                    return Err(refusal(code));
+                    let refused = refusal(code);
+                    if refused.code() == ErrorCode::Locked.name() {
+                        self.opening.end();
+                    }
+                    return Err(refused);
                 }
                 Err(ClientError::Io(_)) if !retried && idempotent => retried = true,
-                Err(e) => return Err(e.into()),
+                Err(e) => {
+                    // A core that went away took the opening with it.
+                    self.opening.end();
+                    return Err(e.into());
+                }
             }
         }
     }
@@ -363,7 +416,7 @@ impl CoreLink {
     /// # Errors
     /// [`DesktopError`].
     pub fn call(&mut self, request: &Request) -> Result<Reply, DesktopError> {
-        self.exchange(
+        let reply = self.exchange(
             is_idempotent(request.op()),
             |c| match c.call(request) {
                 Ok(reply) => Ok(Ok(reply)),
@@ -372,7 +425,11 @@ impl CoreLink {
             },
             |r| r.code == ErrorCode::Unauthorized,
             DesktopError::Refused,
-        )
+        );
+        if reply.is_ok() && matches!(request, Request::Lock) {
+            self.opening.end();
+        }
+        reply
     }
 
     /// Sends one Self-mode request (`docs/api-locale.md` § 16, version 5), with the same
@@ -480,6 +537,20 @@ impl CoreLink {
         )
     }
 
+    /// Sends one SSH key request (`docs/api-locale.md` § 33, version 26). Only the list is sent
+    /// again.
+    ///
+    /// # Errors
+    /// [`DesktopError`].
+    pub fn call_ssh(&mut self, request: &SshRequest) -> Result<SshReply, DesktopError> {
+        self.exchange(
+            is_idempotent_ssh(request),
+            |c| c.call_ssh(request),
+            |code| *code == ErrorCode::Unauthorized,
+            |code| DesktopError::Refused(ErrorReply::new(code)),
+        )
+    }
+
     /// Sends one server mode request (`docs/api-locale.md` § 15, version 4), with the same
     /// reconnection rule as [`CoreLink::call`]: only the requests that change nothing are sent
     /// again.
@@ -534,7 +605,12 @@ impl CoreLink {
     /// [`DesktopError`].
     pub fn status(&mut self) -> Result<StatusInfo, DesktopError> {
         match self.call(&Request::Status)? {
-            Reply::Status(s) => Ok(s),
+            Reply::Status(s) => {
+                if s.state != VaultState::Unlocked {
+                    self.opening.end();
+                }
+                Ok(s)
+            }
             _ => Err(DesktopError::Protocol),
         }
     }
@@ -646,6 +722,14 @@ mod tests {
             to: id,
             folder: None,
             approved: Vec::new(),
+        }));
+        assert!(is_idempotent_ssh(&SshRequest::Identities));
+        assert!(!is_idempotent_ssh(&SshRequest::Sign {
+            locker,
+            id,
+            session: vec![0; 32],
+            host_key: vec![0],
+            request: vec![0],
         }));
         assert!(is_idempotent_totp(&TotpRequest::Code {
             locker,
