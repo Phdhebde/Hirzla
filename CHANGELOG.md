@@ -28,6 +28,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   fois activé, le mode lit l'identifiant et le mot de passe à l'envoi du formulaire et les garde deux
   minutes au plus, en mémoire.
 
+### Corrections
+
+- **Clés d'accès des casiers partagés** (HIR-119) : une clé d'accès rangée ou déplacée dans un casier
+  partagé est proposée sur son site. Elle ne l'était jamais, et le navigateur ouvrait sa propre
+  fenêtre sans explication.
+
 ## [2.6.0] — 2026-12-28
 
 ### À lire avant de mettre à jour

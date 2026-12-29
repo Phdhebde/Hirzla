@@ -2111,11 +2111,13 @@ propres limites (§ 8.3 de `format.md`), au-delà `InvalidInput`.
    5 minutes. Avec `uv = 3` hors de ce délai : `VerificationRequired` (185). AT à la
    création. Compteur de signatures toujours 0.
 4. **Création** : premier algorithme admis (−7, −8) dans l'ordre du site, sinon
-   `AlgorithmUnsupported` (187) ; une clé du coffre pour ce `rp_id` dont l'identifiant est
+   `AlgorithmUnsupported` (187) ; une clé du coffre ou d'un casier partagé lisible pour ce
+   `rp_id` dont l'identifiant est
    dans la liste 8 : `CredentialExcluded` (186). Le secret est créé dans le casier
    personnel, ou en version 19 dans le casier et le dossier demandés (§ 28.2) : titre `rp.name` (sinon `rp_id`), champ 10 `user.name`, champs 40 à 45 et 47
    (vrai) ; le champ 46 n'est pas écrit. Attestation `none`, AAGUID de Hirzla.
-5. **Candidats** : clés actives de type 4 dont le champ 40 est exactement le `rp_id` ; avec
+5. **Candidats** : clés actives de type 4, du coffre et des casiers partagés lisibles (comme
+   `Match`), dont le champ 40 est exactement le `rp_id` ; avec
    la liste 3, celles dont l'identifiant y figure ; sans elle, celles qui sont
    découvrables.
 6. **Signature** : la clé doit être une clé active de type 4 de ce `rp_id`, sinon

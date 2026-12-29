@@ -95,7 +95,8 @@ impl Core {
         Ok(flags)
     }
 
-    /// Every active passkey of the vault for `rp_id`, with its locker.
+    /// Every active passkey for `rp_id`, with its locker: those of the vault, then those of
+    /// the readable shared lockers, as `Match` does.
     fn passkeys_for(&mut self, rp_id: &str) -> Result<Vec<(Id16, SecretBody)>, PasskeyCode> {
         let vault = self.vault().map_err(|e| e.code)?;
         let mut out = Vec::new();
@@ -109,6 +110,22 @@ impl Core {
                     .map_err(|e| vault_error(e).code)?;
                 if is_passkey_for(&body, rp_id) {
                     out.push((l.id, body));
+                }
+            }
+        }
+        if let Some(server) = self.server() {
+            for (locker, _) in server.lockers() {
+                for e in server.entries(&locker) {
+                    // Checked on the index first: only a passkey is read and copied.
+                    if e.secret_type != SecretType::Passkey || e.state != SecretState::Active {
+                        continue;
+                    }
+                    if let Some(body) = server
+                        .read(&locker, &e.secret_id)
+                        .filter(|b| is_passkey_for(b, rp_id))
+                    {
+                        out.push((locker, body.clone()));
+                    }
                 }
             }
         }
