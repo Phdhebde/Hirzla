@@ -365,6 +365,10 @@ fn key_types_cannot_be_printed() {
         ),
         ("password::Password", has_debug!(password::Password)),
         ("totp::TotpCode", has_debug!(hirzla_crypto::totp::TotpCode)),
+        (
+            "ssh::SshKeyFile",
+            has_debug!(hirzla_crypto::ssh::SshKeyFile),
+        ),
         ("vault::Vault", has_debug!(hirzla_vault::Vault)),
         (
             "vault::RecoveryShare",
@@ -538,6 +542,33 @@ fn local_api_requests_and_replies_print_no_secret() {
                         next: Some(z(SENTINEL)),
                     }
                 ))
+            ),
+        ),
+        (
+            "SshRequest::Sign",
+            format!(
+                "{:?}",
+                hirzla_core::ssh::proto::SshRequest::Sign {
+                    locker: [0; 16],
+                    id: [0; 16],
+                    session: SENTINEL.into(),
+                    host_key: SENTINEL.into(),
+                    request: SENTINEL.into(),
+                }
+            ),
+        ),
+        (
+            "SshReply::Identities",
+            format!(
+                "{:?}",
+                hirzla_core::ssh::proto::SshReply::Identities(vec![
+                    hirzla_core::ssh::proto::SshIdentity {
+                        locker: [0; 16],
+                        id: [0; 16],
+                        title: z(SENTINEL),
+                        state: hirzla_core::ssh::proto::IdentityState::Unreadable,
+                    }
+                ])
             ),
         ),
         (

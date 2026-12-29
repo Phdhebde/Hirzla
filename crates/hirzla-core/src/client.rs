@@ -24,6 +24,7 @@ use crate::profiles::proto::{ProfileReply, ProfileRequest};
 use crate::proto::{read_frame, write_frame, ErrorCode, ErrorReply, FrameError, Reply, Request};
 use crate::selfmode::proto::{SelfCode, SelfReply, SelfRequest};
 use crate::server_mode::proto::{ServerCode, ServerReply, ServerRequest};
+use crate::ssh::proto::{SshReply, SshRequest};
 use crate::totp::proto::{TotpReply, TotpRequest};
 use crate::transfer::proto::{TransferReply, TransferRequest};
 use crate::transport::{self, Connection, Endpoint, TransportError};
@@ -314,6 +315,21 @@ impl Client {
         self.exchange(
             |id| request.encode(id),
             |frame| TotpReply::decode(request.op(), frame),
+        )
+    }
+
+    /// Sends one SSH key request (`docs/api-locale.md` § 33) and waits for its reply. The inner
+    /// result carries the core's refusal.
+    ///
+    /// # Errors
+    /// A transport or protocol error.
+    pub fn call_ssh(
+        &mut self,
+        request: &SshRequest,
+    ) -> Result<Result<SshReply, ErrorCode>, ClientError> {
+        self.exchange(
+            |id| request.encode(id),
+            |frame| SshReply::decode(request.op(), frame),
         )
     }
 

@@ -304,6 +304,15 @@ Règles :
   sont effacées avant d'être libérées. Tests : vecteur Ed25519 de la RFC 8032 § 7.1,
   signatures ES256 vérifiées par `p256` (RustCrypto, tests seulement), structure de
   `authenticatorData` et de l'objet d'attestation. AAGUID : `2fa85023-8b77-4fd4-8f96-909ee56f3895`.
+- **Clés SSH** (ADR 0109) : `hirzla_crypto::ssh` lit et déchiffre le fichier `openssh-key-v1` par
+  `ssh-key` 0.6.7 (RustCrypto, figé, `forbid(unsafe_code)`, sans audit public connu), compilé sans ses
+  moteurs de signature, et signe par AWS-LC (Ed25519, `ECDSA_P256_SHA256_FIXED_SIGNING`,
+  `ECDSA_P384_SHA384_FIXED_SIGNING`), qui vérifie que les deux moitiés de la clé correspondent.
+  `ssh-key` et `ssh-encoding` encodent la signature. Aucune fonction ne signe des octets quelconques :
+  la demande est d'abord décodée et comparée (`api-locale.md` § 33.3). Au plus 1 024 tours de
+  `bcrypt-pbkdf`. `ssh-key` efface la clé privée et le texte déchiffré ; `bcrypt-pbkdf` 0.10.0 n'efface
+  pas son tampon de travail sur la pile. Tests : signatures ECDSA vérifiées par `p256` et `p384`
+  (RustCrypto, tests seulement), fichiers écrits par `ssh-keygen`, un refus par champ de la demande.
 - Ces mécanismes ne protègent jamais une donnée Hirzla. Ils ne s'appliquent qu'au secret
   stocké, pour le protocole du tiers.
 - Ils tournent dans le noyau, avec une bibliothèque auditée (ADR 0009). La clé ou la graine

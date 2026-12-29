@@ -908,6 +908,38 @@ fn contact_details_are_refused_to_the_browser_profile() {
     assert!(!log.contains("Personnel"));
 }
 
+/// The SSH keys and their signatures are for the full profile only (`docs/api-locale.md` § 33).
+#[test]
+fn ssh_keys_are_refused_to_the_browser_profile() {
+    use hirzla_core::ssh::proto::SshRequest;
+
+    let dir = private_dir();
+    let ep = endpoint(dir.path(), "ssh-browser");
+    let me = std::env::current_exe().unwrap();
+    let nobody = dir.path().join("nobody");
+    let _core = start(
+        dir.path(),
+        &ep,
+        &nobody,
+        &["--allow-browser-exe", me.to_str().unwrap()],
+    );
+    let mut c = connect(&ep);
+    for r in [
+        SshRequest::Identities,
+        SshRequest::Sign {
+            locker: [7; 16],
+            id: [7; 16],
+            session: vec![1; 32],
+            host_key: vec![1],
+            request: vec![1],
+        },
+    ] {
+        assert_eq!(c.call_ssh(&r).unwrap().err(), Some(ErrorCode::Unauthorized));
+    }
+    let log = std::fs::read_to_string(dir.path().join("core.log")).unwrap();
+    assert!(log.contains("event=ssh_request op=ssh_sign result=unauthorized"));
+}
+
 /// Moving a secret, and what a move would do, are for the full profile only
 /// (`docs/api-locale.md` § 30).
 #[test]

@@ -527,6 +527,7 @@ Les appels système correspondants sont dans `hirzla_keystore::platform`, seul c
 ## 10. Versions
 
 - Version actuelle : **24** pour les opérations générales. Le noyau annonce les versions qu'il parle dans `Status` (`[1, 2, 7, 8, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]`). Les profils agent (version 3, § 14), Serveur (version 4, § 15), Self (versions 5 et 9, § 16), les connexions (version 6, § 17), l'export de casier (version 10, § 19), les dossiers (version 11, § 20) et les méthodes de déverrouillage matérielles (version 12, § 21) ont leurs propres versions et ne sont pas annoncés par `Status`.
+- La version 26 porte la liste des clés SSH et la signature (§ 33, ADR 0109, lot 2) : opérations 230 et 231, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
 - La version 25 porte les profils (§ 32, ADR 0108) : opérations 220 à 222, profil complet seulement. Comme les connexions, elle a sa propre plage et n'est pas annoncée par `Status`. Un noyau plus ancien répond `UnknownOperation` ou `UnsupportedVersion`.
 - La version 24 ajoute `ReadLogins` (23) et les clés d'opérations existantes qui portent ou demandent les autres identifiants d'un secret (§ 31, ADR 0107). Un client n'envoie la version 24 que pour elles ; un noyau plus ancien répond `UnsupportedVersion`, et le client garde l'identifiant principal seul.
 - La version 23 porte le déplacement d'un secret vers un autre casier (§ 30, ADR 0103) : opérations 210 et 211. Profil complet seulement. Elle ne change rien aux autres opérations ; un client n'envoie la version 23 que pour ces deux opérations ; un noyau plus ancien répond `UnsupportedVersion` ou `UnknownOperation`, et le client ne propose alors que le déplacement dans un même casier (`SecretMove`, § 20).
@@ -3464,3 +3465,79 @@ seulement** : le profil navigateur reçoit `Unauthorized`.
 - Les applications écrivent la date et l'adresse postale par `hirzla_core::profiles::display` : la
   date dans l'ordre jour, mois, année ; l'adresse avec la rue, le code postal et la ville, puis la
   région, sans le pays.
+
+## 33. Clés SSH : liste et signature (version 26)
+
+Décision : ADR 0109 (accepté), lot 2. Ticket : HIR-124. Code : `crates/hirzla-core/src/ssh` et
+`hirzla_crypto::ssh`. Codes : opérations **230 à 239** ; aucun code d'erreur propre, les codes
+généraux du § 7 suffisent. Le format du coffre ne change pas.
+
+Ces opérations servent à l'agent SSH de l'application de bureau (lot 3). **La clé privée et sa phrase
+de passe ne quittent pas le noyau, et le noyau ne signe pas des octets quelconques.**
+
+### 33.1 Aiguillage
+
+Mêmes règles qu'au § 17.1 : `v = 26`, sinon `UnsupportedVersion` avec `{2: [26]}` ; code de la plage
+sans opération : `UnknownOperation` ; `Status` n'annonce pas cette version. **Profil complet
+seulement** : le profil navigateur reçoit `Unauthorized`.
+
+### 33.2 Types
+
+**Identité** :
+
+| Clé | Nom | Type | Présence |
+| --- | --- | --- | --- |
+| 1 | casier | `bstr(16)` | Toujours |
+| 2 | secret | `bstr(16)` | Toujours |
+| 3 | titre | `tstr` | Toujours |
+| 4 | état | `uint` | Toujours |
+| 5 | type | `uint` | États 0 et 1 |
+| 6 | clé publique | `bstr` | États 0 et 1 : format binaire SSH (RFC 4253 § 6.6), lue dans le fichier de la clé et non dans le champ 21 |
+
+États : **0** utilisable ; **1** fichier protégé, sans phrase de passe rangée ; **2** type refusé (RSA,
+P-521, DSA, clé matérielle) ; **3** fichier illisible. Types : **1** `ssh-ed25519`, **2**
+`ecdsa-sha2-nistp256`, **3** `ecdsa-sha2-nistp384`. Un agent n'annonce que les clés à l'état 0 ; les
+autres états servent à dire à l'utilisateur pourquoi une clé ne sert pas. Une phrase de passe fausse
+ne se voit qu'à la signature : la vérifier ici coûterait une dérivation par clé.
+
+### 33.3 Opérations
+
+| Code | Nom | Coffre | Arguments | Résultat |
+| --- | --- | --- | --- | --- |
+| 230 | `SshIdentities` | ouvert | — | `{1: [identité]}` |
+| 231 | `SshSign` | ouvert | `{1: casier, 2: secret, 3: identifiant de session bstr, 4: clé d'hôte bstr, 5: demande bstr}` | `{1: signature bstr}` |
+
+1. **`SshIdentities`** — les secrets de type 2 actifs de tous les casiers que ce poste détient, dans
+   l'ordre des titres. Ne compte **pas** comme une activité pour le verrouillage automatique : un
+   programme qui interroge l'agent ne tient pas le coffre ouvert.
+2. **`SshSign`** — `NotFound` si le secret est absent, à la corbeille, purgé ou n'est pas une clé SSH.
+   Clé d'hôte : 16 Kio au plus ; demande : 32 Kio au plus (`Malformed` au-delà). Les clés 3 et 4 sont
+   celles que l'agent a reçues et vérifiées par `session-bind@openssh.com`.
+3. **Ce que le noyau vérifie** avant de lire la phrase de passe. La demande est exactement, sans octet
+   de plus : l'identifiant de session de la clé 3 (20 à 64 octets), `SSH_MSG_USERAUTH_REQUEST` (50),
+   un nom d'utilisateur en UTF-8, le service `ssh-connection`, une méthode, `TRUE`, le nom
+   d'algorithme de la clé et sa clé publique. Méthodes admises : `publickey` (RFC 4252 § 7) et
+   `publickey-hostbound-v00@openssh.com`, qu'OpenSSH emploie depuis la version 8.9 et qui ajoute la
+   clé d'hôte à la fin ; elle doit alors être celle de la clé 4. Sinon `InvalidInput`, sans dire quel
+   point manque. Un fichier, un commit Git (`SSHSIG`) ou un certificat est donc refusé.
+4. **Clé inutilisable** — `Unsupported` : type refusé, fichier illisible, phrase de passe absente ou
+   fausse, moitiés de clé qui ne correspondent pas, plus de 1 024 tours de `bcrypt-pbkdf` (le nombre
+   vient du fichier ; `ssh-keygen` en met 16 à 24).
+5. **Signature** — au format binaire SSH : nom d'algorithme, puis signature (RFC 8709 § 6, RFC 5656
+   § 3.1.2).
+6. La dérivation et la signature se font **hors du verrou du noyau**. Si le coffre se verrouille
+   pendant ce temps, la signature est jetée et la réponse est `Locked`.
+
+L'accord de l'utilisateur, la vérification de la liaison de session et le refus d'un agent transféré
+appartiennent à l'application (ADR 0109 § 4 et 5). Le noyau ne peut pas les constater.
+
+### 33.4 Journal
+
+`event=ssh_request op=<nom> result=<ok|nom>`, avec les noms `ssh_identities` et `ssh_sign` : jamais un
+titre, un hôte, un nom d'utilisateur, une clé ni une empreinte.
+
+### 33.5 Points ouverts
+
+- `ssh-key` 0.6.7 ne lit pas une clé ECDSA dont OpenSSH a raccourci le nombre privé (il commence par un
+  octet nul : environ une clé sur 256). Sans phrase de passe, la clé est à l'état 3 ; avec une phrase de
+  passe, `SshSign` répond `Unsupported`. Les clés Ed25519 ne sont pas concernées.

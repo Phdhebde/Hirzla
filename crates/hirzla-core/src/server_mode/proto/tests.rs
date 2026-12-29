@@ -37,6 +37,7 @@ fn every_operation_is_routed_here_and_only_here() {
             crate::totp::proto::TOTP_OPS,
             crate::transfer::proto::TRANSFER_OPS,
             crate::profiles::proto::PROFILE_OPS,
+            crate::ssh::proto::SSH_OPS,
         ] {
             assert!(!other.contains(&n), "{n} belongs to another family");
         }

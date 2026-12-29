@@ -87,6 +87,15 @@ n'est pas exactement une `SSH_MSG_USERAUTH_REQUEST` par clé publique (RFC 4252,
 service `ssh-connection`, avec la clé demandée et l'identifiant de session annoncé. Il ne signe ni
 fichier, ni commit Git (`SSHSIG`), ni certificat dans ce lot.
 
+Précisions du code (lot 2, HIR-124 ; `api-locale.md` § 33) :
+
+- Depuis OpenSSH 8.9, un client et un serveur récents n'emploient plus la méthode `publickey` de la
+  RFC 4252 mais `publickey-hostbound-v00@openssh.com` : la même demande, avec la clé d'hôte à la fin.
+  Constaté avec OpenSSH 10.2 le 2026-12-29. Le noyau accepte les deux formes et aucune autre. Il reçoit
+  la clé d'hôte de la liaison de session et refuse une demande qui en porte une différente.
+- `SshIdentities` rend aussi les clés inutilisables, avec la raison, pour que l'application puisse le
+  dire. L'agent n'annonce que les autres.
+
 Protocole d'agent : seules la liste des clés, la signature et `session-bind@openssh.com` reçoivent
 une réponse. Ajout, retrait, verrouillage et cartes à puce sont refusés. Taille des messages, durée
 et nombre de connexions simultanées sont bornés.
