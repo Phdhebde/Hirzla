@@ -341,9 +341,12 @@ fn files_of_the_system_ssh_keygen() {
         ("p521", &["-t", "ecdsa", "-b", "521"]),
     ] {
         if let Some(file) = generate(name, args, "") {
-            assert_eq!(
-                SshKeyFile::parse(&file).err(),
-                Some(Error::UnsupportedSuite)
+            let refused = SshKeyFile::parse(&file).err();
+            // `ssh-key` does not read a P-521 scalar shorter than the curve, and says so first.
+            assert!(
+                refused == Some(Error::UnsupportedSuite)
+                    || (name == "p521" && refused == Some(Error::InvalidEncoding)),
+                "{name}: {refused:?}"
             );
         }
     }
