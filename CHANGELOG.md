@@ -8,6 +8,26 @@ la version de l'espace de travail Cargo, de l'application, de l'extension et l'�
 Le corps de la page de chaque version sur GitHub reprend la section correspondante
 (`.github/release-notes.md`).
 
+## [2.6.1] — 2026-12-29
+
+### Ouverture plus rapide
+
+- **Application de bureau, ligne de commande et mobiles** (HIR-121) : à l'ouverture d'un coffre qui a des
+  casiers partagés, les signatures sont vérifiées sur plusieurs cœurs à la fois. Elles le sont toujours
+  toutes. Le format du coffre ne change pas.
+- **Android** (HIR-120) : le noyau a la priorité de l'application tant qu'elle est à l'écran. L'ouverture
+  pouvait prendre une dizaine de secondes.
+
+### Extension
+
+- **Deux raccourcis clavier** (HIR-116, ADR 0110) : `Alt+Maj+F` remplit la page quand un seul
+  identifiant est enregistré pour ce site, sinon ouvre la fenêtre pour choisir ; `Alt+Maj+G` ouvre le
+  générateur. `Alt+Maj+H` ouvre toujours la fenêtre.
+- **Proposer d'enregistrer un mot de passe saisi** (HIR-118, ADR 0111), désactivé par défaut. Après une
+  connexion avec un identifiant que Hirzla ne connaît pas, sa fenêtre propose de l'enregistrer. Une
+  fois activé, le mode lit l'identifiant et le mot de passe à l'envoi du formulaire et les garde deux
+  minutes au plus, en mémoire.
+
 ## [2.6.0] — 2026-12-28
 
 ### À lire avant de mettre à jour

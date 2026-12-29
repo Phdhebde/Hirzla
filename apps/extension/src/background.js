@@ -1,6 +1,7 @@
-// Background script. It only serves the two modes that put a script in the pages, passkeys
-// (ADR 0079 § 6) and the sign-in signal (ADR 0104): with both off, no content script is
-// registered and no page can reach it.
+// Background script. It serves the modes that put a script in the pages, passkeys (ADR 0079
+// § 6), the sign-in signal (ADR 0104) and the offer to save (ADR 0111): with all of them off, no content script is
+// registered and no page can reach it. It also receives the keyboard shortcuts of the browser
+// (ADR 0110), which open the popup.
 //
 // The signal only makes it open the popup: nothing is asked to the vault, nothing is noted
 // about the page.
@@ -12,9 +13,10 @@
 // relying party against that origin and holds every key.
 //
 // Nothing is stored: a pending request lives in memory until the user answers or closes the
-// window.
+// window; a login offered to be saved, two minutes at most.
 
-import { ask, api, saveTargets } from './lib/actions.js';
+import { ask, api, listForTab, saveTargets } from './lib/actions.js';
+import { KEEP_MS, capturedLogin, worthOffering } from './lib/capture.js';
 import { installed, permissionAdded, reconcile, scriptsRegistered } from './lib/modes.js';
 import {
   ORIGINS,
@@ -222,6 +224,7 @@ const POPUP_PAGE = 'popup.html';
  * only waits half a second.
  */
 const SIGNAL_WINDOW_MS = 10_000;
+/** The last time a popup was opened without the user asking the browser for it. */
 let lastSignal = Number.NEGATIVE_INFINITY;
 
 function isPopup(sender) {
@@ -252,6 +255,115 @@ async function signalOpen(sender) {
   }
 }
 
+// ---- Keyboard shortcuts (ADR 0110) --------------------------------------------------------
+
+const COMMANDS = ['fill', 'generate'];
+/** How long a shortcut waits for its popup: past that, a popup opened later runs nothing. */
+const COMMAND_WINDOW_MS = 3_000;
+/** The shortcut just pressed, and the tab it was pressed on; taken once. */
+let pressed = null;
+
+/** What the popup that just opened has to do, or null. */
+function takeCommand() {
+  const p = pressed;
+  pressed = null;
+  return p && performance.now() - p.at < COMMAND_WINDOW_MS ? { command: p.command, tabId: p.tabId } : null;
+}
+
+// Only the browser fires this event, for a key the user pressed: no page can. The popup is
+// opened at once, without waiting for anything: older versions of Firefox require it.
+api.commands.onCommand.addListener((command, tab) => {
+  if (!COMMANDS.includes(command) || typeof tab?.id !== 'number') return;
+  const mine = { command, tabId: tab.id, at: performance.now() };
+  pressed = mine;
+  // This opening is the user's own, whatever the signal did before; a click on the signal
+  // that comes after puts its rules back (ADR 0104 § 5).
+  lastSignal = Number.NEGATIVE_INFINITY;
+  const forget = () => {
+    if (pressed === mine) pressed = null;
+  };
+  try {
+    api.action.openPopup({ windowId: tab.windowId }).catch(forget);
+  } catch {
+    // A browser that does not let an extension open its popup.
+    forget();
+  }
+});
+
+// ---- Offer to save a typed login (ADR 0111) -----------------------------------------------
+
+/** How long a page that does not load another one is given before the offer. */
+const SETTLE_MS = 1_000;
+/** The login waiting for the user's answer: one at most, in memory only. */
+let held = null;
+/** Counts the forms submitted, so that a late answer of the vault never replaces a newer one. */
+let captures = 0;
+
+function badge(tabId, text) {
+  // The tab may be gone.
+  api.action.setBadgeText({ tabId, text }).catch(() => {});
+}
+
+function drop() {
+  if (!held) return;
+  clearTimeout(held.timer);
+  badge(held.tabId, '');
+  held = null;
+}
+
+/** Whether the page of `sender` may hand a login over: the mode on, never in private windows. */
+async function captureOn(sender) {
+  return senderOrigin(sender) !== null && sender.tab.incognito !== true && (await scriptsRegistered('capture'));
+}
+
+/** A sign-in form was submitted: kept only when the vault does not know this login. */
+async function captured(message, sender) {
+  captures += 1;
+  const mine = captures;
+  drop();
+  const origin = senderOrigin(sender);
+  const login = capturedLogin(message);
+  if (!login || !(await captureOn(sender))) return;
+  const list = await listForTab({ url: origin });
+  if (mine !== captures || !worthOffering(list, login.username)) return;
+  const h = { origin, ...login, tabId: sender.tab.id, proposed: false, timer: setTimeout(drop, KEEP_MS) };
+  held = h;
+  // The next page is waited for (`tabs.onUpdated`); this is for the sites that load none.
+  setTimeout(() => propose(h), SETTLE_MS);
+}
+
+/** Opens the popup on the offer, once; the badge stays for later, or for want of a popup. */
+async function propose(h) {
+  const tab = await api.tabs.get(h.tabId).catch(() => null);
+  if (held !== h || h.proposed || !tab || tab.status === 'loading') return;
+  h.proposed = true;
+  badge(h.tabId, '+');
+  if (!tab.active) return;
+  // The user did not ask for this popup: it follows the rules of the signal.
+  lastSignal = performance.now();
+  await api.action.openPopup({ windowId: tab.windowId }).catch(() => {});
+}
+
+/** What the popup opened on `tabId` offers to save, or null. */
+async function offerFor(tabId) {
+  if (!held || held.tabId !== tabId) return null;
+  if (!(await scriptsRegistered('capture'))) drop();
+  if (!held || held.tabId !== tabId) return null;
+  held.proposed = true;
+  const { origin, username, password } = held;
+  return { origin, username, password };
+}
+
+api.tabs.onUpdated.addListener((tabId, change) => {
+  if (held?.tabId !== tabId || change.status !== 'complete') return;
+  // Browsers clear the badge of a tab that loads another page.
+  if (held.proposed) badge(tabId, '+');
+  else propose(held);
+});
+api.tabs.onRemoved.addListener((tabId) => {
+  if (held?.tabId === tabId) drop();
+});
+
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== 'object') return false;
   let work = null;
@@ -262,7 +374,16 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   } else if (message.signal === 'open' && sender?.tab) {
     work = signalOpen(sender);
   } else if (message.popup === 'opened' && isPopup(sender)) {
-    work = Promise.resolve({ bySignal: performance.now() - lastSignal < SIGNAL_WINDOW_MS });
+    work = Promise.resolve({ bySignal: performance.now() - lastSignal < SIGNAL_WINDOW_MS, shortcut: takeCommand() });
+  } else if (message.capture === 'on' && sender?.tab) {
+    work = captureOn(sender).then((on) => ({ on }));
+  } else if (message.capture === 'login' && sender?.tab) {
+    work = captured(message, sender).then(() => ({}));
+  } else if (message.popup === 'offer' && isPopup(sender)) {
+    work = offerFor(message.tabId);
+  } else if (message.popup === 'settled' && isPopup(sender)) {
+    drop();
+    work = Promise.resolve({});
   } else if (typeof message.consent === 'string' && isConsentPage(sender)) {
     const p = pending.get(Number(message.request));
     if (!p) {
@@ -288,8 +409,9 @@ api.windows.onRemoved.addListener((windowId) => {
   }
 });
 
-// The user can take the permission back in the browser's settings: both modes go off.
+// The user can take the permission back in the browser's settings: every mode goes off.
 api.permissions.onRemoved?.addListener(() => {
+  drop();
   reconcile();
 });
 // The permission is granted from the popup, for one mode: the browser's prompt often closes

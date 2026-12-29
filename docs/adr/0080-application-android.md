@@ -358,6 +358,11 @@ Ces décisions priment sur le reste du document.
      l'interface passe en arrière-plan, et copier un mot de passe vers une autre application
      reverrouillerait le coffre. Quand le système l'arrête, le processus se termine avec lui :
      le coffre est reverrouillé (§ 7).
+   - **Précision du 2026-12-29** : le service reste démarré, et l'interface le lie **en plus**
+     tant qu'elle est à l'écran (`CorePriority`, sans `BIND_AUTO_CREATE`). Un service seulement
+     démarré tourne dans le groupe d'arrière-plan, sur les petits cœurs : l'ouverture d'un coffre
+     à casiers partagés y prend plusieurs fois plus de temps. La liaison ne porte aucun échange,
+     ne crée pas le noyau et se défait quand l'interface quitte l'écran, sans l'arrêter.
    - **Limite déclarée** : la valeur copiée traverse une `String` Java et la charge JSON du
      greffon (côté Rust, non effacée), comme la valeur affichée traverse la vue web (ADR 0024).
      Elle ne concerne que le champ demandé.

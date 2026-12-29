@@ -212,6 +212,7 @@
   function remove() {
     shown?.host.remove();
     shown = null;
+    globalThis.hirzlaLabel = null;
   }
 
   /** Beside the field, else above it, else under it: never over it. */
@@ -258,6 +259,8 @@
     (field.closest('dialog[open]') ?? document.documentElement).append(host);
     host.showPopover();
     shown = { host, field, at: '' };
+    // For `capture.js`, in this same world: a field under the label is not a hidden one.
+    globalThis.hirzlaLabel = host;
     place();
   }
 

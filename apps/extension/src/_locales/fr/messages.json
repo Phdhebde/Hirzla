@@ -11,6 +11,14 @@
     "message": "Ouvrir Hirzla sur cette page",
     "description": "Keyboard shortcut that opens the popup on the current page."
   },
+  "command_fill": {
+    "message": "Remplir l’identifiant de cette page",
+    "description": "Keyboard shortcut that fills the only login of the current page, or opens the popup to choose."
+  },
+  "command_generate": {
+    "message": "Générer un mot de passe",
+    "description": "Keyboard shortcut that opens the popup on the password generator."
+  },
   "lock_vault": {
     "message": "Verrouiller le coffre",
     "description": "Button (icon) that locks the vault, label and tooltip."
@@ -516,5 +524,43 @@
         "example": "bank.example"
       }
     }
+  },
+  "save_hint_offered": {
+    "message": "Le mot de passe que vous venez d’envoyer sera enregistré pour $origin$ uniquement. Enregistrez-le si la connexion a réussi.",
+    "description": "Under the save form, for a login just submitted in the page; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_not_now": {
+    "message": "Pas maintenant",
+    "description": "Refuses to save the login just submitted."
+  },
+  "capture_heading": {
+    "message": "Proposer d’enregistrer",
+    "description": "Mode that offers to save the logins typed in pages."
+  },
+  "capture_on": {
+    "message": "Activé : après une connexion, Hirzla propose d’enregistrer un identifiant qu’il ne connaît pas.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_off": {
+    "message": "Désactivé : Hirzla ne lit pas ce que vous saisissez dans les pages.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_help": {
+    "message": "Quand vous envoyez un formulaire de connexion, Hirzla lit l’identifiant et le mot de passe, puis ouvre cette fenêtre s’il ne les connaît pas. Le navigateur vous demandera l’accès à tous les sites en https.",
+    "description": "Before the mode is turned on."
+  },
+  "capture_kept": {
+    "message": "Sans votre accord, rien n’est enregistré : le mot de passe est oublié après deux minutes au plus.",
+    "description": "What becomes of a password read in a page."
+  },
+  "capture_failed": {
+    "message": "La proposition d’enregistrement n’a pas pu être activée.",
+    "description": "After a try to turn the mode on."
   }
 }

@@ -13,6 +13,7 @@ use hirzla_vault::model::{
 };
 use hirzla_vault::secret::{FieldValue, LockerField, SecretBody, SecretState};
 
+use super::signatures::{self, Job};
 use super::{
     Body, Content, Decoded, OpStatus, Opened, PendingReason, QuarantineCause, RejectReason,
     Replica, SecretView,
@@ -23,7 +24,7 @@ use crate::codec::{key_id, open_epoch_wrap, verify_device_cert};
 use crate::compact::{decode_compact_past, PrunedPast};
 use crate::control::{ControlBody, LockerCreate};
 use crate::merge::{check_meta, check_version, merge_heads, merge_meta};
-use crate::op::{open_payload, verify_signature};
+use crate::op::open_payload;
 use crate::wire::Vector;
 
 /// Default number of versions kept per secret (`format.md` § 7.4).
@@ -428,22 +429,37 @@ impl Replica {
     fn fixpoint(&mut self) {
         loop {
             let mut changed = false;
-            // Step 3: signatures.
-            for (id, d) in self.full_decoded() {
+            // Step 3: signatures. The checks run on several processors; what they say is
+            // recorded here, in order. The candidates only change below.
+            let mut jobs = Vec::new();
+            for (id, decoded) in self.full_decoded() {
                 if self.signed_by.contains_key(&id) {
                     continue;
                 }
-                for (cert, mk) in self.sig_candidates(&d) {
-                    let ck = key_id(&cert.sig);
-                    if self.sig_failed.get(&id).is_some_and(|s| s.contains(&ck)) {
-                        continue;
-                    }
-                    if verify_signature(&d.op, &cert) {
-                        self.signed_by.insert(id, (cert, mk));
-                        changed = true;
-                        break;
-                    }
-                    self.sig_failed.entry(id).or_default().insert(ck);
+                let failed = self.sig_failed.get(&id).cloned().unwrap_or_default();
+                let mut candidates = self.sig_candidates(&decoded);
+                candidates.retain(|(cert, _)| !failed.contains(&key_id(&cert.sig)));
+                if !candidates.is_empty() {
+                    jobs.push(Job {
+                        id,
+                        decoded,
+                        candidates,
+                    });
+                }
+            }
+            let answers = signatures::check_all(&jobs);
+            for (mut job, answer) in jobs.into_iter().zip(answers) {
+                let refused = answer.unwrap_or(job.candidates.len());
+                for (cert, _) in &job.candidates[..refused] {
+                    self.sig_failed
+                        .entry(job.id)
+                        .or_default()
+                        .insert(key_id(&cert.sig));
+                }
+                if let Some(rank) = answer {
+                    self.signed_by
+                        .insert(job.id, job.candidates.swap_remove(rank));
+                    changed = true;
                 }
             }
             if self.rebuild_registry() {

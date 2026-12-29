@@ -1,5 +1,6 @@
 // The popup: browser UI opened by the user (toolbar button or Alt+Shift+H) on the active tab.
-// Opening it grants `activeTab` for that tab; every action below needs a further click.
+// Opening it grants `activeTab` for that tab; every action below needs a further click, but
+// for the shortcuts that name one (ADR 0110): "fill" and "generate".
 // Texts are set with textContent only: nothing from a page, the host or the vault is ever
 // parsed as HTML.
 
@@ -20,7 +21,8 @@ import {
 import { bindDestination } from './lib/destination.js';
 import { choices, entryRow, matches, moveWithArrows, unfoldWithArrows } from './lib/rows.js';
 import { fillWith, formatList, localizePage, plural, t } from './lib/i18n.js';
-import { loginsOf, messageFor, proposedLogin } from './lib/decide.js';
+import { hostOf } from './lib/origin.js';
+import { loginsOf, messageFor, onlyEntry, proposedLogin } from './lib/decide.js';
 import { createGuard } from './lib/guard.js';
 import { disable, enable, markOffered, modeOn, permissionGranted, readState, reconcile, requestMode, signalSupported } from './lib/modes.js';
 
@@ -37,7 +39,7 @@ let destination = () => null;
 /** Whether the host and the core answer; without them the generator has nothing to call. */
 let reachable = true;
 /** Whether each mode is on, as last read. */
-const on = { passkeys: false, signal: false };
+const on = { passkeys: false, signal: false, capture: false };
 /** Whether the permission of the modes is granted, as last read: a click cannot wait for it. */
 let granted = false;
 /** The signal opens this popup itself: not offered to browsers that do not let it. */
@@ -48,7 +50,10 @@ const guard = createGuard({ onChange: showHold });
 const opening = Promise.race([
   api.runtime.sendMessage({ popup: 'opened' }).catch(() => null),
   new Promise((resolve) => setTimeout(() => resolve(null), 1000)),
-]).then((reply) => guard.opened(reply));
+]).then((reply) => {
+  guard.opened(reply);
+  return reply;
+});
 /** The logins of the page, as last listed. */
 let entries = [];
 /** What the user name field of the page asks for: `email`, `tel` or null (ADR 0107 § 4). */
@@ -66,6 +71,7 @@ const VIEWS = {
   generator: () => t('generator_heading'),
   passkeys: () => t('passkeys_heading'),
   signal: () => t('signal_heading'),
+  capture: () => t('capture_heading'),
 };
 
 /** Refusals that say nothing wrong happened: the vault only waits to be created or opened. */
@@ -92,6 +98,8 @@ function showTools() {
   show('generator-row', reachable);
   show('passkeys-row', reachable || on.passkeys);
   show('signal-row', (signalPossible && reachable) || on.signal);
+  // It opens this popup too.
+  show('capture-row', (signalPossible && reachable) || on.capture);
 }
 
 /** The actions that confirm something show that they do nothing yet. */
@@ -139,13 +147,15 @@ function goBack() {
   const from = view();
   const generated = pending?.generated === true;
   if (from === 'save') closeSaveForm();
+  // The bar shows the site of the tab again, after an offer for another one.
+  show('site', origin !== null);
   if (generated) {
     go('generator');
     $('gen-use').focus();
     return;
   }
   go('home');
-  $({ save: 'propose', generator: 'open-generator', passkeys: 'open-passkeys', signal: 'open-signal' }[from])?.focus();
+  $({ save: 'propose', generator: 'open-generator', passkeys: 'open-passkeys', signal: 'open-signal', capture: 'open-capture' }[from])?.focus();
 }
 
 function sayText(text) {
@@ -221,17 +231,36 @@ function openVaults() {
   return vaults.filter((v) => v.state === 'unlocked').sort((a, b) => Number(b.target) - Number(a.target));
 }
 
+/** "Not now", or Escape: an offer refused is forgotten, and nothing else was asked. */
+function cancel() {
+  const offered = pending?.offered === true;
+  goBack();
+  if (offered) window.close();
+}
+
+/**
+ * The login the user just submitted in this tab, when Hirzla does not know it (ADR 0111). It
+ * is for the site that was sent it, which may not be the one shown now.
+ */
+async function openOffer() {
+  const offer = await api.runtime.sendMessage({ popup: 'offer', tabId: tab?.id }).catch(() => null);
+  if (typeof offer?.password !== 'string' || typeof offer.origin !== 'string') return;
+  openSaveForm({ ...offer, title: hostOf(offer.origin) }, { offered: true });
+  show('site', offer.origin === origin);
+}
+
 /**
  * The save form. A login read from the page is saved as is; a generated password is saved
  * first, then filled into the page (`generated`): a click in the page closes the popup, and
- * a password filled but not saved would be lost.
+ * a password filled but not saved would be lost. A login submitted in the page is `offered`.
  */
-function openSaveForm(login, { generated = false, slide = false } = {}) {
-  pending = { origin: login.origin, password: login.password, generated };
+function openSaveForm(login, { generated = false, offered = false, slide = false } = {}) {
+  pending = { origin: login.origin, password: login.password, generated, offered };
   const where = document.createElement('code');
   where.id = 'save-origin';
   where.textContent = login.origin;
-  fillWith($('save-hint'), generated ? 'save_hint_generated' : 'save_hint_read', where);
+  fillWith($('save-hint'), generated ? 'save_hint_generated' : offered ? 'save_hint_offered' : 'save_hint_read', where);
+  $('save-cancel').textContent = t(offered ? 'save_not_now' : 'cancel');
   $('save-submit').textContent = t(generated ? 'save_and_fill' : 'save');
   $('save-title').value = login.title ?? '';
   $('save-username').value = login.username ?? '';
@@ -249,7 +278,8 @@ function openSaveForm(login, { generated = false, slide = false } = {}) {
   $('save-vault').onchange = () => loadDestinations();
   loadDestinations();
   go('save', slide);
-  $(login.username ? 'save-title' : 'save-username').focus();
+  // Opened on its own, the form takes nothing of what is typed in the page.
+  if (!guard.guarded) $(login.username ? 'save-title' : 'save-username').focus();
 }
 
 /** The vault chosen in the save form, or '' when no choice is offered. */
@@ -273,6 +303,7 @@ async function loadDestinations() {
 }
 
 function closeSaveForm() {
+  if (pending?.offered) api.runtime.sendMessage({ popup: 'settled' }).catch(() => {});
   pending = null;
   destination = () => null;
   show('save-where', false);
@@ -367,6 +398,11 @@ const MODE_TEXTS = {
     short: () => t(on.signal ? 'signal_short_on' : 'signal_short_off'),
     failed: () => t('signal_failed'),
   },
+  capture: {
+    state: () => t(on.capture ? 'capture_on' : 'capture_off'),
+    short: () => t(on.capture ? 'signal_short_on' : 'signal_short_off'),
+    failed: () => t('capture_failed'),
+  },
 };
 
 function showMode(mode) {
@@ -445,13 +481,13 @@ function openMode(mode, slide) {
 }
 
 /** The actions with a key of their own, with Alt; the letter is the one of the key cap. */
-const SHORTCUTS = { KeyE: 'propose', KeyG: 'open-generator', KeyK: 'open-passkeys', KeyS: 'open-signal', KeyL: 'lock' };
+const SHORTCUTS = { KeyE: 'propose', KeyG: 'open-generator', KeyK: 'open-passkeys', KeyS: 'open-signal', KeyP: 'open-capture', KeyL: 'lock' };
 
 function onKey(ev) {
   if (ev.isComposing) return;
   if (ev.key === 'Escape') {
     // On the home screen, without a search, Escape closes the popup: the browser's own.
-    if (view() !== 'home') goBack();
+    if (view() !== 'home') cancel();
     else if ($('search').value !== '') {
       $('search').value = '';
       renderEntries();
@@ -477,6 +513,22 @@ function onKey(ev) {
   unfoldWithArrows(ev);
   // A letter typed on a row goes to the search field.
   if (ev.key.length === 1 && ev.key !== ' ' && !ev.ctrlKey && !ev.metaKey && !$('search-field').hidden) $('search').focus();
+}
+
+/**
+ * Runs the shortcut that opened this popup, if one did, for the tab it was pressed on. Never
+ * in a popup a page may have opened (ADR 0104 § 5). Tells whether one did.
+ */
+async function runShortcut() {
+  const shortcut = (await opening)?.shortcut;
+  if (!shortcut || guard.guarded || shortcut.tabId !== tab?.id) return false;
+  if (shortcut.command === 'generate' && reachable) await openGenerator(false);
+  if (shortcut.command === 'fill') {
+    // Several logins, or some not shown: the first one has the focus, the user chooses.
+    const entry = onlyEntry(entries, !$('truncated').hidden || !$('locked-vaults').hidden);
+    if (entry) await fill(entry, proposedLogin(entry, fieldKind));
+  }
+  return true;
 }
 
 async function main() {
@@ -533,11 +585,12 @@ async function main() {
     await refresh();
     sayText(t('saved'));
   });
-  $('save-cancel').addEventListener('click', goBack);
+  $('save-cancel').addEventListener('click', cancel);
 
   $('open-generator').addEventListener('click', (ev) => openGenerator(ev.detail > 0));
   $('open-passkeys').addEventListener('click', (ev) => openMode('passkeys', ev.detail > 0));
   $('open-signal').addEventListener('click', (ev) => openMode('signal', ev.detail > 0));
+  $('open-capture').addEventListener('click', (ev) => openMode('capture', ev.detail > 0));
   $('gen').addEventListener('click', draw);
   $('gen-symbols').addEventListener('change', draw);
   // The length follows the cursor; a password is only asked when it stops.
@@ -587,9 +640,11 @@ async function main() {
   });
 
   await refresh({ first: true });
-  // Drawn: the delay of a popup opened by the signal starts now.
+  // What a shortcut asks comes first; a login waiting to be saved stays under the badge.
+  if (!(await runShortcut()) && reachable && !$('state').matches(':not([hidden]):not(.open)')) await openOffer();
+  // Drawn: the delay of a popup opened by the signal, or on an offer, starts now.
   requestAnimationFrame(() => guard.shown());
-  if (!$('propose-row').hidden) await offerSignal();
+  if (view() === 'home' && !$('propose-row').hidden) await offerSignal();
 }
 
 main().catch(() => say('inject'));

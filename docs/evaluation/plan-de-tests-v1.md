@@ -92,6 +92,9 @@ vous avez un compte de test.
 - [ ] Page de connexion du site, clic sur l'icône Hirzla → la fenêtre affiche l'origine exacte
       et l'identifiant ; clic sur l'identifiant → identifiant et mot de passe remplis.
 - [ ] `Alt+Maj+H` sur la même page → même fenêtre.
+- [ ] `Alt+Maj+F` sur la même page → rempli sans autre geste ; avec deux comptes pour ce site → la
+      fenêtre s'ouvre et rien n'est rempli avant le choix.
+- [ ] `Alt+Maj+G` → la fenêtre s'ouvre sur le générateur ; rien n'est écrit dans la page.
 - [ ] Sous-domaine ou domaine voisin du site (par exemple `www.` ajouté ou retiré s'il n'est
       pas enregistré) → aucun identifiant proposé.
 - [ ] Page en `http` → « Hirzla ne remplit que les pages servies en https. »
@@ -100,6 +103,9 @@ vous avez un compte de test.
       l'enregistrement est proposé d'abord ; **Enregistrer et remplir** enregistre
       l'identifiant, puis met le mot de passe dans les champs « nouveau mot de passe ».
       Un second enregistrement est refusé et rien n'est rempli.
+- [ ] **Proposer d'enregistrer** activé, connexion à un site inconnu du coffre → la fenêtre s'ouvre
+      après la connexion ; **Pas maintenant** n'enregistre rien ; **Enregistrer** l'ajoute. Une nouvelle
+      connexion avec ce compte ne propose plus rien.
 - [ ] Manifeste de l'hôte absent ou identifiant d'extension faux → « L'hôte Hirzla n'est pas
       installé ».
 

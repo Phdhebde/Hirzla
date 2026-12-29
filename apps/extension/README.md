@@ -4,11 +4,12 @@ Extension Firefox et Chromium (Chrome, Edge, Brave…), Manifest V3, reliée au 
 messagerie native. Elle remplit un identifiant **seulement** sur le domaine exact enregistré
 avec lui, **seulement** dans le document principal de la page, **seulement** quand vous le
 demandez. Elle ne stocke aucun secret et aucune clé. Décisions : ADR 0026 (architecture et
-vérification de l'origine), ADR 0027 (encodage JSON de l'hôte), ADR 0079 (clés d'accès) et
-ADR 0104 (signal dans les pages).
+vérification de l'origine), ADR 0027 (encodage JSON de l'hôte), ADR 0079 (clés d'accès),
+ADR 0104 (signal dans les pages), ADR 0110 (raccourcis clavier) et ADR 0111 (proposer
+d'enregistrer).
 
 ```text
-page web ─(rien, tant que les deux modes facultatifs sont désactivés)─ extension
+page web ─(rien, tant que les modes facultatifs sont désactivés)─ extension
                                                      │ clic dans la fenêtre Hirzla
                                                      │ (activeTab, scripting)
 extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 (CBOR) ─ hirzla-core
@@ -40,7 +41,20 @@ extension ─ messagerie native (JSON) ─ hirzla-native-host ─ API locale v2 
    autorisation.
 7. **Signal dans les pages** (`Alt+S`) : active ou désactive l'étiquette « Utiliser Hirzla »
    près des champs de connexion (voir plus bas).
-8. **Verrouiller** (`Alt+L`) verrouille le coffre pour tous les clients.
+8. **Proposer d'enregistrer** (`Alt+P`) : active ou désactive la proposition après une connexion
+   (voir plus bas).
+9. **Verrouiller** (`Alt+L`) verrouille le coffre pour tous les clients.
+
+Trois raccourcis marchent depuis la page, sans ouvrir la fenêtre d'abord (ADR 0110) :
+
+| Raccourci | Effet |
+| --- | --- |
+| `Alt+Maj+H` | Ouvre la fenêtre |
+| `Alt+Maj+F` | Remplit la page si un seul identifiant est enregistré pour ce site ; sinon ouvre la fenêtre pour choisir |
+| `Alt+Maj+G` | Ouvre la fenêtre sur le générateur |
+
+Ils se changent dans `chrome://extensions/shortcuts` (Chrome, Edge, Brave) ou `about:addons`, roue
+dentée (Firefox). Les deux derniers demandent Chrome 127 ou plus récent.
 
 ## Règles de remplissage
 
@@ -49,7 +63,7 @@ fenêtre dit pourquoi.
 
 | Règle | Où elle est vérifiée |
 | --- | --- |
-| Geste de l'utilisateur : un clic dans la fenêtre de l'extension, interface du navigateur qu'aucune page ne peut dessiner ni cliquer | Extension (le signal, s'il est activé, ouvre seulement cette fenêtre : voir plus bas) |
+| Geste de l'utilisateur : un clic dans la fenêtre de l'extension, interface du navigateur qu'aucune page ne peut dessiner ni cliquer, ou le raccourci « remplir », que seul le navigateur reçoit | Extension (le signal, s'il est activé, ouvre seulement cette fenêtre : voir plus bas) |
 | La page est servie en `https` | Extension, hôte, noyau |
 | L'hôte de la page est **exactement** un hôte enregistré avec le secret (ni sous-domaine, ni domaine parent, ni « www. », ni ressemblance ; forme ASCII IDNA) | Noyau (`Match`, `Fill`, `docs/api-locale.md` § 6.1) |
 | L'origine est celle de l'onglet, lue dans le navigateur (`tabs`), jamais dans la page ; elle est relue juste avant chaque injection | Extension |
@@ -82,32 +96,34 @@ Le manifeste (`src/manifest.json`) demande quatre permissions, rien d'autre.
 | `activeTab` | Donne, **seulement après votre clic** sur l'icône ou le raccourci, l'accès à l'onglet actif : son adresse (pour en tirer l'origine) et le droit d'y injecter du code. Le droit tombe quand l'onglet change d'origine ou se ferme. | Il faudrait `tabs` et des permissions d'hôte sur tous les sites (`<all_urls>`), actives en permanence. |
 | `scripting` | Exécuter, dans le cadre principal de cet onglet, la fonction qui vérifie les champs, remplit ou lit l'identifiant saisi (`src/lib/page.js`). | Il faudrait un script de contenu injecté dans toutes les pages, en permanence. |
 | `nativeMessaging` | Parler à `hirzla-native-host`, seul chemin vers le noyau. | L'extension ne peut rien faire. |
-| `storage` | Garder **trois valeurs vrai ou faux** : signal activé, clés d'accès activées, proposition du signal déjà faite (`src/lib/modes.js`). Ni site, ni compte, ni coffre, ni date ; un test vérifie la liste. | Les deux modes, qui ont besoin de la même permission d'hôte, ne pourraient pas être activés séparément. |
+| `storage` | Garder **quatre valeurs vrai ou faux** : signal activé, clés d'accès activées, proposition d'enregistrer activée, proposition du signal déjà faite (`src/lib/modes.js`). Ni site, ni compte, ni coffre, ni date ; un test vérifie la liste. | Les trois modes, qui ont besoin de la même permission d'hôte, ne pourraient pas être activés séparément. |
 
 Une permission **optionnelle**, `https://*/*` (`optional_host_permissions`), n'est demandée que
-si vous activez les clés d'accès ou le signal (ci-dessous), et rendue quand les deux sont
+si vous activez un des trois modes ci-dessous, et rendue quand tous sont
 désactivés.
 
 Volontairement absents :
 
 - **Permissions d'hôte permanentes** (`host_permissions`, `<all_urls>`) et **scripts de
-  contenu déclarés** : les deux modes désactivés, aucune page ne voit l'extension, aucune ne
+  contenu déclarés** : les trois modes désactivés, aucune page ne voit l'extension, aucune ne
   peut lui parler ni déclencher un remplissage.
 - **`tabs`** : `activeTab` suffit, et seulement pour l'onglet choisi.
-- **`unlimitedStorage`** : hors les trois valeurs de `storage`, rien n'est conservé par
+- **`unlimitedStorage`** : hors les quatre valeurs de `storage`, rien n'est conservé par
   l'extension, pas même une liste de sites.
 - **`clipboardWrite`** : pas de presse-papiers ; le mot de passe va directement dans le champ.
 - **`webRequest`**, **`webNavigation`**, **`cookies`**, **`history`**, **`notifications`**,
   **`contextMenus`**, **`alarms`**, **`identity`** : sans usage.
 - **État en arrière-plan** : le script d'arrière-plan (`background.js`) ne sert que les clés
-  d'accès et le signal ; les deux désactivés, aucune page ne peut l'atteindre. Il ne garde
-  rien au-delà d'une demande en cours et de l'heure du dernier clic sur le signal.
+  d'accès, le signal, la proposition d'enregistrer et les raccourcis ; les trois modes désactivés,
+  aucune page ne peut l'atteindre. Il ne garde rien au-delà d'une demande en cours, de l'heure du
+  dernier clic sur le signal, du dernier raccourci pressé (3 s au plus) et, si ce mode est activé,
+  d'un identifiant à proposer (2 minutes au plus, en mémoire).
 - **`externally_connectable`**, **`web_accessible_resources`** : aucun site ni autre
   extension ne peut lui envoyer de message ni charger ses fichiers (pas de détection de
   l'extension par une page).
 
-`commands` (raccourci `Alt+Maj+H`, modifiable dans le navigateur) n'est pas une permission :
-il ouvre la même fenêtre que l'icône et donne le même `activeTab`.
+`commands` (`Alt+Maj+H`, `Alt+Maj+F`, `Alt+Maj+G`, modifiables dans le navigateur) n'est pas une
+permission : ces raccourcis ouvrent la même fenêtre que l'icône et donnent le même `activeTab`.
 
 **Politique de sécurité du contenu** des pages de l'extension :
 `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
@@ -309,15 +325,17 @@ fonctions que la fenêtre (`src/lib/actions.js`).
 
 Le signal a ses propres cas : quels champs, champs cachés, `http`, cadres, clic fabriqué par la
 page, double clic et Entrée maintenu, même étiquette avec et sans compte et coffre verrouillé.
-Ils ouvrent la vraie fenêtre de Chromium. Firefox n'est couvert par aucun test automatique.
+Ils ouvrent la vraie fenêtre de Chromium. Les raccourcis aussi : un seul compte, plusieurs comptes,
+générateur, demande déjà servie ou d'un autre onglet. L'appui sur la touche est simulé dans le script
+d'arrière-plan, il reste à essayer à la main. Firefox n'est couvert par aucun test automatique.
 
 ## Limites connues
 
 - Pas de remplissage dans un cadre, même de la même origine, ni dans un *shadow DOM*.
 - Pas de remplissage d'un site en `http`, ni de distinction par port : l'index du coffre ne
   garde que l'hôte (`docs/api-locale.md` § 13).
-- Pas de détection automatique de la soumission d'un formulaire : l'enregistrement se propose
-  sur demande.
+- L'enregistrement ne se propose de lui-même que dans le mode « Proposer d'enregistrer », et
+  seulement pour un formulaire envoyé avec l'événement `submit`.
 - Pas de mise à jour d'un mot de passe existant depuis l'extension (application ou CLI).
 - Le mot de passe rempli passe par le processus de la page, comme pour tout gestionnaire :
   une page de l'origine enregistrée peut le lire ; c'est le site auquel il appartient.
@@ -352,7 +370,7 @@ Désactivées par défaut. **Activer** dans la fenêtre Hirzla (section « Clés
 | Aucun site connu de Hirzla, coffre absent : l'authentificateur du navigateur, sans fenêtre | `background.js` |
 
 **Désactiver** retire les scripts, et rend la permission si le signal est désactivé aussi.
-Retirer la permission dans les réglages du navigateur désactive les deux modes ; la redonner
+Retirer la permission dans les réglages du navigateur désactive tous les modes ; la redonner
 n'en réactive aucun.
 
 ## Signal dans les pages de connexion (ADR 0104)
@@ -378,3 +396,22 @@ Une page peut savoir que Hirzla est installé, cacher l'étiquette ou l'imiter. 
 jamais le mot de passe maître dans une page. Versions : Chrome, Edge et Brave 127, Firefox 149
 au moins ; avant, le mode n'est pas proposé.
 
+## Proposer d'enregistrer (ADR 0111)
+
+Désactivé par défaut. Activé, un script (`capture.js`, monde isolé, cadre principal des pages
+`https`) lit l'identifiant et le mot de passe quand vous envoyez un formulaire de connexion. Si le
+coffre ne les connaît pas pour cette origine exacte, la fenêtre s'ouvre sur le formulaire
+d'enregistrement, une fois la page suivante chargée. Rien n'est enregistré sans votre clic.
+
+| Règle | Où elle est tenue |
+| --- | --- |
+| Une lecture, à l'envoi du formulaire, après un geste réel ; champs visibles seulement ; ni les touches, ni un formulaire à plusieurs mots de passe différents | `capture.js` |
+| L'origine vient du navigateur, jamais du message ; rien en navigation privée | `background.js` |
+| Identifiant connu (sans tenir compte de la casse), coffre verrouillé, liste incomplète, ou mot de passe seul pour un site déjà connu : valeurs abandonnées, rien ne s'affiche | `lib/capture.js` |
+| Un identifiant à la fois, en mémoire seulement, 2 minutes au plus ; oublié à l'enregistrement, au refus, à la fermeture de l'onglet ou à la désactivation | `background.js` |
+| Fenêtre ouverte d'elle-même : aucun focus, rien n'est confirmé pendant 500 ms | `popup.js`, `lib/guard.js` |
+
+Une pastille « + » reste sur l'icône tant que la proposition attend. Si la connexion a échoué, Hirzla
+ne le sait pas : la fenêtre demande de n'enregistrer qu'en cas de réussite. Avec plusieurs coffres, un
+compte rangé dans un coffre verrouillé peut être proposé. Le site peut remarquer que la fenêtre
+s'ouvre, et en déduire que cet identifiant n'était pas dans Hirzla.

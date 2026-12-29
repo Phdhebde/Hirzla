@@ -66,6 +66,14 @@ function route(url) {
     'http://bank.test/signal': pages('signal.html'),
     'https://shop.test/signal': pages('signal.html'),
     'https://shop.test/signup': pages('signup.html'),
+    'https://new.test/login': login,
+    'https://new.test/change': pages('signup.html'),
+    'http://new.test/login': login,
+    // A page that submits a filled form on its own, once.
+    'https://new.test/auto': login
+      .replace('id="user"', 'id="user" value="robot"')
+      .replace('id="pass"', 'id="pass" value="robot"')
+      .replace('</body>', "<script>if (!location.search) setTimeout(() => document.forms[0].requestSubmit(), 500)</script></body>"),
     // The same form, whose user name field asks for something else.
     'https://multi.test/text': login,
     'https://multi.test/email': login.replace('type="text" autocomplete="username"', 'type="email"'),
@@ -198,7 +206,7 @@ after(async () => {
     const log = fs.existsSync(path.join(tmp, 'core.log')) ? fs.readFileSync(path.join(tmp, 'core.log'), 'utf8') : '';
     fs.rmSync(tmp, { recursive: true, force: true });
     // The core's log never holds the master password, the secret, or the sites visited.
-    for (const s of [MASTER, SECRET, MULTI.secret, MULTI.phone, 'bank.test', 'max']) {
+    for (const s of [MASTER, SECRET, TYPED, MULTI.secret, MULTI.phone, 'bank.test', 'new.test', 'max']) {
       assert.ok(!log.includes(s), `${s} in the core log`);
     }
   }
@@ -980,6 +988,295 @@ test('signal: turned off, a page already open shows nothing more', async () => {
   await page.close();
 });
 
+// ---- Keyboard shortcuts (ADR 0110) --------------------------------------------------------
+
+/**
+ * Presses a shortcut of the browser on `page`: headless Chromium has no key for them, so the
+ * event is fired in the background script, as the browser does. The popup is the real one.
+ */
+async function pressShortcut(page, command) {
+  await page.bringToFront();
+  const [worker] = context.serviceWorkers();
+  await worker.evaluate(
+    async ({ command, url }) => {
+      const tab = (await chrome.tabs.query({ active: true })).find((t) => t.url === url);
+      if (!tab) throw new Error('test: tab not found');
+      chrome.commands.onCommand.dispatch(command, tab);
+    },
+    { command, url: page.url() },
+  );
+}
+
+/** Waits for the real popup to be on the screen `view`; gives what it shows. */
+async function popupView(view) {
+  for (let i = 0; i < 100; i += 1) {
+    const seen = await extPage.evaluate(() => {
+      const w = chrome.extension.getViews({ type: 'popup' })[0];
+      if (!w) return null;
+      const d = w.document;
+      return { view: d.body?.dataset.view, entries: d.querySelectorAll('.entry').length, password: d.querySelector('#gen-value')?.textContent ?? '' };
+    });
+    if (seen?.view === view && (view === 'home' ? seen.entries > 0 : seen.password !== '')) return seen;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  return assert.fail(`no popup on ${view}`);
+}
+
+const closePopup = () => extPage.evaluate(() => chrome.extension.getViews({ type: 'popup' }).forEach((w) => w.close()));
+
+test('shortcuts: the three of them are declared, without a conflict', async () => {
+  const all = await extPage.evaluate(() => chrome.commands.getAll());
+  assert.deepEqual(all.map((c) => c.name).sort(), ['_execute_action', 'fill', 'generate']);
+  assert.equal(new Set(all.map((c) => c.shortcut)).size, 3, JSON.stringify(all));
+});
+
+test('shortcuts: "fill" fills the only login of the site', async () => {
+  const { page } = await open('https://bank.test/login');
+  await pressShortcut(page, 'fill');
+  await page.waitForFunction(() => document.querySelector('#pass').value !== '');
+  assert.deepEqual(await values(page), { user: 'max', pass: SECRET });
+  await page.close();
+});
+
+test('shortcuts: "fill" leaves the choice when there are several logins', async () => {
+  const { page } = await open('https://multi.test/text');
+  await pressShortcut(page, 'fill');
+  await popupView('home');
+  await page.waitForTimeout(400);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await closePopup();
+  await page.close();
+});
+
+test('shortcuts: "generate" opens the generator and writes nothing in the page', async () => {
+  const { page } = await open('https://shop.test/signup');
+  await pressShortcut(page, 'generate');
+  assert.equal([...(await popupView('generator')).password].length, 20);
+  assert.equal(await page.locator('#pass').inputValue(), '');
+  await closePopup();
+  await page.close();
+});
+
+test('shortcuts: used once, and only for the tab it was pressed on', async () => {
+  const { page } = await open('https://bank.test/login');
+  await pressShortcut(page, 'fill');
+  await page.waitForFunction(() => document.querySelector('#pass').value !== '');
+  await page.reload();
+  // The popup opened next, by the icon, does nothing on its own.
+  const next = await popupFor(page);
+  await next.locator('.entry').first().waitFor();
+  await next.waitForTimeout(300);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await next.close();
+  // Pressed on another tab, with a browser that did not open the popup.
+  const [worker] = context.serviceWorkers();
+  await worker.evaluate(() => {
+    const open = chrome.action.openPopup;
+    chrome.action.openPopup = () => new Promise(() => {});
+    chrome.commands.onCommand.dispatch('fill', { id: 999999, windowId: 1 });
+    chrome.action.openPopup = open;
+  });
+  const elsewhere = await popupFor(page);
+  await elsewhere.locator('.entry').first().waitFor();
+  await elsewhere.waitForTimeout(300);
+  assert.deepEqual(await values(page), { user: '', pass: '' });
+  await elsewhere.close();
+  await page.close();
+});
+
+// ---- Offer to save a typed login (ADR 0111) -----------------------------------------------
+
+const captureMode = (on) =>
+  extPage.evaluate(async (x) => (await import('./lib/modes.js'))[x ? 'enable' : 'disable']('capture'), on);
+
+const TYPED = 'Mot-de-passe-tape-91b';
+
+/** Types a login and sends it with Enter, a real key: the label of the signal may cover the button. */
+async function submitLogin(page, user, password = TYPED) {
+  await page.bringToFront();
+  await page.locator('#user').fill(user);
+  await page.locator('#pass').focus();
+  await page.waitForTimeout(150);
+  await page.locator('#pass').fill(password);
+  await page.keyboard.press('Enter');
+}
+
+/** The offer in the real popup, or null when none came in time. */
+async function offered(ms = 8000) {
+  for (const end = Date.now() + ms; Date.now() < end; ) {
+    const seen = await extPage.evaluate(() => {
+      const d = chrome.extension.getViews({ type: 'popup' })[0]?.document;
+      if (d?.body?.dataset.view !== 'save') return null;
+      return {
+        origin: d.querySelector('#save-origin').textContent,
+        user: d.querySelector('#save-username').value,
+        focus: d.activeElement === d.body,
+        shown: d.documentElement.outerHTML,
+      };
+    });
+    if (seen) return seen;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  return null;
+}
+
+/** Clicks in the real popup, once the half second of its rules is over. */
+async function clickOffer(id) {
+  await extPage.evaluate(async (i) => {
+    const w = chrome.extension.getViews({ type: 'popup' })[0];
+    while (w.document.body.classList.contains('held')) await new Promise((r) => setTimeout(r, 20));
+    w.document.getElementById(i).click();
+  }, id);
+}
+
+const badgeOf = (page) =>
+  extPage.evaluate(async (url) => {
+    const tab = (await chrome.tabs.query({})).find((t) => t.url === url);
+    return chrome.action.getBadgeText({ tabId: tab.id });
+  }, page.url());
+
+const loginsAt = async (page) => (await action('listForTab', page.url())).entries.map((e) => e.username);
+
+test('offer: off by default, nothing is read nor offered', async () => {
+  const { page } = await open('https://new.test/login');
+  await submitLogin(page, 'off');
+  assert.equal(await offered(1800), null);
+  await page.close();
+});
+
+test('offer: a login unknown to the vault is offered, and saved only by a click', async () => {
+  await captureMode(true);
+  const { page } = await open('https://new.test/login');
+  await submitLogin(page, 'lea');
+  const seen = await offered();
+  assert.ok(seen, 'no offer');
+  assert.equal(seen.origin, 'https://new.test');
+  assert.equal(seen.user, 'lea');
+  assert.equal(seen.focus, true, 'the popup takes nothing typed for the page');
+  assert.ok(!seen.shown.includes(TYPED), 'the password is not shown');
+  assert.equal(await badgeOf(page), '+');
+  // Before the end of the delay, a click saves nothing.
+  assert.deepEqual(await loginsAt(page), []);
+  const stored = await extPage.evaluate(async () => ({ ...(await chrome.storage.local.get()), ...(await chrome.storage.session.get()) }));
+  assert.ok(Object.values(stored).every((v) => typeof v === 'boolean'), 'nothing but the settings is stored');
+  await clickOffer('save-submit');
+  for (let i = 0; i < 100 && (await loginsAt(page)).length === 0; i += 1) await page.waitForTimeout(30);
+  assert.deepEqual(await loginsAt(page), ['lea']);
+  assert.equal(await badgeOf(page), '');
+  await closePopup();
+  // What was saved is what was typed.
+  const filled = await open('https://new.test/login');
+  const [entry] = (await action('listForTab', filled.url)).entries;
+  assert.deepEqual(await action('fillForTab', filled.url, entry), { ok: true });
+  assert.deepEqual(await values(filled.page), { user: 'lea', pass: TYPED });
+  await filled.page.close();
+  await page.close();
+});
+
+test('offer: a user name under the label of the signal is still read', async () => {
+  await signalMode(true);
+  const { page } = await openSignalled('https://new.test/login', '#pass');
+  // The label drawn over the user name, as on a narrow page.
+  await page.locator('#user').evaluate((user) => {
+    const pass = document.querySelector('#pass');
+    for (const [el, top] of [[user, 60], [pass, 100]]) el.style.cssText = `position:fixed;left:0;top:${top}px;width:98vw;height:30px`;
+  });
+  await signals(page, '#pass');
+  await page.waitForTimeout(100);
+  const covered = await page.locator('#user').evaluate((user) => {
+    const r = user.getBoundingClientRect();
+    const label = document.querySelector('div[popover]').getBoundingClientRect();
+    // The centre of the field is where it is looked at.
+    user.style.width = `${2 * (label.left + label.width / 2)}px`;
+    return document.elementFromPoint(label.left + label.width / 2, r.top + r.height / 2)?.matches('div[popover]');
+  });
+  assert.equal(covered, true);
+  await page.locator('#user').evaluate((e) => (e.value = 'under'));
+  await page.locator('#pass').evaluate((e, v) => (e.value = v), TYPED);
+  await page.keyboard.press('Enter');
+  assert.equal((await offered())?.user, 'under');
+  await clickOffer('save-cancel');
+  await signalMode(false);
+  await page.close();
+});
+
+test('offer: a click too early saves nothing', async () => {
+  const { page } = await open('https://new.test/login');
+  await submitLogin(page, 'tom');
+  // Watched from the inside: the delay is short.
+  const early = await extPage.evaluate(async () => {
+    for (const end = Date.now() + 8000; Date.now() < end; await new Promise((r) => setTimeout(r, 10))) {
+      const d = chrome.extension.getViews({ type: 'popup' })[0]?.document;
+      if (d?.body?.dataset.view !== 'save') continue;
+      const held = d.body.classList.contains('held');
+      d.getElementById('save-submit').click();
+      return held;
+    }
+    return null;
+  });
+  assert.equal(early, true, `badge: ${await badgeOf(page)}`);
+  await page.waitForTimeout(300);
+  assert.ok(!(await loginsAt(page)).includes('tom'));
+  await clickOffer('save-cancel');
+  await page.close();
+});
+
+test('offer: refused, the login is forgotten; closed otherwise, it waits under the badge', async () => {
+  const { page } = await open('https://new.test/login');
+  await submitLogin(page, 'zoe');
+  assert.ok(await offered());
+  await closePopup();
+  assert.equal(await badgeOf(page), '+');
+  const again = await popupFor(page);
+  await again.locator('body[data-view=save]').waitFor();
+  assert.equal(await again.locator('#save-username').inputValue(), 'zoe');
+  if (process.env.HIRZLA_SHOTS) {
+    await again.setViewportSize({ width: 380, height: 600 });
+    await again.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, 'offer.png') });
+  }
+  await again.locator('#save-cancel').click().catch(() => {});
+  await page.waitForTimeout(200);
+  assert.equal(await badgeOf(page), '');
+  const last = await popupFor(page);
+  await last.locator('.entry').first().waitFor();
+  await last.waitForTimeout(200);
+  assert.equal(await last.evaluate(() => document.body.dataset.view), 'home');
+  if (process.env.HIRZLA_SHOTS) {
+    await last.setViewportSize({ width: 380, height: 600 });
+    await last.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, 'home.png') });
+    await last.locator('#open-capture').click();
+    await last.waitForTimeout(300);
+    await last.screenshot({ path: path.join(process.env.HIRZLA_SHOTS, 'mode.png') });
+  }
+  await last.close();
+  await page.close();
+});
+
+test('offer: nothing for a known login, a page that submits alone, a change of password, or http', async () => {
+  const known = await open('https://bank.test/login');
+  await submitLogin(known.page, 'MAX');
+  assert.equal(await offered(1800), null, 'known login');
+  await known.page.close();
+
+  // Opened without `open`: a script run by the test would count as a gesture of the user.
+  const auto = await context.newPage();
+  await auto.goto('https://new.test/auto');
+  await auto.waitForURL(/user=robot/);
+  assert.equal(await offered(1800), null, 'submitted by the page');
+  await auto.close();
+
+  const change = await open('https://new.test/change');
+  await change.page.locator('#pass2').fill('another');
+  await submitLogin(change.page, 'lou');
+  assert.equal(await offered(1800), null, 'two different passwords');
+  await change.page.close();
+
+  const plain = await open('http://new.test/login');
+  await submitLogin(plain.page, 'lou');
+  assert.equal(await offered(1800), null, 'http');
+  await plain.page.close();
+});
+
 test('locking from the extension; nothing is filled while locked', async () => {
   assert.deepEqual(await ask({ type: 'lock' }), { ok: true });
   const { page, url } = await open('https://bank.test/login');
@@ -989,7 +1286,16 @@ test('locking from the extension; nothing is filled while locked', async () => {
   await page.close();
 });
 
+test('offer: nothing while the vault is locked, nor once the mode is off', async () => {
+  const { page } = await open('https://new.test/login');
+  await submitLogin(page, 'ana');
+  assert.equal(await offered(1800), null);
+  await captureMode(false);
+  await page.close();
+});
+
 test('signal: the same while the vault is locked', async () => {
+  await signalMode(true);
   const { page } = await openSignalled('https://bank.test/login', '#pass');
   assert.equal(await signalText(page), signalSeen);
   assert.equal((await clickSignal(page, (p) => p.locked)).entries, 0);

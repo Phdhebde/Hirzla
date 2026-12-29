@@ -112,8 +112,20 @@ listas no aparecen y la credencial va al casillero personal, en la raíz.
 
 - Un usuario que ya existe para ese sitio, con el mismo nombre de usuario, nunca se sustituye:
   «Ya existe una credencial con este usuario para este sitio. Modifíquela en la aplicación.»
-- La extensión no detecta el envío de un formulario: no ofrece nada por sí misma; es usted quien
-  hace clic en **Guardar la credencial escrita**.
+- Después de la versión 2.6.0, la extensión también puede ofrecerlo por sí misma: véase más abajo.
+
+### Ofrecerlo después de iniciar sesión { #le-proposer-apres-une-connexion }
+
+**Ofrecer guardar** (++alt+p++) está desactivado de forma predeterminada. Una vez activado, cuando
+envía un formulario de inicio de sesión, Hirzla lee el usuario y la contraseña. Si no los conoce para
+ese sitio, se abre su ventana: haga clic en **Guardar** si ha iniciado sesión correctamente; si no, en
+**Ahora no**.
+
+- Nada se guarda sin su clic. La contraseña se olvida tras dos minutos como máximo.
+- Un distintivo «+» permanece en el icono mientras la oferta espera.
+- No se ofrece nada si la bóveda está bloqueada, en navegación privada o al cambiar una contraseña.
+  Algunos sitios no se reconocen: guarde entonces la credencial como se indica arriba.
+- El navegador pide acceso a todos los sitios `https`.
 
 ## Generar una contraseña { #generer-un-mot-de-passe }
 

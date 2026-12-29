@@ -11,6 +11,14 @@
     "message": "Apri Hirzla su questa pagina",
     "description": "Keyboard shortcut that opens the popup on the current page."
   },
+  "command_fill": {
+    "message": "Compila la credenziale di questa pagina",
+    "description": "Keyboard shortcut that fills the only login of the current page, or opens the popup to choose."
+  },
+  "command_generate": {
+    "message": "Genera una password",
+    "description": "Keyboard shortcut that opens the popup on the password generator."
+  },
   "lock_vault": {
     "message": "Blocca la cassaforte",
     "description": "Button (icon) that locks the vault, label and tooltip."
@@ -516,5 +524,43 @@
         "example": "bank.example"
       }
     }
+  },
+  "save_hint_offered": {
+    "message": "La password appena inviata verrà salvata solo per $origin$. La salvi se l’accesso è riuscito.",
+    "description": "Under the save form, for a login just submitted in the page; the origin is shown as code.",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "save_not_now": {
+    "message": "Non ora",
+    "description": "Refuses to save the login just submitted."
+  },
+  "capture_heading": {
+    "message": "Proponi di salvare",
+    "description": "Mode that offers to save the logins typed in pages."
+  },
+  "capture_on": {
+    "message": "Attivato: dopo un accesso, Hirzla propone di salvare una credenziale che non conosce.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_off": {
+    "message": "Disattivato: Hirzla non legge ciò che Lei digita nelle pagine.",
+    "description": "State of the mode that offers to save."
+  },
+  "capture_help": {
+    "message": "Quando Lei invia un modulo di accesso, Hirzla legge il nome utente e la password, poi apre questa finestra se non li conosce. Il browser Le chiederà l’accesso a tutti i siti https.",
+    "description": "Before the mode is turned on."
+  },
+  "capture_kept": {
+    "message": "Nulla viene salvato senza il Suo consenso: la password viene dimenticata dopo due minuti al massimo.",
+    "description": "What becomes of a password read in a page."
+  },
+  "capture_failed": {
+    "message": "Non è stato possibile attivare la proposta di salvataggio.",
+    "description": "After a try to turn the mode on."
   }
 }
