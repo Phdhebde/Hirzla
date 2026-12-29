@@ -1017,7 +1017,9 @@ Les erreurs ne donnent aucun détail exploitable.
    son journal (refus : code 8).
 
 Un morceau de fichier joint (`PutChunk`) n'est accepté que d'un appareil actif dont le membre a
-un rôle qui écrit dans le casier (`Owner`, `Manager`, `Editor`) ; sinon, code 4 (ADR 0100).
+un rôle qui écrit dans le casier (`Owner`, `Manager`, `Editor`) ; sinon, code 4 (ADR 0100). Un
+appareil révoqué au journal des clés (`PostRevocation`, ADR 0066) n'est plus actif, même si le
+casier ne porte pas encore son retrait et même si sa session était déjà ouverte.
 
 Les morceaux ont leurs propres quotas, comptés à part du journal, sur les octets scellés (champ
 `box`), chaque morceau une fois : **1 Gio** par casier et **4 Gio** pour tous les casiers du

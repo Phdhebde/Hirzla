@@ -28,6 +28,12 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
   fois activé, le mode lit l'identifiant et le mot de passe à l'envoi du formulaire et les garde deux
   minutes au plus, en mémoire.
 
+### Serveur
+
+- **Fichiers joints** (HIR-79) : le serveur refuse les morceaux envoyés par un appareil révoqué dont
+  la session était encore ouverte. Il les acceptait tant que le casier ne portait pas le retrait de
+  l'appareil.
+
 ## [2.6.0] — 2026-12-28
 
 ### À lire avant de mettre à jour
