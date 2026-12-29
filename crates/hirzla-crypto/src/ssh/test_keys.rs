@@ -67,6 +67,15 @@ pub fn key_file(key_type: SshKeyType, passphrase: Option<(&str, u32)>) -> Zeroiz
     Zeroizing::new(key.to_openssh(LineEnding::LF).unwrap().as_bytes().to_vec())
 }
 
+/// The host whose private key is `file` signs `session`: its public key and the signature, in the
+/// SSH wire format. What a server does during the key exchange, never what Hirzla does.
+#[must_use]
+pub fn host_signature(file: &[u8], session: &[u8]) -> (Vec<u8>, Vec<u8>) {
+    let key = super::SshKeyFile::parse(file).unwrap();
+    let signature = super::sign(key.key_type, key.key.key_data(), session).unwrap();
+    (key.public_blob, signature)
+}
+
 /// The parts of an authentication request, each of which a test can falsify.
 #[derive(Clone)]
 pub struct Request<'a> {

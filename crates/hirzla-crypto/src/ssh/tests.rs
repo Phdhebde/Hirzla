@@ -4,7 +4,6 @@
 
 use aws_lc_rs::signature::{UnparsedPublicKey, ED25519};
 use ssh_key::public::KeyData;
-use ssh_key::PublicKey;
 
 use super::test_keys::{key_file, string, Request};
 use super::*;

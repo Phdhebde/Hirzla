@@ -9,6 +9,8 @@
 //! the SSH wire types, `aws-lc-rs` signs. **There is no function that signs arbitrary bytes**:
 //! [`SshKeyFile::sign_auth_request`] first checks that the data is a public key user
 //! authentication request for this key, this session and this host.
+//!
+//! [`host`] checks the other side: the signature by which a host proves a session is its own.
 
 use aws_lc_rs::rand::SystemRandom;
 use aws_lc_rs::signature::{
@@ -17,7 +19,7 @@ use aws_lc_rs::signature::{
 };
 use ssh_encoding::{Decode, Encode, Reader};
 use ssh_key::private::KeypairData;
-use ssh_key::{Algorithm, EcdsaCurve, Kdf, Mpint, PrivateKey, Signature};
+use ssh_key::{Algorithm, EcdsaCurve, Kdf, Mpint, PrivateKey, PublicKey, Signature};
 
 use crate::Error;
 
@@ -77,6 +79,13 @@ impl SshKeyType {
             } => Some(SshKeyType::EcdsaP384),
             _ => None,
         }
+    }
+
+    /// Whether the key reaches the size the ANSSI recommends (notice of 18 December 2026,
+    /// ADR 0109 § 9): curves of 384 bits at least.
+    #[must_use]
+    pub fn reaches_anssi_threshold(self) -> bool {
+        self == SshKeyType::EcdsaP384
     }
 }
 
@@ -166,6 +175,18 @@ pub struct AuthTarget<'a> {
     pub session_id: &'a [u8],
     /// Host key, in the SSH wire format.
     pub host_key: &'a [u8],
+}
+
+impl AuthTarget<'_> {
+    /// Whether `request` is what [`SshKeyFile::sign_auth_request`] signs for this target with the
+    /// key `public_blob`. The agent asks the user nothing about anything else.
+    #[must_use]
+    pub fn accepts(&self, public_blob: &[u8], request: &[u8]) -> bool {
+        PublicKey::from_bytes(public_blob)
+            .ok()
+            .and_then(|k| SshKeyType::of(&k.algorithm()))
+            .is_some_and(|t| check_auth_request(t, public_blob, self, request).is_ok())
+    }
 }
 
 /// Reads one SSH `string` and compares it with `want` (public data).
@@ -281,6 +302,7 @@ fn ecdsa(
     Ok(out)
 }
 
+pub mod host;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_keys;
 #[cfg(test)]
