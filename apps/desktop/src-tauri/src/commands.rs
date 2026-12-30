@@ -6,7 +6,7 @@
 //! Copies go from the core to the clipboard without passing through the web view.
 
 use std::path::PathBuf;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use hirzla_core::proto::{
     classes, master_long_enough, ApiValue, ErrorCode, ErrorReply, ListEntry, LockerEntry, Reply,
@@ -26,6 +26,7 @@ use crate::error::DesktopError;
 use crate::i18n;
 use crate::import::{self, ImportReport};
 use crate::link::CoreLink;
+use crate::ssh_agent::Agent;
 use crate::vaults::Vaults;
 
 /// Longest URL and longest tag the vault keeps (`docs/format.md` § 8.2).
@@ -57,6 +58,8 @@ pub struct AppState {
     /// A typing into another application waiting for the user's agreement
     /// ([`crate::autotype`]).
     pub(crate) pending_auto_type: Mutex<Option<crate::autotype::Pending>>,
+    /// The SSH agent of the connections opened from here ([`crate::ssh_agent`]).
+    pub(crate) agent: Arc<Agent>,
     /// Local preferences ([`crate::prefs`]), loaded at start.
     pub(crate) prefs: Mutex<crate::prefs::PrefsStore>,
 }
@@ -89,6 +92,7 @@ impl AppState {
             pending_shares: Mutex::new(Vec::new()),
             pending_ca: Mutex::new(None),
             pending_auto_type: Mutex::new(None),
+            agent: Arc::default(),
             prefs: Mutex::new(crate::prefs::PrefsStore::default()),
         }
     }
@@ -105,6 +109,12 @@ impl AppState {
         self.with_link(|l| l.call(request))
     }
 
+    /// The SSH agent of the connections opened from here.
+    #[must_use]
+    pub fn agent(&self) -> &Arc<Agent> {
+        &self.agent
+    }
+
     /// Forgets what this process holds for the interface: the clipboard copy and the last
     /// generated password.
     pub(crate) fn forget(&self) {
@@ -115,6 +125,7 @@ impl AppState {
     /// The same, but the clipboard keeps the copy until its delay, the next lock or the end
     /// of this process: the small window hides so that it can be pasted (ADR 0105 § 3).
     pub(crate) fn forget_all_but_the_copy(&self) {
+        self.agent.sweep();
         *guard(&self.pending_auto_type) = None;
         *guard(&self.generated) = None;
         *guard(&self.export_password) = None;
@@ -168,11 +179,13 @@ impl AppState {
     pub fn lock_all(&self) {
         self.forget();
         self.vaults.lock_all();
+        self.agent.sweep();
     }
 
     /// On exit: lock every vault and clear the clipboard. Errors are ignored: each core
     /// locks by itself after its delay.
     pub fn shutdown(&self) {
+        self.agent.close();
         self.lock_all();
     }
 }
@@ -741,7 +754,9 @@ impl AppState {
     /// [`DesktopError`].
     pub fn lock(&self) -> Result<(), DesktopError> {
         self.forget();
-        self.call(&Request::Lock).map(drop)
+        let locked = self.call(&Request::Lock).map(drop);
+        self.agent.sweep();
+        locked
     }
 
     /// Lists the secrets.

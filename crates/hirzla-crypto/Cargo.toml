@@ -10,6 +10,11 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Generated OpenSSH key files for the tests of the core (ADR 0109). Never enabled in a shipped
+# binary.
+test-support = []
+
 [dependencies]
 # Production base (ADR 0009). Non-FIPS build until the FIPS study before phase 5.
 aws-lc-rs = { version = "1.19.0", default-features = false, features = ["aws-lc-sys", "alloc"] }
@@ -31,6 +36,13 @@ zeroize = { version = "1.8", features = ["zeroize_derive"] }
 # COSE_Key and CBOR encodings of passkeys (ADR 0079 § 1): Google, no `unsafe`, no I/O.
 # Pinned: it handles a private key, any upgrade is a reviewed change.
 coset = { version = "=0.4.2", default-features = false }
+# Reading and decrypting OpenSSH private key files, and the SSH wire encoding (ADR 0109 § 8):
+# RustCrypto, `forbid(unsafe_code)`, no I/O. Without `ed25519`, `p256`, `p384` nor `rsa`: it
+# never signs, AWS-LC does. Pinned: it handles a private key, any upgrade is a reviewed change.
+ssh-key = { version = "=0.6.7", default-features = false, features = ["alloc", "ecdsa", "encryption"] }
+# The SSH wire types `ssh-key` itself is built on (same repository, no `unsafe`), which it does
+# not export. Pinned with it.
+ssh-encoding = { version = "=0.2.0", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
 # Second, independent implementation for cross tests and NIST vectors only (ADR 0009).

@@ -7,8 +7,8 @@ description: "Archiviare gli accessi SSH e RDP in Hirzla: host, porta, nome uten
 
 Una **connessione** archivia tutto ciò che serve per raggiungere una macchina: host, porta, nome
 utente, password, chiave SSH, host di salto (bastione) e impronta dell'host. Una **chiave SSH**
-archivia una chiave privata OpenSSH sigillata. Hirzla le conserva, le mostra e ne copia i valori;
-**non apre sessioni** da sé. Presente nei file pubblicati dalla versione 1.0.0 (le note di
+archivia una chiave privata OpenSSH sigillata. Hirzla le conserva e ne copia i valori. Per SSH e SFTP avvia il client
+del sistema. Presente nei file pubblicati dalla versione 1.0.0 (le note di
 rilascio la annunciano con la 1.1.0).
 
 ## Archiviare una chiave SSH { #ranger-une-cle-ssh }
@@ -34,7 +34,7 @@ publique**, *Copia la chiave pubblica*) e la «Passphrase», sigillata.
 
 !!! warning "Limitazione"
     La chiave privata resta sigillata nella cassaforte e **nessun comando la restituisce**: né
-    l'applicazione, né la riga di comando. Hirzla non funge da agente SSH e non genera chiavi.
+    l'applicazione, né la riga di comando. Hirzla firma con essa quando si apre una connessione, e non genera chiavi.
     Conservi il Suo file di chiave: la cassaforte non ne è un backup utilizzabile. Una chiave SSH
     non si può modificare dopo la creazione.
 
@@ -118,9 +118,25 @@ client OpenSSH del sistema in un terminale. **Copia** fornisce lo stesso comando
 Non contiene né la password né la chiave.
 
 1. Per una connessione con password, copiarla dalla scheda e incollarla quando il client la chiede.
-2. Per una connessione con chiave, il client usa **il proprio file di chiave** (`~/.ssh` o l'agente del
-   sistema), non la chiave conservata nella cassaforte.
+2. Per una connessione con chiave, su macOS e Linux, Hirzla firma con la **chiave conservata nella
+   cassaforte**. Il client riceve solo la firma, mai la chiave.
 3. Alla prima connessione, confrontare l'impronta mostrata dal client con quella della scheda.
+
+### Connettersi con una chiave della cassaforte { #cle-du-coffre }
+
+- **L'impronta dell'host è salvata**: fare clic su **Apri** vale come autorizzazione per una
+  connessione, entro un minuto. Ogni altra richiesta viene sottoposta all'utente.
+- **Non lo è**: Hirzla mostra l'impronta ricevuta. Confrontarla con quella del server, poi scegliere
+  **Autorizza**; una casella permette di salvarla nella connessione.
+- **La macchina presenta un'altra impronta**: Hirzla rifiuta e lo segnala. Non viene firmato nulla.
+
+«Non chiedere più per questa macchina fino al blocco» vale per quella chiave e quella macchina. Senza
+risposta, la richiesta viene rifiutata dopo un minuto. Bloccare la cassaforte revoca tutte le
+autorizzazioni e chiude l'accesso alle chiavi; una sessione SSH già aperta continua.
+
+La chiave deve essere di tipo Ed25519, ECDSA P-256 o P-384, con la passphrase nella scheda se ne ha una.
+Serve OpenSSH 8.9 o successivo. Hirzla rifiuta le richieste di un agente inoltrato a un'altra macchina
+(`ssh -A`) e i certificati dell'host.
 
 **Apri** non compare se un host di salto è interrotto, o se l'host o il nome utente contiene uno spazio
 o un carattere speciale. Il client OpenSSH deve essere installato sul computer.
@@ -129,8 +145,9 @@ Da riga di comando, `hirzla connexion voir NOM` mostra il comando `ssh` corrispo
 (`ssh -p PORT -J REBOND identifiant@hôte`), da ricopiare.
 
 !!! warning "Limitazione"
-    Hirzla non gestisce ancora un agente SSH: non si connette con una chiave della cassaforte. Non
-    avvia nemmeno un client Desktop remoto e non gli passa la password.
+    Su Windows, **Apri** non presenta ancora la chiave della cassaforte: il client usa il proprio file di
+    chiave. La chiave serve solo alle connessioni avviate con **Apri**, non a un `ssh` digitato altrove.
+    Hirzla non avvia un client Desktop remoto e non gli passa la password.
 
 ## Da riga di comando { #en-ligne-de-commande }
 

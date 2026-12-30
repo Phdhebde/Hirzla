@@ -20,6 +20,7 @@ use crate::profiles::proto::ProfileOp;
 use crate::proto::{ErrorCode, Op, Typed};
 use crate::selfmode::proto::SelfOp;
 use crate::server_mode::proto::ServerOp;
+use crate::ssh::proto::{ConsentOutcome, SshOp};
 use crate::totp::proto::TotpOp;
 use crate::transfer::proto::TransferOp;
 
@@ -236,6 +237,20 @@ pub enum Event {
         /// Outcome.
         result: &'static str,
     },
+    /// An SSH key request was answered (`docs/api-locale.md` § 33). `result` is `ok` or the
+    /// name of the error: fixed words only. Never a title, a host, a user or a key.
+    SshRequest {
+        /// Operation.
+        op: SshOp,
+        /// Outcome.
+        result: &'static str,
+    },
+    /// The desktop application said what became of a request made to its SSH agent
+    /// (`docs/api-locale.md` § 33.4). A fixed word: never a key, a host or a program.
+    SshConsent {
+        /// Outcome.
+        outcome: ConsentOutcome,
+    },
     /// A passkey request was answered (`docs/api-locale.md` § 23). `result` is `ok` or the
     /// name of the error: fixed words only. Never the site, the account or a signature.
     PasskeyRequest {
@@ -414,6 +429,12 @@ impl Event {
             ),
             Event::TotpRequest { op, result } => {
                 write!(out, "event=totp_request op={} result={result}", op.name())
+            }
+            Event::SshConsent { outcome } => {
+                write!(out, "event=ssh_consent outcome={}", outcome.name())
+            }
+            Event::SshRequest { op, result } => {
+                write!(out, "event=ssh_request op={} result={result}", op.name())
             }
             Event::PasskeyRequest { op, result } => {
                 write!(
@@ -658,6 +679,14 @@ mod tests {
         for op in TotpOp::ALL {
             for result in ["ok", "invalid_input", "not_found", "unauthorized", "locked"] {
                 events.push(Event::TotpRequest { op, result });
+            }
+        }
+        for outcome in ConsentOutcome::ALL {
+            events.push(Event::SshConsent { outcome });
+        }
+        for op in SshOp::ALL {
+            for result in ["ok", "invalid_input", "not_found", "unsupported", "locked"] {
+                events.push(Event::SshRequest { op, result });
             }
         }
         for op in PasskeyOp::ALL {

@@ -7,7 +7,7 @@ description: "Store SSH and RDP access in the Hirzla password manager: host, por
 
 A **connection** stores everything needed to reach a machine: host, port, username, password, SSH
 key, jump host (bastion) and host key fingerprint. An **SSH key** stores a sealed OpenSSH private key.
-Hirzla keeps them, displays them and copies their values; it **does not open a session** itself.
+Hirzla keeps them and copies their values. For SSH and SFTP, it starts your system's client.
 Present in the published files since version 1.0.0 (the release notes announce it with 1.1.0).
 
 ## Storing an SSH key { #ranger-une-cle-ssh }
@@ -29,7 +29,7 @@ The details of an SSH key show the “Public key” (**Copy the public key** but
 
 !!! warning "Limitation"
     The private key stays sealed in the vault and **no command gives it back**: neither the
-    application nor the command line. Hirzla does not act as an SSH agent and does not generate
+    application nor the command line. Hirzla signs with it when you open a connection, and does not generate
     keys. Keep your key file: the vault is not a usable backup of it. An SSH key cannot be edited
     after it is created.
 
@@ -109,9 +109,25 @@ system's OpenSSH client in a terminal. **Copy** gives the same command, for you 
 neither the password nor the key.
 
 1. For a password connection, copy the password from the details and paste it when the client asks.
-2. For a key connection, the client uses **your own key file** (`~/.ssh` or your system's agent), not
-   the key stored in the vault.
+2. For a key connection, on macOS and Linux, Hirzla signs with the **key stored in the vault**. The
+   client only receives the signature, never the key.
 3. On the first connection, compare the fingerprint shown by the client with the one on the details.
+
+### Connecting with a key of the vault { #cle-du-coffre }
+
+- **The host key fingerprint is saved**: clicking **Open** counts as consent for one connection, within
+  the minute. You are asked about any other request.
+- **It is not**: Hirzla shows the fingerprint received. Compare it with the server's, then choose
+  **Allow**; a checkbox saves it in the connection.
+- **The machine presents another fingerprint**: Hirzla refuses and tells you. Nothing is signed.
+
+“Don't ask again for this machine until the vault is locked” applies to this key and this machine.
+Without an answer, the request is refused after one minute. Locking the vault withdraws every consent
+and closes access to the keys; an SSH session already open continues.
+
+The key must be of type Ed25519, ECDSA P-256 or P-384, with its passphrase in its record if it has one.
+OpenSSH 8.9 or later is required. Hirzla refuses requests from an agent forwarded to another machine
+(`ssh -A`) and host certificates.
 
 **Open** is not shown if a jump host is broken, or if the host or username contains a space or a
 special character. The OpenSSH client must be installed on the computer.
@@ -120,7 +136,8 @@ From the command line, `hirzla connexion voir NOM` displays the corresponding `s
 (`ssh -p PORT -J REBOND identifiant@hôte`), to be copied.
 
 !!! warning "Limitation"
-    Hirzla does not run an SSH agent yet: it does not connect with a key of the vault. Nor does it
+    On Windows, **Open** does not offer the key of the vault yet: the client uses your own key file. The
+    key only serves connections started with **Open**, not an `ssh` typed elsewhere. Hirzla does not
     start a Remote Desktop client or hand it the password.
 
 ## From the command line { #en-ligne-de-commande }
