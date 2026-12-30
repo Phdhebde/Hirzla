@@ -7,6 +7,8 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use hirzla_core::transport::{self, Endpoint};
+
 /// How long a configuration file is needed: `ssh` reads it when it starts.
 pub const CONFIG_LIFETIME: Duration = Duration::from_secs(60);
 /// Longest life of the other files of an application that stopped without cleaning.
@@ -16,45 +18,67 @@ const STALE: Duration = Duration::from_secs(24 * 3600);
 pub struct Machine<'a> {
     /// Host, already free of anything a shell or `ssh` could read otherwise.
     pub host: &'a str,
-    /// Socket of the agent.
-    pub agent: &'a Path,
+    /// The agent, as `IdentityAgent` takes it.
+    pub agent: &'a str,
     /// Public key file.
     pub key: &'a Path,
 }
 
-/// Whether `path` means the same in this file, in a shell and in the command `ssh` writes for a
-/// jump host, which quotes nothing.
+/// The system's own configuration, by the name `ssh` knows it.
+const SYSTEM_CONFIG: &str = if cfg!(windows) {
+    "__PROGRAMDATA__/ssh/ssh_config"
+} else {
+    "/etc/ssh/ssh_config"
+};
+
+/// `path` as `ssh` is given it, if it means the same in this file, in a shell and in the command
+/// `ssh` writes for a jump host, which quotes nothing: a Windows profile named with a space is
+/// refused. Windows: with forward slashes, which `ssh` does not read as an escape.
 #[must_use]
-pub fn is_plain(path: &Path) -> bool {
-    path.is_absolute()
-        && path.to_str().is_some_and(|p| {
-            p.chars()
-                .all(|c| c.is_ascii_alphanumeric() || "/._-+".contains(c))
-        })
+pub fn plain(path: &Path) -> Option<String> {
+    let text = path.to_str().filter(|_| path.is_absolute())?;
+    #[cfg(windows)]
+    let text = text.replace('\\', "/");
+    #[cfg(windows)]
+    let text = text.as_str();
+    let name = match text.as_bytes() {
+        [drive, b':', b'/', ..] if cfg!(windows) && drive.is_ascii_alphabetic() => text.get(2..)?,
+        _ => text,
+    };
+    name.chars()
+        .all(|c| c.is_ascii_alphanumeric() || "/._-+".contains(c))
+        .then(|| text.to_owned())
 }
 
 /// The configuration: one block for each machine, then what `ssh` would have read without `-F`.
-/// The first value `ssh` reads wins.
+/// The first value `ssh` reads wins. `None` if a key file has a name `ssh` could misread.
 #[must_use]
-pub fn text(machines: &[Machine<'_>]) -> String {
+pub fn text(machines: &[Machine<'_>]) -> Option<String> {
     let mut out = String::from("# Hirzla\n");
     for m in machines {
         out.push_str(&format!(
             "Host {}\n  IdentityAgent {}\n  IdentitiesOnly yes\n  IdentityFile {}\n  ForwardAgent no\n",
             m.host,
-            m.agent.display(),
-            m.key.display(),
+            m.agent,
+            plain(m.key)?,
         ));
     }
-    out.push_str("Host *\n  Include ~/.ssh/config\n  Include /etc/ssh/ssh_config\n");
-    out
+    out.push_str(&format!(
+        "Host *\n  Include ~/.ssh/config\n  Include {SYSTEM_CONFIG}\n"
+    ));
+    Some(out)
 }
 
-/// Writes a new file only the user can read.
+/// Writes a new file only the user can read: by its mode on Unix, by its folder in the profile of
+/// the user on Windows, created here.
 ///
 /// # Errors
 /// The system error; a file already there is one.
 pub fn write_private(path: &Path, text: &str) -> io::Result<()> {
+    #[cfg(windows)]
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -92,18 +116,10 @@ pub fn remove_stale(folder: &Path) {
     }
 }
 
-/// Whether the socket named like `file` still has a listener.
+/// Whether the endpoint `file` belongs to still has a listener.
 fn socket_answers(file: &Path) -> bool {
-    #[cfg(unix)]
-    {
-        file.extension().is_some_and(|e| e != "conf")
-            && std::os::unix::net::UnixStream::connect(file.with_extension("sock")).is_ok()
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = file;
-        false
-    }
+    file.extension().is_some_and(|e| e != "conf")
+        && Endpoint::of_ssh_agent_file(file).is_some_and(|e| transport::connect(&e).is_ok())
 }
 
 /// Removes `path` once `ssh` has read it.
@@ -122,9 +138,26 @@ mod tests {
     #[test]
     fn a_path_ssh_or_a_shell_could_read_otherwise_is_refused() {
         #[cfg(unix)]
-        assert!(is_plain(Path::new(
-            "/var/folders/a_b/T/hirzla/agent-0f.sock"
-        )));
+        {
+            let good = "/var/folders/a_b/T/hirzla/agent-0f.conf";
+            assert_eq!(plain(Path::new(good)).as_deref(), Some(good));
+        }
+        #[cfg(windows)]
+        {
+            assert_eq!(
+                plain(Path::new(r"C:\Users\m.dupont\agent-0f.conf")).as_deref(),
+                Some("C:/Users/m.dupont/agent-0f.conf")
+            );
+            for bad in [
+                r"C:\Users\Marie Dupont\a",
+                r"C:\Users\%a%\a",
+                r"C:\Users\Zoé\a",
+                r"C:\a:b",
+                r"C:a",
+            ] {
+                assert_eq!(plain(Path::new(bad)), None, "{bad}");
+            }
+        }
         for bad in [
             "agent.sock",
             "/a b/c",
@@ -136,23 +169,41 @@ mod tests {
             "/~a",
             "/a\"b",
         ] {
-            assert!(!is_plain(Path::new(bad)), "{bad:?}");
+            assert_eq!(plain(Path::new(bad)), None, "{bad:?}");
         }
     }
 
     #[test]
     fn the_configuration_names_each_machine_then_the_usual_files() {
-        let t = text(&[Machine {
+        let (agent, key, shown, system) = if cfg!(windows) {
+            (
+                "//./pipe/hirzla-agent-1",
+                r"C:\run\agent-1.pub",
+                "C:/run/agent-1.pub",
+                "__PROGRAMDATA__/ssh/ssh_config",
+            )
+        } else {
+            (
+                "/run/agent-1.sock",
+                "/run/agent-1.pub",
+                "/run/agent-1.pub",
+                "/etc/ssh/ssh_config",
+            )
+        };
+        let machine = |key| Machine {
             host: "web-01",
-            agent: Path::new("/run/agent-1.sock"),
-            key: Path::new("/run/agent-1.pub"),
-        }]);
+            agent,
+            key: Path::new(key),
+        };
         assert_eq!(
-            t,
-            "# Hirzla\nHost web-01\n  IdentityAgent /run/agent-1.sock\n  IdentitiesOnly yes\n  \
-             IdentityFile /run/agent-1.pub\n  ForwardAgent no\nHost *\n  Include ~/.ssh/config\n  \
-             Include /etc/ssh/ssh_config\n"
+            text(&[machine(key)]).unwrap(),
+            format!(
+                "# Hirzla\nHost web-01\n  IdentityAgent {agent}\n  IdentitiesOnly yes\n  \
+                 IdentityFile {shown}\n  ForwardAgent no\nHost *\n  Include ~/.ssh/config\n  \
+                 Include {system}\n"
+            )
         );
+        assert_eq!(text(&[machine("/a b.pub")]), None);
     }
 
     #[cfg(unix)]

@@ -136,9 +136,9 @@ From the command line, `hirzla connexion voir NOM` displays the corresponding `s
 (`ssh -p PORT -J REBOND identifiant@hôte`), to be copied.
 
 !!! warning "Limitation"
-    On Windows, **Open** does not offer the key of the vault yet: the client uses your own key file. The
-    key only serves connections started with **Open**, not an `ssh` typed elsewhere. Hirzla does not
-    start a Remote Desktop client or hand it the password.
+    The key only serves connections started with **Open**, not an `ssh` typed elsewhere. On Windows, if the
+    name of your user folder contains a space or an accent, the client uses your own key file. Hirzla does
+    not start a Remote Desktop client or hand it the password.
 
 ## From the command line { #en-ligne-de-commande }
 

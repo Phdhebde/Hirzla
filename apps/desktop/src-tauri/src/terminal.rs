@@ -16,7 +16,7 @@ use tauri::Manager;
 
 use crate::commands::{AppState, SecretRef, State};
 use crate::error::DesktopError;
-use crate::ssh_agent::client_config::is_plain;
+use crate::ssh_agent::client_config;
 use crate::ssh_agent::open::{KeyUse, Launch};
 
 const NO_CLIENT: DesktopError = DesktopError::Invalid("invalid.ssh_client_missing");
@@ -77,13 +77,17 @@ fn launch(
     arguments: &[String],
     scripts: &Path,
 ) -> Result<(), DesktopError> {
-    if !arguments.iter().all(|a| plain(a)) || !config.is_none_or(is_plain) {
-        return Err(DesktopError::Refused(ErrorReply::new(ErrorCode::NotFound)));
+    let refused = || DesktopError::Refused(ErrorReply::new(ErrorCode::NotFound));
+    if !arguments.iter().all(|a| plain(a)) {
+        return Err(refused());
     }
+    let config = config
+        .map(|c| client_config::plain(c).ok_or_else(refused))
+        .transpose()?;
     if !client.is_file() {
         return Err(NO_CLIENT);
     }
-    let config = config.map(|c| ["-F".to_owned(), c.display().to_string()]);
+    let config = config.map(|c| ["-F".to_owned(), c]);
     let arguments: Vec<String> = config
         .into_iter()
         .flatten()

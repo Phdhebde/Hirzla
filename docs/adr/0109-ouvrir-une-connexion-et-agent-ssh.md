@@ -151,8 +151,21 @@ Précisions du code (lot 3, HIR-124), constatées avec OpenSSH 10.6p1 d'Apple et
   autorité.
 - **Clé inutilisable** (type refusé, phrase de passe absente, fichier illisible) : « Ouvrir » lance le
   client sans agent, comme au lot 1, et l'application dit pourquoi.
-- **Windows** : pas d'agent dans ce lot. Les points à vérifier plus bas ne l'ont pas été, faute de poste
-  Windows joignable. « Ouvrir » y reste celui du lot 1, et l'application le dit.
+- **Windows** : dans une PR à part, après la mesure ci-dessous.
+
+Précisions du code pour Windows (HIR-124), constatées le 2026-12-30 sous Windows 11 (26200), avec
+`OpenSSH_for_Windows_9.5p2` :
+
+- `IdentityAgent` accepte un tube écrit `//./pipe/nom`. La forme `\\.\pipe\nom` est lue `\.\pipe\nom` et
+  échoue. Les chemins du fichier de configuration sont donc écrits avec des barres obliques.
+- `ssh` envoie `session-bind@openssh.com` avant la liste et la signature. `-J` transmet `-F` au second
+  `ssh`, et chaque machine de la chaîne atteint le tube de son propre bloc `Host`.
+- Configuration et clé publique : `%LOCALAPPDATA%\Hirzla\agent`, dans le profil de l'utilisateur, dont le
+  dossier hérite des droits. La configuration du système est `__PROGRAMDATA__/ssh/ssh_config`.
+- **Limite** : `ssh` transmet `-F` au rebond sans guillemets. Un dossier utilisateur dont le nom contient
+  un espace ou un accent n'a pas d'agent ; « Ouvrir » reste alors celui du lot 1, et l'application le dit.
+- Le client est celui de Windows. Celui de Git pour Windows (10.0p2) n'ouvre pas un tube.
+- L'attente d'un message n'est pas bornée : le nombre de clients par tube l'est.
 
 ### 7. Mots de passe et RDP
 
@@ -285,7 +298,7 @@ est essayé contre un vrai `sshd`.
   l'annexe sur WireGuard et OpenSSH a été vu (capture fournie par Hadrien le 2026-12-29), sans sa
   note 1, qui porte sur les mécanismes hybrides. Reste à lire par un mainteneur, avant le lot 5.
 - Sous Windows : version d'OpenSSH livrée, prise en charge d'un tube par `IdentityAgent` et envoi
-  de la liaison de session.
+  de la liaison de session. **Vérifié le 2026-12-30**, voir § 6.
 - Sous macOS : comportement de l'OpenSSH d'Apple (10.6p1 sur macOS 27.3) avec un `IdentityAgent`
   situé dans le dossier de l'application. Le dossier retenu est celui du canal local (`$TMPDIR/hirzla`),
   dont le chemin est court et sans espace.

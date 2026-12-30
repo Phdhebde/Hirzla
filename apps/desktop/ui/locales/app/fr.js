@@ -673,7 +673,7 @@ export default /** @type {Record<string, string>} */ ({
   "ssh.opened.passphrase_missing": "« {title} » est ouverte sans la clé du coffre : ajoutez la phrase de passe de la clé à sa fiche.",
   "ssh.opened.type_refused": "« {title} » est ouverte sans la clé du coffre : Hirzla ne signe pas avec ce type de clé.",
   "ssh.opened.unreadable": "« {title} » est ouverte sans la clé du coffre : le fichier de clé est absent ou illisible.",
-  "ssh.opened.unsupported": "« {title} » est ouverte. Sur ce poste, Hirzla ne présente pas encore les clés du coffre : le client utilise votre propre clé.",
+  "ssh.opened.unsupported": "« {title} » est ouverte. Hirzla ne peut pas présenter les clés du coffre sur ce poste : le client utilise votre propre clé.",
   "ssh.key.type": "Type de clé",
   "ssh.key.belowThreshold": "Sous le seuil recommandé par l'ANSSI : courbe de 384 bits au moins (ECDSA P-384).",
   "ssh.key.use": "Connexion SSH",

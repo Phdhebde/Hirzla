@@ -673,7 +673,7 @@ export default /** @type {Record<string, string>} */ ({
   "ssh.opened.passphrase_missing": "«{title}» è aperta senza la chiave della cassaforte: aggiunga la passphrase della chiave alla sua scheda.",
   "ssh.opened.type_refused": "«{title}» è aperta senza la chiave della cassaforte: Hirzla non firma con questo tipo di chiave.",
   "ssh.opened.unreadable": "«{title}» è aperta senza la chiave della cassaforte: il file della chiave manca o è illeggibile.",
-  "ssh.opened.unsupported": "«{title}» è aperta. Su questo computer Hirzla non presenta ancora le chiavi della cassaforte: il client usa la Sua chiave.",
+  "ssh.opened.unsupported": "«{title}» è aperta. Hirzla non può presentare le chiavi della cassaforte su questo computer: il client usa la Sua chiave.",
   "ssh.key.type": "Tipo di chiave",
   "ssh.key.belowThreshold": "Sotto la soglia raccomandata dall'ANSSI: curva di almeno 384 bit (ECDSA P-384).",
   "ssh.key.use": "Connessione SSH",

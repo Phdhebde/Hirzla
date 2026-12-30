@@ -144,9 +144,10 @@ En la línea de comandos, `hirzla connexion voir NOM` muestra el comando `ssh` c
 (`ssh -p PORT -J REBOND identifiant@hôte`), para copiarlo.
 
 !!! warning "Limitación"
-    En Windows, **Abrir** aún no presenta la clave de la bóveda: el cliente usa su propio archivo de
-    clave. La clave solo sirve para las conexiones iniciadas con **Abrir**, no para un `ssh` escrito en
-    otro lugar. Hirzla no inicia un cliente de Escritorio remoto ni le entrega la contraseña.
+    La clave solo sirve para las conexiones iniciadas con **Abrir**, no para un `ssh` escrito en otro
+    lugar. En Windows, si el nombre de su carpeta de usuario contiene un espacio o un acento, el cliente
+    usa su propio archivo de clave. Hirzla no inicia un cliente de Escritorio remoto ni le entrega la
+    contraseña.
 
 ## En la línea de comandos { #en-ligne-de-commande }
 

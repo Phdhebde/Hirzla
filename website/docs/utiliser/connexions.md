@@ -142,9 +142,9 @@ En ligne de commande, `hirzla connexion voir NOM` affiche la commande `ssh` corr
 (`ssh -p PORT -J REBOND identifiant@hôte`), à recopier.
 
 !!! warning "Limite"
-    Sous Windows, **Ouvrir** ne présente pas encore la clé du coffre : le client utilise votre propre
-    fichier de clé. La clé ne sert qu'aux connexions lancées avec **Ouvrir**, pas à un `ssh` tapé
-    ailleurs. Hirzla ne lance pas de client Bureau à distance et ne lui remet pas le mot de passe.
+    La clé ne sert qu'aux connexions lancées avec **Ouvrir**, pas à un `ssh` tapé ailleurs. Sous Windows,
+    si le nom de votre dossier utilisateur contient un espace ou un accent, le client utilise votre propre
+    fichier de clé. Hirzla ne lance pas de client Bureau à distance et ne lui remet pas le mot de passe.
 
 ## En ligne de commande
 

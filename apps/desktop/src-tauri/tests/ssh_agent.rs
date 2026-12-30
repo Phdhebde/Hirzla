@@ -1,8 +1,8 @@
 //! « Ouvrir » against a real `sshd` and the `ssh` of the system (ADR 0109, lot 3): a real core
 //! holds the key, the agent asks a user made for the test, and OpenSSH opens the session, through
 //! a jump host too. Everything runs in the current account, on the loopback, on free ports, with
-//! keys drawn for the test. Skipped, and said so, where `sshd` is not installed.
-#![cfg(unix)]
+//! keys drawn for the test. Skipped, and said so, where `sshd` is not installed, unless
+//! `HIRZLA_REQUIRE_SSHD=1`.
 #![forbid(unsafe_code)]
 #![allow(clippy::unwrap_used, clippy::panic)]
 
@@ -24,7 +24,28 @@ use hirzla_desktop::link::CoreLink;
 use hirzla_desktop::ssh_agent::consent::{Answer, Desk, Notice, Question};
 use hirzla_desktop::ssh_agent::open::KeyUse;
 
-const SSHD: &str = "/usr/sbin/sshd";
+/// A program of the system's OpenSSH: the one « Ouvrir » starts, not one found in `PATH`.
+fn openssh(name: &str) -> PathBuf {
+    if cfg!(windows) {
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+        return Path::new(&root)
+            .join("System32")
+            .join("OpenSSH")
+            .join(format!("{name}.exe"));
+    }
+    let folder = if name == "sshd" {
+        "/usr/sbin"
+    } else {
+        "/usr/bin"
+    };
+    Path::new(folder).join(name)
+}
+
+/// A path as the files of OpenSSH take it.
+fn shown(path: &Path) -> String {
+    path.display().to_string().replace('\\', "/")
+}
+
 const PHRASE: &str = "Phrase-De-Passe-2f61";
 const YES: Answer = Answer::Allowed {
     remember: false,
@@ -88,27 +109,29 @@ fn run(command: &mut Command) -> (bool, String) {
 fn start_sshd(dir: &Path, name: &str, kind: &str, authorized: &str) -> (Sshd, u16, String) {
     let at = |f: &str| dir.join(format!("{name}-{f}"));
     let host = at("host");
-    let made = run(Command::new("ssh-keygen")
+    let made = run(Command::new(openssh("ssh-keygen"))
         .args(["-q", "-t", kind, "-N", "", "-f"])
         .arg(&host));
     assert!(made.0, "{}", made.1);
-    let print = run(Command::new("ssh-keygen").arg("-lf").arg(&host)).1;
+    let print = run(Command::new(openssh("ssh-keygen")).arg("-lf").arg(&host)).1;
     let print = print.split_whitespace().nth(1).unwrap().to_owned();
     std::fs::write(at("keys"), authorized).unwrap();
+    // PAM does not exist on Windows, where the option is an error.
+    let pam = if cfg!(windows) { "" } else { "UsePAM no\n" };
     let port = free_port();
     std::fs::write(
         at("config"),
         format!(
             "ListenAddress 127.0.0.1:{port}\nHostKey {}\nAuthorizedKeysFile {}\nPidFile none\n\
-             StrictModes no\nUsePAM no\nPasswordAuthentication no\n\
-             KbdInteractiveAuthentication no\n",
-            host.display(),
-            at("keys").display(),
+             StrictModes no\nPasswordAuthentication no\n\
+             KbdInteractiveAuthentication no\n{pam}",
+            shown(&host),
+            shown(&at("keys")),
         ),
     )
     .unwrap();
     let server = Sshd(
-        Command::new(SSHD)
+        Command::new(openssh("sshd"))
             .arg("-D")
             .arg("-f")
             .arg(at("config"))
@@ -122,7 +145,11 @@ fn start_sshd(dir: &Path, name: &str, kind: &str, authorized: &str) -> (Sshd, u1
     );
     let deadline = Instant::now() + Duration::from_secs(10);
     while TcpStream::connect(("127.0.0.1", port)).is_err() {
-        assert!(Instant::now() < deadline, "sshd did not start");
+        assert!(
+            Instant::now() < deadline,
+            "sshd did not start: {}",
+            std::fs::read_to_string(at("log")).unwrap_or_default()
+        );
         std::thread::sleep(Duration::from_millis(20));
     }
     (server, port, print)
@@ -168,7 +195,7 @@ impl Bench {
         let text = std::fs::read_to_string(&config).unwrap();
         let ours = format!(
             "BatchMode yes\nStrictHostKeyChecking accept-new\nUserKnownHostsFile {}\n{text}",
-            self.known.display()
+            shown(&self.known)
         );
         std::fs::write(&config, ours).unwrap();
         (config, launch.arguments)
@@ -180,7 +207,7 @@ impl Bench {
         options: &[&str],
         then: &str,
     ) -> (bool, String) {
-        run(Command::new("/usr/bin/ssh")
+        run(Command::new(openssh("ssh"))
             .env_remove("SSH_AUTH_SOCK")
             .arg("-F")
             .arg(config)
@@ -204,11 +231,24 @@ impl Bench {
 
 #[test]
 fn openssh_signs_in_with_a_key_of_the_vault() {
-    if !Path::new(SSHD).is_file() {
-        eprintln!("SKIPPED: {SSHD} is not installed");
+    let sshd = openssh("sshd");
+    if !sshd.is_file() {
+        assert!(
+            std::env::var_os("HIRZLA_REQUIRE_SSHD").is_none_or(|v| v != "1"),
+            "{} is not installed",
+            sshd.display()
+        );
+        eprintln!("SKIPPED: {} is not installed", sshd.display());
         return;
     }
-    let me = run(&mut Command::new("whoami")).1.trim().to_owned();
+    // Windows: `whoami` puts the computer or the domain before the name.
+    let me = run(&mut Command::new("whoami")).1;
+    let me = me.trim().rsplit('\\').next().unwrap().to_owned();
+    let logs = |dir: &Path| {
+        ["rebond-log", "cible-log"]
+            .map(|f| std::fs::read_to_string(dir.join(f)).unwrap_or_default())
+            .join("\n")
+    };
     let dir = private_dir();
     let sock = socket(dir.path());
     let _core = start_core(dir.path(), &sock, true);
@@ -253,7 +293,7 @@ fn openssh_signs_in_with_a_key_of_the_vault() {
     // « Ouvrir » is the consent, for each machine of the chain, once.
     let opened = b.prepare(&target);
     let (ok, out) = b.ssh(&opened, &[], "echo bonjour");
-    assert!(ok && out.contains("bonjour"), "{out}");
+    assert!(ok && out.contains("bonjour"), "{out}\n{}", logs(dir.path()));
     assert!(user.questions().is_empty() && user.notices().is_empty());
     let (ok, _) = b.ssh(&opened, &[], "echo bonjour");
     assert!(!ok);
@@ -261,7 +301,10 @@ fn openssh_signs_in_with_a_key_of_the_vault() {
     assert_eq!(asked[0].connection.as_str(), "Rebond");
     assert_eq!(
         (asked[0].fingerprint.as_str(), asked[0].program.as_str()),
-        (jump_print.as_str(), "ssh")
+        (
+            jump_print.as_str(),
+            openssh("ssh").file_name().unwrap().to_str().unwrap()
+        )
     );
 
     // Without a fingerprint, « Ouvrir » does not say which machine: the window does, and saves it.
@@ -281,7 +324,12 @@ fn openssh_signs_in_with_a_key_of_the_vault() {
 
     // A forwarded agent has nothing for the machine it is forwarded to.
     let opened = b.prepare(&direct);
-    let (_, out) = b.ssh(&opened, &["-A"], "ssh-add -L 2>&1; echo fin");
+    let list = if cfg!(windows) {
+        "ssh-add -L 2>&1 & echo fin"
+    } else {
+        "ssh-add -L 2>&1; echo fin"
+    };
+    let (_, out) = b.ssh(&opened, &["-A"], list);
     assert!(out.contains("fin") && !out.contains("ecdsa-sha2"), "{out}");
     assert_eq!(user.notices(), [Notice::Forwarded]);
 
@@ -292,7 +340,7 @@ fn openssh_signs_in_with_a_key_of_the_vault() {
         let line = config.lines().find(|l| l.trim().starts_with(name)).unwrap();
         line.split_whitespace().nth(1).unwrap().to_owned()
     };
-    let (ok, _) = run(Command::new("ssh-keygen")
+    let (ok, _) = run(Command::new(openssh("ssh-keygen"))
         .env("SSH_AUTH_SOCK", value("IdentityAgent"))
         .args(["-Y", "sign", "-n", "file", "-f", &value("IdentityFile")])
         .arg(dir.path().join("cible-config")));

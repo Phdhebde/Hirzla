@@ -105,7 +105,7 @@ pub enum KeyUse {
     TypeRefused,
     /// A key file cannot be read, or the key is not there any more.
     Unreadable,
-    /// This system cannot carry the agent yet.
+    /// This workstation cannot carry the agent.
     Unsupported,
 }
 

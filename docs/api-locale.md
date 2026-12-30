@@ -3559,8 +3559,10 @@ pas un client du noyau. Protocole : `PROTOCOL.agent` d'OpenSSH.
 
 1. **Canal** — une socket par connexion ouverte, `agent-<8 octets au hasard>.sock`, dans le dossier privé
    du § 2 (0700), en mode 0600. Le compte du pair est lu dans le noyau du système ; un autre compte est
-   déconnecté sans réponse. Linux et macOS seulement (ADR 0109 § 6).
-2. **Messages** — 64 Kio au plus, 8 connexions simultanées par canal, 10 minutes sans message au plus.
+   déconnecté sans réponse. Windows : un tube `\\.\pipe\hirzla-agent-<SID>-<8 octets au hasard>`, réservé
+   au compte courant et fermé au réseau ; ses fichiers sont dans `%LOCALAPPDATA%\Hirzla\agent`.
+2. **Messages** — 64 Kio au plus, 8 connexions simultanées par canal, 10 minutes sans message au plus
+   (sauf sous Windows, où un tube ne borne pas l'attente).
    Réponse à trois demandes : liste des clés (11), signature (13), extension
    `session-bind@openssh.com` (27). Toute autre reçoit `SSH_AGENT_FAILURE`.
 3. **Liaison de session** — obligatoire, une seule par connexion, avant toute autre demande utile. La

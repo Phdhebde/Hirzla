@@ -673,7 +673,7 @@ export default /** @type {Record<string, string>} */ ({
   "ssh.opened.passphrase_missing": "“{title}” is open without the key of the vault: add the passphrase of the key to its record.",
   "ssh.opened.type_refused": "“{title}” is open without the key of the vault: Hirzla does not sign with this type of key.",
   "ssh.opened.unreadable": "“{title}” is open without the key of the vault: the key file is missing or unreadable.",
-  "ssh.opened.unsupported": "“{title}” is open. On this computer, Hirzla does not offer the keys of the vault yet: the client uses your own key.",
+  "ssh.opened.unsupported": "“{title}” is open. Hirzla cannot offer the keys of the vault on this computer: the client uses your own key.",
   "ssh.key.type": "Key type",
   "ssh.key.belowThreshold": "Below the threshold recommended by ANSSI: a curve of at least 384 bits (ECDSA P-384).",
   "ssh.key.use": "SSH connection",

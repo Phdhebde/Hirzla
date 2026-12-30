@@ -673,7 +673,7 @@ export default /** @type {Record<string, string>} */ ({
   "ssh.opened.passphrase_missing": "«{title}» está abierta sin la clave de la bóveda: añada la frase de contraseña de la clave a su ficha.",
   "ssh.opened.type_refused": "«{title}» está abierta sin la clave de la bóveda: Hirzla no firma con este tipo de clave.",
   "ssh.opened.unreadable": "«{title}» está abierta sin la clave de la bóveda: el archivo de clave falta o es ilegible.",
-  "ssh.opened.unsupported": "«{title}» está abierta. En este equipo, Hirzla aún no presenta las claves de la bóveda: el cliente usa su propia clave.",
+  "ssh.opened.unsupported": "«{title}» está abierta. Hirzla no puede presentar las claves de la bóveda en este equipo: el cliente usa su propia clave.",
   "ssh.key.type": "Tipo de clave",
   "ssh.key.belowThreshold": "Por debajo del umbral recomendado por la ANSSI: curva de 384 bits como mínimo (ECDSA P-384).",
   "ssh.key.use": "Conexión SSH",

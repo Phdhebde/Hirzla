@@ -145,9 +145,9 @@ Da riga di comando, `hirzla connexion voir NOM` mostra il comando `ssh` corrispo
 (`ssh -p PORT -J REBOND identifiant@hôte`), da ricopiare.
 
 !!! warning "Limitazione"
-    Su Windows, **Apri** non presenta ancora la chiave della cassaforte: il client usa il proprio file di
-    chiave. La chiave serve solo alle connessioni avviate con **Apri**, non a un `ssh` digitato altrove.
-    Hirzla non avvia un client Desktop remoto e non gli passa la password.
+    La chiave serve solo alle connessioni avviate con **Apri**, non a un `ssh` digitato altrove. Su
+    Windows, se il nome della Sua cartella utente contiene uno spazio o un accento, il client usa il Suo
+    file di chiave. Hirzla non avvia un client Desktop remoto e non gli passa la password.
 
 ## Da riga di comando { #en-ligne-de-commande }
 

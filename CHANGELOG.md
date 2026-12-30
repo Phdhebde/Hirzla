@@ -14,10 +14,11 @@ Le corps de la page de chaque version sur GitHub reprend la section correspondan
 
 - **Ouvrir une connexion SSH ou SFTP** (HIR-124, ADR 0109, lot 1). La fiche a un bouton « Ouvrir » qui
   lance le client OpenSSH du système dans un terminal, sans mot de passe ni clé dans la commande.
-- **Se connecter avec une clé du coffre** (HIR-124, ADR 0109, lot 3), sous macOS et Linux. « Ouvrir »
+- **Se connecter avec une clé du coffre** (HIR-124, ADR 0109, lot 3). « Ouvrir »
   autorise une connexion à la machine dont l'empreinte est enregistrée ; toute autre demande ouvre une
   fenêtre qui montre la clé, la connexion et l'empreinte. Une empreinte différente et un agent transféré
-  sont refusés. La clé ne quitte pas le noyau. Sous Windows, le client utilise encore votre fichier de clé.
+  sont refusés. La clé ne quitte pas le noyau. Sous Windows, un dossier utilisateur dont
+  le nom contient un espace ou un accent garde le fichier de clé de l'utilisateur.
 - La fiche d'une clé SSH donne son type et dit pourquoi elle est inutilisable, le cas échéant.
 
 ### Noyau

@@ -1,7 +1,6 @@
-//! Every refusal of the agent (ADR 0109 § 3 to § 5), through its real socket, with a vault and a
+//! Every refusal of the agent (ADR 0109 § 3 to § 5), through its real socket or pipe, with a vault and a
 //! user made for the test. The core's own refusals are in `hirzla-core`; a real `sshd` is in
-//! `tests/ssh_agent.rs`. Unix only: there is no agent on Windows yet.
-#![cfg(unix)]
+//! `tests/ssh_agent.rs`.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use std::sync::atomic::AtomicU64;
@@ -435,8 +434,14 @@ fn a_locked_vault_answers_nothing_and_leaves_no_file() {
     let b = Bench::new(YES);
     let prepared = b.open(None);
     let hop = Arc::clone(&prepared.granted[0].0);
-    let files = [&prepared.config, &hop.socket, &hop.public_file];
-    for f in files {
+    let files = [
+        prepared.config.clone(),
+        hop.public_file.clone(),
+        #[cfg(unix)]
+        hop.endpoint.file_beside("sock").unwrap(),
+    ];
+    #[cfg(unix)]
+    for f in &files {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(f).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600, "{}", f.display());
@@ -451,7 +456,7 @@ fn a_locked_vault_answers_nothing_and_leaves_no_file() {
     // The other sockets of this vault are closed at the next look at its state.
     b.agent.sweep();
     let gone = Instant::now() + Duration::from_secs(5);
-    while files.iter().any(|f| f.exists()) {
+    while files.iter().any(|f| f.exists()) || transport::connect(&hop.endpoint).is_ok() {
         assert!(Instant::now() < gone, "files left");
         std::thread::sleep(Duration::from_millis(10));
     }

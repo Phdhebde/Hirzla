@@ -150,10 +150,10 @@ Auf der Befehlszeile zeigt `hirzla connexion voir NOM` den passenden `ssh`-Befeh
 (`ssh -p PORT -J REBOND identifiant@hôte`), den Sie abschreiben können.
 
 !!! warning "Einschränkung"
-    Unter Windows bietet **Öffnen** den Schlüssel aus dem Tresor noch nicht an: Der Client verwendet Ihre
-    eigene Schlüsseldatei. Der Schlüssel dient nur Verbindungen, die mit **Öffnen** gestartet wurden, nicht
-    einem anderswo eingegebenen `ssh`. Hirzla startet keinen Remotedesktop-Client und übergibt ihm kein
-    Passwort.
+    Der Schlüssel dient nur Verbindungen, die mit **Öffnen** gestartet wurden, nicht einem anderswo
+    eingegebenen `ssh`. Enthält der Name Ihres Benutzerordners unter Windows ein Leerzeichen oder einen
+    Umlaut, verwendet der Client Ihre eigene Schlüsseldatei. Hirzla startet keinen Remotedesktop-Client
+    und übergibt ihm kein Passwort.
 
 ## Auf der Befehlszeile { #en-ligne-de-commande }
 

@@ -673,7 +673,7 @@ export default /** @type {Record<string, string>} */ ({
   "ssh.opened.passphrase_missing": "„{title}“ ist ohne den Schlüssel des Tresors geöffnet: Fügen Sie dessen Passphrase in seinem Eintrag hinzu.",
   "ssh.opened.type_refused": "„{title}“ ist ohne den Schlüssel des Tresors geöffnet: Hirzla signiert nicht mit diesem Schlüsseltyp.",
   "ssh.opened.unreadable": "„{title}“ ist ohne den Schlüssel des Tresors geöffnet: Die Schlüsseldatei fehlt oder ist nicht lesbar.",
-  "ssh.opened.unsupported": "„{title}“ ist geöffnet. Auf diesem Computer bietet Hirzla die Schlüssel des Tresors noch nicht an: Der Client verwendet Ihren eigenen Schlüssel.",
+  "ssh.opened.unsupported": "„{title}“ ist geöffnet. Hirzla kann die Schlüssel des Tresors auf diesem Computer nicht anbieten: Der Client verwendet Ihren eigenen Schlüssel.",
   "ssh.key.type": "Schlüsseltyp",
   "ssh.key.belowThreshold": "Unter dem von der ANSSI empfohlenen Schwellenwert: Kurve mit mindestens 384 Bit (ECDSA P-384).",
   "ssh.key.use": "SSH-Verbindung",

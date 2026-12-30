@@ -95,7 +95,6 @@ struct Hop {
     opening: u64,
     spec: HopSpec,
     endpoint: Endpoint,
-    socket: PathBuf,
     public_file: PathBuf,
     state: Mutex<HopState>,
     clients: AtomicUsize,
@@ -170,8 +169,8 @@ impl Agent {
     }
 
     /// Opens (or keeps) the socket of each machine of `specs`, grants one session to each whose
-    /// host key is known, and writes the configuration. `None` when this system cannot carry it:
-    /// Windows, or a directory whose name `ssh` could misread.
+    /// host key is known, and writes the configuration. `None` when this workstation cannot carry
+    /// it: the files would be in a directory whose name `ssh` could misread.
     ///
     /// # Errors
     /// [`TransportError`].
@@ -183,7 +182,7 @@ impl Agent {
         self.sweep();
         let Some(config) = Endpoint::for_ssh_agent()?
             .file_beside("conf")
-            .filter(|p| client_config::is_plain(p))
+            .filter(|p| client_config::plain(p).is_some())
         else {
             return Ok(None);
         };
@@ -195,15 +194,18 @@ impl Agent {
         for spec in specs {
             hops.push(self.hop(keys, opening, spec)?);
         }
+        let agents: Vec<String> = hops.iter().map(|h| h.endpoint.for_openssh()).collect();
         let machines: Vec<Machine<'_>> = hops
             .iter()
-            .map(|h| Machine {
+            .zip(&agents)
+            .map(|(h, agent)| Machine {
                 host: &h.spec.host,
-                agent: &h.socket,
+                agent,
                 key: &h.public_file,
             })
             .collect();
-        client_config::write_private(&config, &client_config::text(&machines))?;
+        let text = client_config::text(&machines).ok_or(TransportError::Unsafe)?;
+        client_config::write_private(&config, &text)?;
         guard(&self.state).configs.push((opening, config.clone()));
         let until = Instant::now() + GRANT;
         for hop in &hops {
@@ -263,11 +265,7 @@ impl Agent {
             state.hops.remove(0).close();
         }
         let endpoint = Endpoint::for_ssh_agent()?;
-        let (Some(socket), Some(public_file)) =
-            (endpoint.file_beside("sock"), endpoint.file_beside("pub"))
-        else {
-            return Err(TransportError::Unsafe);
-        };
+        let public_file = endpoint.file_beside("pub").ok_or(TransportError::Unsafe)?;
         let line = public_key_line(&spec.public).map_err(|_| TransportError::Unsafe)?;
         let mut listener = Listener::bind(&endpoint)?;
         client_config::write_private(&public_file, &format!("{line}\n"))?;
@@ -281,7 +279,6 @@ impl Agent {
             }),
             spec,
             endpoint,
-            socket,
             public_file,
             clients: AtomicUsize::new(0),
             closed: AtomicBool::new(false),
