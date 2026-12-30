@@ -53,6 +53,7 @@ pub mod selfmode;
 pub mod server_mode;
 pub mod service;
 pub mod slots;
+pub mod ssh;
 #[cfg(test)]
 mod test_support;
 pub mod totp;

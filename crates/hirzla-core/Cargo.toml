@@ -63,5 +63,7 @@ hirzla-vault = { path = "../hirzla-vault", features = ["test-support"] }
 hirzla-server = { path = "../../apps/server" }
 rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "pem"] }
 rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std"] }
+# Generated OpenSSH key files (ADR 0109); tests only.
+hirzla-crypto = { path = "../hirzla-crypto", features = ["test-support"] }
 # Simulated hardware unlock factors (ADR 0075 § 9); tests only.
 hirzla-keystore = { path = "../hirzla-keystore", features = ["test-software"] }

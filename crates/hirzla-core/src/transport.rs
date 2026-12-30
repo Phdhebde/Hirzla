@@ -4,9 +4,7 @@
 
 use std::ffi::OsStr;
 use std::io::{self, Read, Write};
-#[cfg(unix)]
-use std::path::Path;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 #[cfg(all(unix, not(target_os = "ios")))]
@@ -58,8 +56,18 @@ pub enum TransportError {
     Io(#[from] io::Error),
 }
 
+/// 8 bytes of the system generator, in hexadecimal.
+fn random_tag() -> Result<String, TransportError> {
+    hirzla_crypto::util::random_array::<8>()
+        .map(|bytes| crate::registry::hex(&bytes))
+        .map_err(|_| TransportError::Io(io::ErrorKind::Other.into()))
+}
+
 #[cfg(windows)]
 const PIPE_PREFIX: &str = r"\\.\pipe\";
+/// Pipes of the SSH agent, before the account and the random part.
+#[cfg(windows)]
+const AGENT_PIPE: &str = "hirzla-agent-";
 
 impl Endpoint {
     /// The default endpoint of the current user: `$XDG_RUNTIME_DIR/hirzla/core.sock` on
@@ -129,9 +137,7 @@ impl Endpoint {
     /// [`TransportError::Io`] if the user cannot be identified (Windows) or the generator
     /// fails.
     pub fn provisional() -> Result<Endpoint, TransportError> {
-        let tag = hirzla_crypto::util::random_array::<8>()
-            .map(|bytes| crate::registry::hex(&bytes))
-            .map_err(|_| TransportError::Io(io::ErrorKind::Other.into()))?;
+        let tag = random_tag()?;
         let default = Endpoint::default_for_user()?;
         #[cfg(unix)]
         {
@@ -144,6 +150,97 @@ impl Endpoint {
             Ok(Endpoint {
                 name: format!("{}-new-{tag}", default.name),
             })
+        }
+    }
+
+    /// Where the desktop application listens as an SSH agent for one connection
+    /// (`docs/api-locale.md` § 33.6): `agent-<random>.sock` next to the default socket on Unix,
+    /// `\\.\pipe\hirzla-agent-<SID>-<random>` on Windows. Not a door to the core.
+    ///
+    /// # Errors
+    /// [`TransportError::Io`] if the user cannot be identified (Windows) or the generator
+    /// fails.
+    pub fn for_ssh_agent() -> Result<Endpoint, TransportError> {
+        let tag = random_tag()?;
+        #[cfg(unix)]
+        {
+            let default = Endpoint::default_for_user()?;
+            Ok(Endpoint {
+                path: default.path.with_file_name(format!("agent-{tag}.sock")),
+            })
+        }
+        #[cfg(windows)]
+        {
+            Endpoint::agent_pipe(&tag)
+        }
+    }
+
+    #[cfg(windows)]
+    fn agent_pipe(tag: &str) -> Result<Endpoint, TransportError> {
+        let sid = platform::current_user_sid()?;
+        Ok(Endpoint {
+            name: format!("{PIPE_PREFIX}{AGENT_PIPE}{sid}-{tag}"),
+        })
+    }
+
+    /// The file of an SSH agent endpoint with this extension. Unix: named like the socket, in the
+    /// same private directory. Windows: `%LOCALAPPDATA%\Hirzla\agent\agent-<random>.<extension>`,
+    /// in the profile of the user, which other accounts cannot enter; `None` when the variable is
+    /// missing or the endpoint is another one.
+    #[must_use]
+    pub fn file_beside(&self, extension: &str) -> Option<PathBuf> {
+        #[cfg(unix)]
+        {
+            Some(self.path.with_extension(extension))
+        }
+        #[cfg(windows)]
+        {
+            let (_, tag) = self
+                .name
+                .strip_prefix(PIPE_PREFIX)?
+                .strip_prefix(AGENT_PIPE)?
+                .rsplit_once('-')?;
+            std::env::var_os("LOCALAPPDATA")
+                .map(PathBuf::from)
+                .filter(|p| p.is_absolute())
+                .map(|p| {
+                    p.join("Hirzla")
+                        .join("agent")
+                        .join(format!("agent-{tag}.{extension}"))
+                })
+        }
+    }
+
+    /// The SSH agent endpoint a file of [`Endpoint::file_beside`] belongs to.
+    #[must_use]
+    pub fn of_ssh_agent_file(file: &Path) -> Option<Endpoint> {
+        #[cfg(unix)]
+        {
+            Some(Endpoint {
+                path: file.with_extension("sock"),
+            })
+        }
+        #[cfg(windows)]
+        {
+            let tag = file.file_stem()?.to_str()?.strip_prefix("agent-")?;
+            if tag.len() != 16 || !tag.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return None;
+            }
+            Endpoint::agent_pipe(tag).ok()
+        }
+    }
+
+    /// The endpoint as OpenSSH reads it in `IdentityAgent`: the path of the socket, or the pipe
+    /// with forward slashes (`ssh` reads a doubled backslash as a single one).
+    #[must_use]
+    pub fn for_openssh(&self) -> String {
+        #[cfg(unix)]
+        {
+            self.path.display().to_string()
+        }
+        #[cfg(windows)]
+        {
+            self.name.replace('\\', "/")
         }
     }
 
@@ -452,6 +549,9 @@ impl Listener {
                 None => platform::create_pipe_instance(&self.name, false)?,
             };
             platform::accept_pipe_client(handle.as_handle())?;
+            // The next instance is there before this client is served: `ssh` does not try again
+            // when every instance is busy.
+            self.pending = platform::create_pipe_instance(&self.name, false).ok();
             let pid = platform::pipe_client_pid(handle.as_handle()).ok();
             let peer = peer_of_pid(pid, &self.own_sid);
             Ok((
@@ -624,6 +724,26 @@ mod tests {
         assert!(Endpoint::parse(OsStr::new(r"\\.\pipe\a\b")).is_err());
         assert!(Endpoint::parse(OsStr::new(r"\\server\pipe\x")).is_err());
         assert!(Endpoint::parse(OsStr::new(r"\\.\pipe\hirzla-test")).is_ok());
+    }
+
+    /// The files of an agent lead back to its endpoint; the name given to OpenSSH has no
+    /// character it could read otherwise.
+    #[test]
+    fn an_agent_endpoint_is_found_from_its_files() {
+        let agent = Endpoint::for_ssh_agent().unwrap();
+        let file = agent.file_beside("pub").unwrap();
+        assert!(file.is_absolute());
+        assert_eq!(Endpoint::of_ssh_agent_file(&file), Some(agent.clone()));
+        assert!(!agent.for_openssh().contains('\\'));
+        #[cfg(windows)]
+        {
+            assert!(agent
+                .for_openssh()
+                .starts_with("//./pipe/hirzla-agent-S-1-"));
+            assert_eq!(Endpoint::of_ssh_agent_file(Path::new("agent-1.pub")), None);
+            let core = Endpoint::default_for_user().unwrap();
+            assert_eq!(core.file_beside("pub"), None);
+        }
     }
 
     /// A provisional endpoint (§ 25.9) is next to the default one, never the default one nor

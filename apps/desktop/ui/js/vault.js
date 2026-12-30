@@ -1447,6 +1447,11 @@ export class VaultView {
       if (entry.username) fields.append(this.plainField(t("common.username"), entry.username, ref, "username"));
       fields.append(required(t("record.publicKey"), "ssh_public_key"));
       if (has("ssh_passphrase")) fields.append(this.secretField(t("record.passphrase"), ref, "ssh_passphrase"));
+      if (!entry.trash) {
+        const state = await api.sshKeyState(ref).catch(() => null);
+        if (token !== this.recordToken) return;
+        if (state) fields.append(...sshKeyFields(state));
+      }
       if (entry.tags.length) fields.append(listField(t("record.tags"), entry.tags, "etiquette"));
     }
     // What the record holds is known now: the actions offered follow.
@@ -1759,8 +1764,10 @@ export class VaultView {
     open.addEventListener("click", async () => {
       open.disabled = true;
       try {
-        await api.openConnection({ locker: entry.locker, id: entry.id }, client);
-        announce(t("record.connectionOpened", { title: entry.title }));
+        const use = await api.openConnection({ locker: entry.locker, id: entry.id }, client);
+        // i18n-keys: ssh.opened.
+        if (use === "none" || use === "agent") announce(t("record.connectionOpened", { title: entry.title }));
+        else announce(t(`ssh.opened.${use}`, { title: entry.title }), 8000);
       } catch (e) {
         this.hooks.onError(asApiError(e));
       } finally {
@@ -2324,6 +2331,25 @@ export function subtitle(e) {
  */
 function emptyField(label) {
   return h("div", { class: "champ-fiche" }, [h("dt", { text: label }), h("dd", { class: "valeur-vide", text: t("record.emptyValue") })]);
+}
+
+/** Names of the key types, as people write them. @type {Record<string, string>} */
+const KEY_TYPES = { "ssh-ed25519": "Ed25519", "ecdsa-sha2-nistp256": "ECDSA P-256", "ecdsa-sha2-nistp384": "ECDSA P-384" };
+
+/**
+ * What an SSH key is and, when the agent cannot sign with it, why (ADR 0109).
+ * @param {import("./api.js").SshKeyState} state
+ */
+function sshKeyFields(state) {
+  const fields = [];
+  if (state.key_type) {
+    const type = info(t("ssh.key.type"), KEY_TYPES[state.key_type] ?? state.key_type);
+    if (state.below_threshold) type.querySelector("dd")?.append(h("p", { class: "aide", text: t("ssh.key.belowThreshold") }));
+    fields.push(type);
+  }
+  // i18n-keys: ssh.key.
+  if (["passphrase_missing", "type_refused", "unreadable"].includes(state.state)) fields.push(info(t("ssh.key.use"), t(`ssh.key.${state.state}`)));
+  return fields;
 }
 
 /**

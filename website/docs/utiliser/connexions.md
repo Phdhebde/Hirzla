@@ -7,8 +7,8 @@ description: "Ranger vos accès SSH et RDP dans Hirzla : hôte, port, identifian
 
 Une **connexion** range tout ce qu'il faut pour joindre une machine : hôte, port, identifiant,
 mot de passe, clé SSH, rebond (bastion) et empreinte de l'hôte. Une **clé SSH** range une clé
-privée OpenSSH scellée. Hirzla les conserve, les affiche et copie leurs valeurs ; il **n'ouvre
-pas de session** lui-même. Présent dans les fichiers publiés depuis la version 1.0.0 (les notes
+privée OpenSSH scellée. Hirzla les conserve et copie leurs valeurs. Pour SSH et SFTP, il lance le
+client de votre système. Présent dans les fichiers publiés depuis la version 1.0.0 (les notes
 de version l'annoncent avec la 1.1.0).
 
 ## Ranger une clé SSH
@@ -27,12 +27,14 @@ d'origine n'est pas modifié.
 ![Formulaire Nouveau secret de type Clé SSH : fichier de la clé privée, phrase de passe, identifiant](../assets/captures/nouvelle-cle-ssh-sombre.webp){ .capture .sombre width="1600" height="1031" loading="lazy" }
 
 La fiche d'une clé SSH montre la « Clé publique » (bouton **Copier la clé publique**) et la
-« Phrase de passe », scellée.
+« Phrase de passe », scellée. Elle indique aussi le type de la clé et, si Hirzla ne peut pas s'en
+servir pour se connecter, pourquoi.
 
 !!! warning "Limite"
     La clé privée reste scellée dans le coffre et **aucune commande ne la rend** : ni
-    l'application, ni la ligne de commande. Hirzla ne sert pas d'agent SSH et ne génère pas de
-    clé. Conservez votre fichier de clé : le coffre n'en est pas une sauvegarde utilisable. Une
+    l'application, ni la ligne de commande. Hirzla signe avec elle quand
+    vous ouvrez une connexion, et ne génère pas de clé. Conservez votre fichier de clé : le coffre
+    n'en est pas une sauvegarde utilisable. Une
     clé SSH ne se modifie pas après sa création.
 
 ## Créer une connexion SSH
@@ -113,9 +115,25 @@ coller vous-même. Elle ne contient ni le mot de passe ni la clé.
 
 1. Pour une connexion par mot de passe, copiez-le depuis la fiche et collez-le quand le client le
    demande.
-2. Pour une connexion par clé, le client utilise **votre propre fichier de clé** (`~/.ssh` ou l'agent
-   de votre système), pas la clé rangée dans le coffre.
+2. Pour une connexion par clé, sous macOS et Linux, Hirzla signe avec la **clé rangée dans le
+   coffre**. Le client ne reçoit que la signature, jamais la clé.
 3. À la première connexion, comparez l'empreinte affichée par le client à celle de la fiche.
+
+### Se connecter avec une clé du coffre { #cle-du-coffre }
+
+- **L'empreinte de l'hôte est enregistrée** : cliquer sur **Ouvrir** vaut accord pour une connexion,
+  dans la minute. Toute autre demande vous est posée.
+- **Elle ne l'est pas** : Hirzla montre l'empreinte reçue. Comparez-la à celle du serveur, puis
+  choisissez **Autoriser** ; une case permet de l'enregistrer dans la connexion.
+- **La machine présente une autre empreinte** : Hirzla refuse et vous le dit. Rien n'est signé.
+
+« Ne plus demander pour cette machine jusqu'au verrouillage » vaut pour cette clé et cette machine.
+Sans réponse, la demande est refusée après une minute. Verrouiller le coffre retire tous les accords
+et ferme l'accès aux clés ; une session SSH déjà ouverte continue.
+
+La clé doit être de type Ed25519, ECDSA P-256 ou P-384, avec sa phrase de passe dans la fiche si elle en
+a une. Il faut OpenSSH 8.9 ou plus récent. Hirzla refuse les demandes d'un agent transféré à une autre
+machine (`ssh -A`) et les certificats d'hôte.
 
 **Ouvrir** n'apparaît pas si un rebond est rompu, ou si l'hôte ou l'identifiant contient un espace ou
 un caractère spécial. Le client OpenSSH doit être installé sur le poste.
@@ -124,8 +142,9 @@ En ligne de commande, `hirzla connexion voir NOM` affiche la commande `ssh` corr
 (`ssh -p PORT -J REBOND identifiant@hôte`), à recopier.
 
 !!! warning "Limite"
-    Hirzla ne tient pas encore d'agent SSH : il ne se connecte pas avec une clé du coffre. Il ne
-    lance pas non plus de client Bureau à distance et ne lui remet pas le mot de passe.
+    La clé ne sert qu'aux connexions lancées avec **Ouvrir**, pas à un `ssh` tapé ailleurs. Sous Windows,
+    si le nom de votre dossier utilisateur contient un espace ou un accent, le client utilise votre propre
+    fichier de clé. Hirzla ne lance pas de client Bureau à distance et ne lui remet pas le mot de passe.
 
 ## En ligne de commande
 

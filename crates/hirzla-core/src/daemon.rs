@@ -42,6 +42,8 @@ use crate::selfmode::proto::{SelfCode, SelfReply, SelfRequest, SystemEventKind, 
 use crate::selfmode::service::SelfRefusal;
 use crate::server_mode::proto::{is_server_op, ServerCode, ServerReply, ServerRequest};
 use crate::service::{vault_file_refusal, Config, Core};
+use crate::ssh::proto::{SshReply, SshRequest, SSH_OPS};
+use crate::ssh::service as ssh_service;
 use crate::totp::proto::{TotpReply, TotpRequest, TOTP_OPS};
 use crate::transfer::proto::{TransferReply, TransferRequest, TRANSFER_OPS};
 use crate::transport::{Connection, Endpoint, Listener};
@@ -902,6 +904,14 @@ family!(
     ErrorCode::Unauthorized
 );
 family!(
+    Ssh,
+    SshRequest,
+    SshReply,
+    ErrorCode,
+    SshRequest,
+    ErrorCode::Unauthorized
+);
+family!(
     Export,
     ExportRequest,
     ExportReply,
@@ -1177,6 +1187,10 @@ fn serve_families(
         }
         o if TOTP_OPS.contains(&o) => {
             serve_family::<Totp>(c, log, frame, full, |r| lock().handle_totp(r))
+        }
+        // The key derivation and the signature run outside the core's lock.
+        o if SSH_OPS.contains(&o) => {
+            serve_family::<Ssh>(c, log, frame, full, |r| ssh_service::serve(lock, r))
         }
         // Both profiles: the core checks the relying party against the origin itself.
         o if PASSKEY_OPS.contains(&o) => {

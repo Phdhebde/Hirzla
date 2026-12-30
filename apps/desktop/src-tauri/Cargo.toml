@@ -34,6 +34,9 @@ hirzla-i18n = { path = "../../../crates/hirzla-i18n" }
 hirzla-keystore = { path = "../../../crates/hirzla-keystore" }
 # The organisation screens, the same for every client (ADR 0086).
 hirzla-screens = { path = "../../../crates/hirzla-screens" }
+# ADR 0109: the length-prefixed messages of the SSH agent protocol. Same crate and version as
+# `hirzla-crypto`; no key passes through it here.
+ssh-encoding = { version = "=0.2.0", default-features = false, features = ["alloc"] }
 hirzla-vault = { path = "../../../crates/hirzla-vault" }
 # ADR 0024: Tauri 2 shell without the default features we do not use (no devtools, no
 # updater). ADR 0071: `tray-icon`, the notification area icon. The web view calls only this application's commands.
@@ -68,6 +71,8 @@ global-hotkey = { version = "=0.11.0", default-features = false }
 gio = "0.18.4"
 
 [dev-dependencies]
+# Key files and host signatures drawn for the tests of the SSH agent.
+hirzla-crypto = { path = "../../../crates/hirzla-crypto", features = ["test-support"] }
 tempfile = "3.27.0"
 
 # ADR 0072: the end-to-end test gives the keyboard to a terminal on a display of its own.

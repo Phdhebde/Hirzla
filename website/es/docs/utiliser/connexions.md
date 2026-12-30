@@ -7,8 +7,8 @@ description: "Guarde sus accesos SSH y RDP en Hirzla: host, puerto, usuario, con
 
 Una **conexión** guarda todo lo necesario para llegar a una máquina: host, puerto, usuario,
 contraseña, clave SSH, host de salto (bastión) y huella del host. Una **clave SSH** guarda una clave
-privada OpenSSH sellada. Hirzla las conserva, las muestra y copia sus valores; **no abre ninguna
-sesión** por sí mismo. Presente en los archivos publicados desde la versión 1.0.0 (las notas de la
+privada OpenSSH sellada. Hirzla las conserva y copia sus valores. Para SSH y SFTP, inicia el cliente
+de su sistema. Presente en los archivos publicados desde la versión 1.0.0 (las notas de la
 versión lo anuncian con la 1.1.0).
 
 ## Guardar una clave SSH { #ranger-une-cle-ssh }
@@ -33,7 +33,7 @@ sellada.
 
 !!! warning "Limitación"
     La clave privada permanece sellada en la bóveda y **ningún comando la devuelve**: ni la
-    aplicación ni la línea de comandos. Hirzla no actúa como agente SSH ni genera claves. Conserve
+    aplicación ni la línea de comandos. Hirzla firma con ella cuando usted abre una conexión, y no genera claves. Conserve
     su archivo de clave: la bóveda no es una copia de seguridad utilizable de él. Una clave SSH no
     se puede modificar después de crearla.
 
@@ -117,9 +117,25 @@ cliente OpenSSH de su sistema en un terminal. **Copiar** da el mismo comando, pa
 No contiene ni la contraseña ni la clave.
 
 1. Para una conexión con contraseña, cópiela desde la ficha y péguela cuando el cliente la pida.
-2. Para una conexión con clave, el cliente usa **su propio archivo de clave** (`~/.ssh` o el agente de
-   su sistema), no la clave guardada en la bóveda.
+2. Para una conexión con clave, en macOS y Linux, Hirzla firma con la **clave guardada en la bóveda**. El
+   cliente solo recibe la firma, nunca la clave.
 3. En la primera conexión, compare la huella que muestra el cliente con la de la ficha.
+
+### Conectarse con una clave de la bóveda { #cle-du-coffre }
+
+- **La huella del host está guardada**: hacer clic en **Abrir** vale como autorización para una
+  conexión, durante un minuto. Cualquier otra solicitud se le pregunta.
+- **No lo está**: Hirzla muestra la huella recibida. Compárela con la del servidor y elija
+  **Autorizar**; una casilla permite guardarla en la conexión.
+- **La máquina presenta otra huella**: Hirzla rechaza y se lo indica. No se firma nada.
+
+«No volver a preguntar para esta máquina hasta el bloqueo» vale para esa clave y esa máquina. Sin
+respuesta, la solicitud se rechaza al cabo de un minuto. Bloquear la bóveda retira todas las
+autorizaciones y cierra el acceso a las claves; una sesión SSH ya abierta continúa.
+
+La clave debe ser de tipo Ed25519, ECDSA P-256 o P-384, con su frase de contraseña en la ficha si tiene
+una. Se requiere OpenSSH 8.9 o posterior. Hirzla rechaza las solicitudes de un agente reenviado a otra
+máquina (`ssh -A`) y los certificados de host.
 
 **Abrir** no aparece si un host de salto está roto, o si el host o el usuario contiene un espacio o un
 carácter especial. El cliente OpenSSH debe estar instalado en el equipo.
@@ -128,8 +144,10 @@ En la línea de comandos, `hirzla connexion voir NOM` muestra el comando `ssh` c
 (`ssh -p PORT -J REBOND identifiant@hôte`), para copiarlo.
 
 !!! warning "Limitación"
-    Hirzla todavía no mantiene un agente SSH: no se conecta con una clave de la bóveda. Tampoco
-    inicia un cliente de Escritorio remoto ni le entrega la contraseña.
+    La clave solo sirve para las conexiones iniciadas con **Abrir**, no para un `ssh` escrito en otro
+    lugar. En Windows, si el nombre de su carpeta de usuario contiene un espacio o un acento, el cliente
+    usa su propio archivo de clave. Hirzla no inicia un cliente de Escritorio remoto ni le entrega la
+    contraseña.
 
 ## En la línea de comandos { #en-ligne-de-commande }
 

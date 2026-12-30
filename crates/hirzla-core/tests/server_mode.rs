@@ -4524,3 +4524,62 @@ fn a_link_that_cannot_be_written_is_counted() {
     assert_eq!(connection_card(bob, near).jumps[0].link, place);
     assert_eq!(connection_card(bob, web).jumps[0].link, bastion);
 }
+
+/// An SSH key of a shared locker (`docs/api-locale.md` § 33): a reader lists it and signs with
+/// it, as reading it already allows; a member without the locker does neither.
+#[test]
+fn a_reader_signs_with_the_ssh_key_of_a_shared_locker() {
+    use hirzla_core::ssh::proto::{SshReply, SshRequest};
+    use hirzla_core::ssh::service::serve;
+    use hirzla_crypto::ssh::test_keys::{key_file, Request as AuthRequest};
+    use hirzla_crypto::ssh::{SshKeyFile, SshKeyType};
+
+    let tmp = tempdir();
+    let (_server, mut members, locker) = joined(tmp.path(), &["alice", "bob", "carol"]);
+    let mut carol = members.pop().unwrap();
+    let mut bob = members.pop().unwrap();
+    let mut alice = members.pop().unwrap();
+    let file = key_file(SshKeyType::Ed25519, Some(("phrase", 1)));
+    let ConnectionReply::Created { id, .. } = alice
+        .core
+        .handle_connection(ConnectionRequest::SshKeyCreate {
+            locker: Some(locker),
+            title: z("Clé de déploiement"),
+            private_key: file.clone(),
+            public_key: None,
+            passphrase: Some(z("phrase")),
+            username: None,
+            tags: Vec::new(),
+        })
+        .unwrap()
+    else {
+        panic!("created expected");
+    };
+    let bob_fp = bob.fingerprint.clone();
+    grant(&mut alice, locker, bob.id, Role::Reader, Some(&bob_fp)).unwrap();
+    alice.sync();
+    bob.sync();
+    carol.sync();
+
+    let key = SshKeyFile::parse(&file).unwrap();
+    let (session, host) = ([5; 32], b"hote");
+    let request = SshRequest::Sign {
+        locker,
+        id,
+        session: session.to_vec(),
+        host_key: host.to_vec(),
+        request: AuthRequest::new(key.key_type(), key.public_blob(), &session, Some(host)).encode(),
+    };
+    for (m, holds) in [(&mut alice, true), (&mut bob, true), (&mut carol, false)] {
+        let core = std::cell::RefCell::new(&mut m.core);
+        let lock = || std::cell::RefMut::map(core.borrow_mut(), |c| &mut **c);
+        let Ok(SshReply::Identities(l)) = serve(lock, SshRequest::Identities) else {
+            panic!("list expected");
+        };
+        assert_eq!(l.iter().any(|i| i.locker == locker && i.id == id), holds);
+        match serve(lock, request.clone()) {
+            Ok(SshReply::Signature(_)) => assert!(holds),
+            other => assert!(!holds && other == Err(ErrorCode::NotFound)),
+        }
+    }
+}

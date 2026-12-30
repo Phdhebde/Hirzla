@@ -367,6 +367,50 @@ for (const theme of only && only !== "self" ? [] : themes) {
   const opened = await p.waitForFunction(() => window.__HIRZLA_MOCK_OPENED__).then((v) => v.jsonValue());
   if (opened.client !== "sftp" || opened.target.id !== "00000000000000000000000000000016" || Object.keys(opened).length !== 2) errors.push(`${theme} : « Ouvrir » demande ${JSON.stringify(opened)}`);
   await shot(p, "06o-ouvrir-une-connexion", theme);
+
+  // The client asks for the key (ADR 0109): refusing is the default, closing refuses, and a
+  // question that follows another at once is not answered by the end of the first.
+  const ssh = (/** @type {any} */ e) => p.evaluate((x) => /** @type {any} */ (window).__HIRZLA_MOCK_SSH__.send(x), e);
+  const answers = () => p.evaluate(() => /** @type {any} */ (window).__HIRZLA_MOCK_SSH__.answers);
+  const question = { key: "Clé d'administration", connection: "Serveur de sauvegarde", fingerprint: "SHA256:uNiVztksCsDhcc0u9e8BrDJ5UXA0TWGbHkA0Tq2mV4k", known: true, program: "ssh", path: "/usr/bin/ssh" };
+  await ssh({ kind: "ask", id: 1, question });
+  await p.waitForSelector("#dialogue-ssh[open]");
+  if ((await p.evaluate(() => document.activeElement?.id)) !== "ssh-refuser") errors.push(`${theme} : « Refuser » n'a pas le clavier`);
+  if (await p.isVisible("#ssh-enregistrer")) errors.push(`${theme} : une empreinte connue est proposée à l'enregistrement`);
+  await shot(p, "06t-ssh-accord", theme);
+  await p.check("#ssh-ne-plus");
+  await p.click("#ssh-autoriser");
+  await p.waitForSelector("#dialogue-ssh:not([open])", { state: "attached" });
+  await ssh({ kind: "ask", id: 2, question });
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#dialogue-ssh:not([open])", { state: "attached" });
+  await ssh({ kind: "ask", id: 3, question });
+  await p.evaluate((q) => {
+    const { send } = /** @type {any} */ (window).__HIRZLA_MOCK_SSH__;
+    send({ kind: "closed", id: 3, expired: true });
+    send({ kind: "ask", id: 4, question: q });
+  }, { ...question, known: false });
+  await p.waitForTimeout(200);
+  if (!(await p.isVisible("#dialogue-ssh"))) errors.push(`${theme} : la question suivante s'est fermée`);
+  await shot(p, "06u-ssh-empreinte-inconnue", theme);
+  await p.check("#ssh-enregistrer");
+  await p.click("#ssh-autoriser");
+  await p.waitForSelector("#dialogue-ssh:not([open])", { state: "attached" });
+  const said = JSON.stringify((await answers()).map((/** @type {any} */ a) => [a.id, a.allow, a.remember, a.save]));
+  if (said !== "[[1,true,true,false],[2,false,false,false],[4,true,false,true]]") errors.push(`${theme} : réponses SSH ${said}`);
+  await ssh({ kind: "notice", notice: "host_changed", title: "Serveur de sauvegarde" });
+  await ssh({ kind: "notice", notice: "forwarded", title: "Serveur de sauvegarde" });
+  await p.waitForSelector("#dialogue-ssh-avis[open]");
+  await shot(p, "06v-ssh-machine-changee", theme);
+  await p.click("#dialogue-ssh-avis button");
+  await p.waitForFunction(() => document.getElementById("ssh-avis-titre")?.textContent?.includes("agent transféré"));
+  await p.click("#dialogue-ssh-avis button");
+  await p.waitForSelector("#dialogue-ssh-avis:not([open])", { state: "attached" });
+  await pick(p, "00000000000000000000000000000018");
+  await p.waitForFunction(() => document.getElementById("fiche-champs")?.textContent?.includes("Ed25519"));
+  await shot(p, "06w-cle-ssh", theme);
+  await pick(p, "00000000000000000000000000000016");
+  await p.waitForSelector("#fiche-champs .chaine");
   await p.click("#fiche-modifier");
   await p.waitForSelector("#dialogue-secret[open]");
   if (!(await p.isChecked("input[name='secret-auth'][value='both']"))) errors.push(`${theme} : mot de passe et clé ne sont pas « Les deux »`);

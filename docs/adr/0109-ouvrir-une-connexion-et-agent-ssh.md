@@ -87,6 +87,15 @@ n'est pas exactement une `SSH_MSG_USERAUTH_REQUEST` par clé publique (RFC 4252,
 service `ssh-connection`, avec la clé demandée et l'identifiant de session annoncé. Il ne signe ni
 fichier, ni commit Git (`SSHSIG`), ni certificat dans ce lot.
 
+Précisions du code (lot 2, HIR-124 ; `api-locale.md` § 33) :
+
+- Depuis OpenSSH 8.9, un client et un serveur récents n'emploient plus la méthode `publickey` de la
+  RFC 4252 mais `publickey-hostbound-v00@openssh.com` : la même demande, avec la clé d'hôte à la fin.
+  Constaté avec OpenSSH 10.2 le 2026-12-29. Le noyau accepte les deux formes et aucune autre. Il reçoit
+  la clé d'hôte de la liaison de session et refuse une demande qui en porte une différente.
+- `SshIdentities` rend aussi les clés inutilisables, avec la raison, pour que l'application puisse le
+  dire. L'agent n'annonce que les autres.
+
 Protocole d'agent : seules la liste des clés, la signature et `session-bind@openssh.com` reçoivent
 une réponse. Ajout, retrait, verrouillage et cartes à puce sont refusés. Taille des messages, durée
 et nombre de connexions simultanées sont bornés.
@@ -123,6 +132,42 @@ et nombre de connexions simultanées sont bornés.
 - Servir aussi `ssh`, `git` ou `rsync` lancés à la main est une option, **désactivée par défaut**.
   L'application montre la ligne à ajouter dans `~/.ssh/config`. Elle ne modifie jamais ce fichier
   ni `SSH_AUTH_SOCK`.
+
+Précisions du code (lot 3, HIR-124), constatées avec OpenSSH 10.6p1 d'Apple et 10.2 le 2026-12-29 :
+
+- **Un fichier de configuration au lieu de `-o` et `-i`.** Avec `-J`, `ssh` lance un second `ssh` pour
+  le rebond et ne lui transmet pas les options `-o` : la clé du rebond ne servirait pas. Il lui transmet
+  `-F`. « Ouvrir » écrit donc un fichier de configuration et passe `-F`. Il contient un bloc `Host` par
+  machine de la chaîne dont la clé est utilisable (`IdentityAgent`, `IdentitiesOnly yes`, `IdentityFile`
+  vers la clé publique, `ForwardAgent no`), puis inclut `~/.ssh/config` et `/etc/ssh/ssh_config`, que
+  `-F` ferait ignorer. Il ne contient aucun secret, mais des noms d'hôtes : mode 0600, dans le dossier
+  0700 du canal, supprimé 60 secondes après le lancement ou au verrouillage.
+- **Un canal par connexion.** Chaque connexion a sa propre socket, au nom tiré au sort. L'agent sait
+  ainsi de quelle connexion et de quelle clé il s'agit sans se fier au programme, et n'annonce que cette
+  clé. Rouvrir la même connexion reprend le même canal.
+- **« Ouvrir » ne vaut accord que si l'empreinte de l'hôte est connue.** Sans elle, rien ne dit que la
+  machine jointe est la bonne : la fenêtre s'ouvre, montre l'empreinte et propose de l'enregistrer.
+- **Certificats d'hôte** : refusés dans ce lot. L'empreinte rangée est celle d'une clé, pas d'une
+  autorité.
+- **Clé inutilisable** (type refusé, phrase de passe absente, fichier illisible) : « Ouvrir » lance le
+  client sans agent, comme au lot 1, et l'application dit pourquoi.
+- **Windows** : dans une PR à part, après la mesure ci-dessous.
+
+Précisions du code pour Windows (HIR-124), constatées le 2026-12-30 sous Windows 11 (26200), avec
+`OpenSSH_for_Windows_9.5p2` :
+
+- `IdentityAgent` accepte un tube écrit `//./pipe/nom`. La forme `\\.\pipe\nom` est lue `\.\pipe\nom` et
+  échoue. Les chemins du fichier de configuration sont donc écrits avec des barres obliques.
+- `ssh` envoie `session-bind@openssh.com` avant la liste et la signature. `-J` transmet `-F` au second
+  `ssh`, et chaque machine de la chaîne atteint le tube de son propre bloc `Host`.
+- Configuration et clé publique : `%LOCALAPPDATA%\Hirzla\agent`, dans le profil de l'utilisateur, dont le
+  dossier hérite des droits. La configuration du système est `__PROGRAMDATA__/ssh/ssh_config`.
+- **Limite** : `ssh` transmet `-F` au rebond sans guillemets. Un dossier utilisateur dont le nom contient
+  un espace ou un accent n'a pas d'agent ; « Ouvrir » reste alors celui du lot 1, et l'application le dit.
+- Le client est celui de Windows. Celui de Git pour Windows (10.0p2) n'ouvre pas un tube.
+- L'attente d'un message n'est pas bornée : le nombre de clients par tube l'est.
+- Avec le `sshd` de Windows (CI), une demande faite à travers un agent transféré n'arrive pas à Hirzla. Le
+  refus lui-même est vérifié sans serveur, et le client annonce bien le transfert.
 
 ### 7. Mots de passe et RDP
 
@@ -255,9 +300,10 @@ est essayé contre un vrai `sshd`.
   l'annexe sur WireGuard et OpenSSH a été vu (capture fournie par Hadrien le 2026-12-29), sans sa
   note 1, qui porte sur les mécanismes hybrides. Reste à lire par un mainteneur, avant le lot 5.
 - Sous Windows : version d'OpenSSH livrée, prise en charge d'un tube par `IdentityAgent` et envoi
-  de la liaison de session.
+  de la liaison de session. **Vérifié le 2026-12-30**, voir § 6.
 - Sous macOS : comportement de l'OpenSSH d'Apple (10.6p1 sur macOS 27.3) avec un `IdentityAgent`
-  situé dans le dossier de l'application.
+  situé dans le dossier de l'application. Le dossier retenu est celui du canal local (`$TMPDIR/hirzla`),
+  dont le chemin est court et sans espace.
 - Sous Linux : le lanceur de terminal, qui varie selon le bureau.
 
 ## Questions aux mainteneurs

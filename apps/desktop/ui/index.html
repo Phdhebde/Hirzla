@@ -1806,6 +1806,42 @@
     </form>
   </dialog>
 
+  <!-- A client opened by Hirzla asks for an SSH key (ADR 0109). Filled by ssh-agent.js. -->
+  <dialog id="dialogue-ssh" class="dialogue dialogue-etroit" aria-labelledby="ssh-titre" aria-describedby="ssh-phrase">
+    <form id="form-ssh" method="dialog" class="pile">
+      <h2 data-i18n="ssh.ask.title" id="ssh-titre" class="titre-carte">Autoriser une connexion SSH ?</h2>
+      <p id="ssh-phrase"></p>
+      <p class="cible-saisie"><span data-i18n="ssh.ask.fingerprint" class="texte-secondaire">Empreinte de l'hôte</span><span id="ssh-empreinte" class="mono"></span></p>
+      <div id="ssh-inconnue" class="alerte" hidden>
+        <span class="forme forme-triangle" aria-hidden="true"></span>
+        <p data-i18n="ssh.ask.unknown">Cette connexion n'a pas d'empreinte enregistrée. Comparez celle-ci à celle du serveur avant d'autoriser.</p>
+      </div>
+      <div class="cases">
+        <label id="ssh-enregistrer-ligne" class="case" hidden><input type="checkbox" id="ssh-enregistrer"> <span data-i18n="ssh.ask.save">Enregistrer cette empreinte dans la connexion</span></label>
+        <label class="case"><input type="checkbox" id="ssh-ne-plus"> <span data-i18n="ssh.ask.remember">Ne plus demander pour cette machine jusqu'au verrouillage</span></label>
+      </div>
+      <div class="aide">
+        <p id="ssh-chemin" class="mono"></p>
+        <p data-i18n="ssh.ask.help">Le nom du programme est un indice, pas une preuve. Sans réponse, la demande est refusée après une minute.</p>
+      </div>
+      <div class="ligne-actions ligne-actions-fin">
+        <button data-i18n="ssh.ask.refuse" id="ssh-refuser" class="bouton bouton-secondaire" value="non" autofocus>Refuser</button>
+        <button data-i18n="ssh.ask.allow" id="ssh-autoriser" class="bouton bouton-principal" value="oui">Autoriser</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- What the SSH agent refused, and why (ADR 0109). Filled by ssh-agent.js. -->
+  <dialog id="dialogue-ssh-avis" class="dialogue dialogue-etroit" aria-labelledby="ssh-avis-titre" aria-describedby="ssh-avis-texte">
+    <form method="dialog">
+      <h2 id="ssh-avis-titre" class="titre-carte"></h2>
+      <p id="ssh-avis-texte"></p>
+      <div class="ligne-actions ligne-actions-fin">
+        <button data-i18n="common.close" class="bouton bouton-principal" value="oui" autofocus>Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Preparing an approval request (ADR 0044). -->
   <dialog id="dialogue-accord-preparer" class="dialogue" aria-labelledby="preparer-titre">
     <form id="form-preparer" method="dialog" novalidate>

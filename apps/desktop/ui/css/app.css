@@ -252,7 +252,7 @@ textarea.saisie { resize: vertical; }
 .cases-ligne { flex-direction: row; flex-wrap: wrap; gap: 8px 20px; }
 .cases legend { margin-bottom: 8px; padding: 0; }
 .case { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.case input { width: 16px; height: 16px; accent-color: var(--hz-braise-foncee); margin: 0; }
+.case input { flex: none; width: 16px; height: 16px; accent-color: var(--hz-braise-foncee); margin: 0; }
 .curseur { width: 100%; accent-color: var(--hz-braise-foncee); }
 
 /* Buttons. Text on Braise is always Fonte. */

@@ -5,6 +5,7 @@
 
 import { api } from "./api.js";
 import { AutoType, loadAutoType } from "./autotype.js";
+import { SshAgent } from "./ssh-agent.js";
 import { announce, asApiError, busy, byId, clearAnnouncements, h, icon, showError } from "./dom.js";
 import { SecretForm } from "./form.js";
 import { HistoryView } from "./history.js";
@@ -150,6 +151,9 @@ let createIn = null;
 
 const autoType = new AutoType((e) => onGlobalError(e));
 void loadAutoType();
+
+const sshAgent = new SshAgent();
+void sshAgent.watch().catch(() => {});
 
 /** @type {VaultView} */
 const vault = new VaultView({
@@ -604,6 +608,7 @@ function wipe() {
   actions.close();
   vaultMenu.close();
   recordMenu.close();
+  sshAgent.wipe();
   shortcutsView.wipe();
   sidebar.wipe();
   byId("fil").replaceChildren();

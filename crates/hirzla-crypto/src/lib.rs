@@ -2,7 +2,8 @@
 //!
 //! This crate assembles audited primitives; it never implements one.
 //! It performs no I/O and depends on no other Hirzla crate.
-//! See `docs/crypto.md` and ADRs 0002, 0009, 0011 and 0012; ADR 0078 for TOTP codes; ADR 0079 for passkeys.
+//! See `docs/crypto.md` and ADRs 0002, 0009, 0011 and 0012; ADR 0078 for TOTP codes; ADR 0079 for passkeys;
+//! ADR 0109 for SSH keys.
 
 #![forbid(unsafe_code)]
 
@@ -14,6 +15,7 @@ pub mod kem;
 pub mod password;
 pub mod shamir;
 pub mod sign;
+pub mod ssh;
 pub mod sym;
 #[cfg(test)]
 mod test_support;

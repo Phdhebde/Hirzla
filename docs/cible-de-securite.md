@@ -170,6 +170,12 @@ et Ed25519 pour les clés d'accès et l'agent SSH. Ils sont classiques seuls et 
 périmètre post-quantique**. Ils ne protègent aucune donnée Hirzla : le secret stocké reste
 scellé par la suite V1.
 
+L'agent SSH de l'application de bureau (ADR 0109) reste hors de la configuration évaluée : il
+n'écoute qu'après « Ouvrir » sur une connexion liée à une clé du coffre. Il ne voit aucune clé, ne
+fait signer qu'une ouverture de session vers une machine identifiée, et demande l'accord de
+l'utilisateur. Un accord mémorisé vaut pour tout programme du compte, vers cette machine et jusqu'au
+verrouillage. La lecture des clés repose sur `ssh-key`, sans audit public connu.
+
 **Écart** : la v1 les plaçait dans le périmètre comme fonction du noyau (F15). Le noyau ne les
 calcule pas aujourd'hui : il stocke ces données (couvertes par F1) sans calculer de code ni de
 signature. F15 est donc retirée de la configuration évaluée (ADR 0050, point 3) ; son numéro

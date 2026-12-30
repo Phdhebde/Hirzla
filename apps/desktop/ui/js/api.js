@@ -12,6 +12,13 @@ import { t } from "./i18n.js";
  *   available: string | null, installable: boolean, up_to_date: boolean, busy: boolean, error: string | null }} UpdateStatus
  */
 
+/** What the client opened signs with; `none`: the connection has no key.
+ * @typedef {"none" | "agent" | "passphrase_missing" | "type_refused" | "unreadable" | "unsupported"} SshKeyUse */
+/** @typedef {{ state: SshKeyUse, key_type: string | null, below_threshold: boolean }} SshKeyState */
+/** @typedef {{ key: string, connection: string, fingerprint: string, known: boolean, program: string, path: string }} SshQuestion */
+/** @typedef {"host_changed" | "host_unverified" | "not_bound" | "forwarded" | "key_unusable" | "not_saved"} SshNotice */
+/** @typedef {{ kind: "ask", id: number, question: SshQuestion } | { kind: "closed", id: number, expired: boolean } | { kind: "notice", notice: SshNotice, title: string }} SshEvent */
+
 /**
  * @typedef {{ code: string, message: string, retry_after_s: number | null }} ApiError
  * @typedef {{ memory_locked: string, dumps_disabled: string, tracing_blocked: string }} Hardening
@@ -263,9 +270,15 @@ export const api = {
   copyConnection: (target, part) => call("copy_connection", { target, part }),
   /**
    * Opens a connection in a terminal with the system's client. The command comes from the core.
-   * @param {SecretRef} target @param {"ssh" | "sftp"} client @returns {Promise<void>}
+   * @param {SecretRef} target @param {"ssh" | "sftp"} client @returns {Promise<SshKeyUse>}
    */
   openConnection: (target, client) => call("open_connection", { target, client }),
+  /** Questions and messages of the SSH agent (ADR 0109). @param {(event: SshEvent) => void} heard @returns {Promise<void>} */
+  sshWatch: (heard) => call("ssh_watch", { page: channel((e) => heard(/** @type {SshEvent} */ (e))) }),
+  /** @param {number} id @param {boolean} allow @param {boolean} remember @param {boolean} save @returns {Promise<void>} */
+  sshAnswer: (id, allow, remember, save) => call("ssh_answer", { id, allow, remember, save }),
+  /** What an SSH key can do. @param {SecretRef} target @returns {Promise<SshKeyState>} */
+  sshKeyState: (target) => call("ssh_key_state", { target }),
   /** @param {SecretRef} target @param {ConnectionFields} set @param {ConnectionClear[]} clear @returns {Promise<void>} */
   updateConnection: (target, set, clear) => call("update_connection", { target, set, clear }),
   /** @returns {Promise<string>} Name of the chosen file. */
