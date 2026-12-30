@@ -166,6 +166,8 @@ Précisions du code pour Windows (HIR-124), constatées le 2026-12-30 sous Windo
   un espace ou un accent n'a pas d'agent ; « Ouvrir » reste alors celui du lot 1, et l'application le dit.
 - Le client est celui de Windows. Celui de Git pour Windows (10.0p2) n'ouvre pas un tube.
 - L'attente d'un message n'est pas bornée : le nombre de clients par tube l'est.
+- Avec le `sshd` de Windows (CI), une demande faite à travers un agent transféré n'arrive pas à Hirzla. Le
+  refus lui-même est vérifié sans serveur, et le client annonce bien le transfert.
 
 ### 7. Mots de passe et RDP
 

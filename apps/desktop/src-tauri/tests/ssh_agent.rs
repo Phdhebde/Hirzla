@@ -331,7 +331,14 @@ fn openssh_signs_in_with_a_key_of_the_vault() {
     };
     let (_, out) = b.ssh(&opened, &["-A"], list);
     assert!(out.contains("fin") && !out.contains("ecdsa-sha2"), "{out}");
-    assert_eq!(user.notices(), [Notice::Forwarded]);
+    // The `sshd` of Windows does not bring the request of `ssh-add` back to the agent: there, the
+    // refusal itself is only in the tests of the module.
+    let forwards = cfg!(unix);
+    let notices = user.notices();
+    assert!(
+        notices == [Notice::Forwarded] || (!forwards && notices.is_empty()),
+        "{notices:?}"
+    );
 
     // The same key signs no file, even with a user who says yes to everything.
     *user.answer.lock().unwrap() = YES;
@@ -367,6 +374,9 @@ fn openssh_signs_in_with_a_key_of_the_vault() {
     // The log says what happened, and names nothing.
     let log = std::fs::read_to_string(dir.path().join("core.log")).unwrap();
     for outcome in ["opened", "refused", "allowed", "forwarded", "host_changed"] {
+        if outcome == "forwarded" && !forwards {
+            continue;
+        }
         assert!(
             log.contains(&format!("event=ssh_consent outcome={outcome}")),
             "{outcome}"
