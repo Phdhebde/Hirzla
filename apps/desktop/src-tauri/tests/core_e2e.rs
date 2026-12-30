@@ -8,10 +8,14 @@
 mod common;
 
 use std::path::{Path, PathBuf};
+#[cfg(target_os = "linux")]
 use std::process::{Command, Stdio};
+#[cfg(target_os = "linux")]
 use std::time::{Duration, Instant};
 
-use common::{config, private_dir, socket, start_core, z, Core};
+#[cfg(target_os = "linux")]
+use common::Core;
+use common::{config, private_dir, socket, start_core, z};
 use hirzla_core::proto::{KdfParams, Request};
 use hirzla_desktop::commands::{AppState, SecretRef};
 use hirzla_desktop::link::CoreLink;
